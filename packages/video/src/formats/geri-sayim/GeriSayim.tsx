@@ -2,7 +2,7 @@ import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FPS, SAFE, W } from '../../layout';
-import { theme } from '../../themes/mantik-bulmacalari';
+import { theme, themeVars } from '../../themes/mantik-bulmacalari';
 import { Supheli, Yuzler } from '../kim-yalan/Cizimler';
 import { DIFFICULTIES, type GeriSayimProps, type Round, countdownOf, timeline } from './props';
 
@@ -28,7 +28,7 @@ export const GeriSayim: React.FC<GeriSayimProps> = (p) => {
 
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
-    <AbsoluteFill style={{ background: theme.bg, fontFamily: theme.font, color: theme.text }}>
+    <AbsoluteFill style={{ ...themeVars(p.theme), background: theme.bg, fontFamily: theme.font, color: theme.text }}>
       <SoundTrack p={p} t={t} fps={fps} />
 
       <CountdownBar frame={frame} rt={rt} total={countdownOf(r)} closing={closing} />
@@ -123,7 +123,7 @@ const CountdownBar: React.FC<{ frame: number; rt: RoundTL; total: number; closin
   const color = done || closing ? theme.correct : theme.accent;
   return (
     <div style={{ position: 'absolute', top: SAFE.top + 20, left: SAFE.left, width }}>
-      <div style={{ height: 22, borderRadius: 11, background: '#262626', overflow: 'hidden' }}>
+      <div style={{ height: 22, borderRadius: 11, background: theme.track, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${progress * 100}%`, background: color, borderRadius: 11 }} />
       </div>
       <div style={{ position: 'absolute', right: 0, top: 34, fontSize: 48, fontWeight: 700, color }}>
@@ -150,9 +150,9 @@ const LevelTracker: React.FC<{ idx: number; frame: number; t: TL; closing: boole
             fontSize: 30,
             fontWeight: 700,
             letterSpacing: 1,
-            background: current ? theme.accent : passed ? theme.correct : '#1C1C1C',
+            background: current ? theme.accent : passed ? theme.correct : theme.panel,
             color: current || passed ? theme.bg : theme.muted,
-            border: current || passed ? 'none' : '2px solid #2E2E2E',
+            border: current || passed ? 'none' : `2px solid ${theme.line}`,
           }}
         >
           {passed && !current ? '✓ ' : ''}
@@ -252,10 +252,10 @@ const Row: React.FC<{ items: string[]; answer: string; frame: number; revealFrom
               justifyContent: 'center',
               fontSize: h * 0.56,
               fontWeight: 700,
-              background: isQ ? (show ? theme.correct : theme.accent) : '#1C1C1C',
+              background: isQ ? (show ? theme.correct : theme.accent) : theme.panel,
               color: isQ ? theme.bg : theme.text,
-              border: isQ ? 'none' : '3px solid #333333',
-              boxShadow: `0 10px 0 ${isQ ? (show ? '#1F8F62' : '#B8921F') : '#262626'}`,
+              border: isQ ? 'none' : `3px solid ${theme.edge}`,
+              boxShadow: `0 10px 0 ${isQ ? (show ? theme.correctShade : theme.accentShade) : theme.track}`,
               transform: `scale(${show ? 0.6 + 0.4 * pop : pulse})`,
             }}
           >

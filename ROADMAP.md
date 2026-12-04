@@ -17,7 +17,9 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 ## v0.4: plugins
 - [x] Voice provider registry and `own-voice` (your recordings)
 - [ ] A commercially usable text-to-speech service ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
-- [ ] Themes, script providers, publishers
+- [x] Color themes for puzzle videos
+- [ ] Themes for story, myth and chat videos
+- [ ] Script providers, publishers
 - [ ] Format scaffolding command
 
 ## Later: library

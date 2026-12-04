@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { sec } from '../../layout';
 
 export const DIFFICULTIES = ['kolay', 'orta', 'zor'] as const;
@@ -28,6 +29,7 @@ export type Round = z.infer<typeof Round>;
 /** "Geri Sayım" formatı: kolay → orta → zor, üç tur tek videoda. */
 export const GeriSayimProps = z.object({
   lang: z.enum(['tr', 'en']).optional(),
+  theme: ThemeNameSchema.optional(),
   rounds: z
     .array(Round)
     .length(3)
