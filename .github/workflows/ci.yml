@@ -59,7 +59,7 @@ jobs:
         run: npm run ci:senaryo
 
       - name: Üretilen senaryoları sakla
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sahte-senaryolar-${{ matrix.os }}
           path: out/
