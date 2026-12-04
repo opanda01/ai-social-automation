@@ -1,5 +1,7 @@
 # AI Social Automation (working name)
 
+<img src="docs/images/banner.svg" width="100%" alt="Script, checks, voice, render, approval, publish">
+
 [![CI](https://github.com/opanda01/ai-social-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/opanda01/ai-social-automation/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
@@ -9,6 +11,17 @@
 
 A human-approved pipeline for short vertical videos: script → checks → voice → render → approval → publish.
 Built with TypeScript and [Remotion](https://remotion.dev).
+
+## Preview
+
+| Story | Number countdown | Chat skit |
+|:---:|:---:|:---:|
+| <img src="docs/images/story.gif" width="240" alt="Animated story preview"> | <img src="docs/images/countdown.gif" width="240" alt="Animated countdown preview"> | <img src="docs/images/chat.gif" width="240" alt="Animated chat preview"> |
+
+## At a glance
+
+| 🎬 5 video formats | 🔑 0 API keys to try | ✅ Human approval before publishing |
+|:---:|:---:|:---:|
 
 ## Formats
 

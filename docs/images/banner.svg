@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="300" rx="24" fill="#14161F"/>
+<text x="60" y="95" font-size="52" font-weight="700" fill="#F4F1EA">AI Social Automation</text>
+<text x="60" y="135" font-size="24" fill="#9AA0B5">Short videos from script to publish, with you in control</text>
+<rect x="60" y="190" width="150" height="60" rx="14" fill="none" stroke="#7C8CFF" stroke-width="3"/><text x="135" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Script</text>
+<path d="M217 220h22m-8 -7l8 7l-8 7" fill="none" stroke="#9AA0B5" stroke-width="3"/>
+<rect x="246" y="190" width="150" height="60" rx="14" fill="none" stroke="#7C8CFF" stroke-width="3"/><text x="321" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Checks</text>
+<path d="M403 220h22m-8 -7l8 7l-8 7" fill="none" stroke="#9AA0B5" stroke-width="3"/>
+<rect x="432" y="190" width="150" height="60" rx="14" fill="none" stroke="#7C8CFF" stroke-width="3"/><text x="507" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Voice</text>
+<path d="M589 220h22m-8 -7l8 7l-8 7" fill="none" stroke="#9AA0B5" stroke-width="3"/>
+<rect x="618" y="190" width="150" height="60" rx="14" fill="none" stroke="#7C8CFF" stroke-width="3"/><text x="693" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Render</text>
+<path d="M775 220h22m-8 -7l8 7l-8 7" fill="none" stroke="#9AA0B5" stroke-width="3"/>
+<rect x="804" y="190" width="150" height="60" rx="14" fill="none" stroke="#FF6B4A" stroke-width="3"/><text x="879" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Approve</text>
+<path d="M961 220h22m-8 -7l8 7l-8 7" fill="none" stroke="#9AA0B5" stroke-width="3"/>
+<rect x="990" y="190" width="150" height="60" rx="14" fill="none" stroke="#7C8CFF" stroke-width="3"/><text x="1065" y="228" font-size="22" text-anchor="middle" fill="#F4F1EA">Publish</text>
+</svg>
