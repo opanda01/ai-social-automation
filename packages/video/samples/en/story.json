@@ -1,0 +1,128 @@
+{
+  "formatId": "hikaye-anlatimi",
+  "title": "Alexander and Diogenes",
+  "hookType": "cliffhanger",
+  "hookText": "A mighty king bowed to him.",
+  "singleIdea": "Happiness may depend on needing less.",
+  "scenes": [
+    {
+      "id": "kanca",
+      "component": "story-cover",
+      "startSec": 0,
+      "durationSec": 2.5,
+      "voiceover": "A mighty king bowed to him.",
+      "onScreenText": "King and philosopher",
+      "props": {
+        "title": "King and Philosopher",
+        "kicker": "ONE WISH",
+        "art": "kapak"
+      }
+    },
+    {
+      "id": "baglam",
+      "component": "story-scene",
+      "startSec": 2.5,
+      "durationSec": 4.5,
+      "voiceover": "As the story goes, Corinth, 336 BC. Young Alexander visits the philosopher Diogenes.",
+      "onScreenText": "336 BC · Corinth",
+      "props": {
+        "art": "korint"
+      }
+    },
+    {
+      "id": "hikaye",
+      "component": "story-scene",
+      "startSec": 7,
+      "durationSec": 5,
+      "voiceover": "His home is a barrel, his only possession a cloak. He is lying in the sun.",
+      "onScreenText": "He lives in a barrel",
+      "props": {
+        "art": "fici"
+      }
+    },
+    {
+      "id": "teklif",
+      "component": "story-scene",
+      "startSec": 12,
+      "durationSec": 4,
+      "voiceover": "Alexander stops and says: “Ask me for anything.”",
+      "onScreenText": "The king's offer",
+      "props": {
+        "art": "teklif",
+        "quote": "Ask me for anything.",
+        "speaker": "Alexander"
+      }
+    },
+    {
+      "id": "donum",
+      "component": "story-scene",
+      "startSec": 16,
+      "durationSec": 4.5,
+      "voiceover": "Diogenes does not even look up: “You are blocking my sun.”",
+      "onScreenText": "One sentence",
+      "props": {
+        "art": "golge",
+        "quote": "You are blocking my sun.",
+        "speaker": "Diogenes"
+      }
+    },
+    {
+      "id": "iskender",
+      "component": "story-scene",
+      "startSec": 20.5,
+      "durationSec": 4.5,
+      "voiceover": "Alexander is said to reply: “If I were not Alexander, I would be Diogenes.”",
+      "props": {
+        "art": "cekil",
+        "quote": "If I were not Alexander, I would be Diogenes.",
+        "speaker": "Alexander"
+      }
+    },
+    {
+      "id": "ders",
+      "component": "story-lesson",
+      "startSec": 25,
+      "durationSec": 6.5,
+      "voiceover": "Psychology says something similar. People who value possessions highly tend to be less happy.",
+      "props": {
+        "concept": "Materialism and well-being",
+        "finding": "Strong materialism goes with lower well-being on average.",
+        "source": "Dittmar et al., 2014 · JPSP"
+      }
+    },
+    {
+      "id": "soru",
+      "component": "story-question",
+      "startSec": 31.5,
+      "durationSec": 4.5,
+      "voiceover": "What do you think his secret was?",
+      "onScreenText": "What was his secret?",
+      "props": {
+        "options": [
+          "Wanting less",
+          "Needing no one"
+        ],
+        "loopArt": "kapak"
+      }
+    }
+  ],
+  "closing": "What was the secret of Diogenes?",
+  "claims": [
+    {
+      "text": "Alexander's visit to Diogenes (anecdote)",
+      "sourceUrl": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0007.tlg047.perseus-eng1:14",
+      "sourceTitle": "Plutarch, Parallel Lives: Alexander, 14"
+    },
+    {
+      "text": "Materialism is negatively associated with well-being (meta-analysis)",
+      "sourceUrl": "https://doi.org/10.1037/a0037409",
+      "sourceTitle": "Dittmar, Bond, Hurst & Kasser (2014). The relationship between materialism and personal well-being: A meta-analysis. JPSP, 107(5), 879-924."
+    }
+  ],
+  "caption": "A mighty king asked a man living in a barrel for one wish.",
+  "hashtags": [
+    "#psychology",
+    "#history"
+  ],
+  "lang": "en"
+}

@@ -25,7 +25,7 @@ Built with TypeScript and [Remotion](https://remotion.dev).
 
 ## Formats
 
-Real frames rendered by this repository (sample content is in Turkish).
+Real frames rendered by this repository (English samples; templates support `"lang": "en"` and `"tr"`). Regenerate with `npm run previews`.
 
 | Story | Myth vs. fact | Number countdown | Who is lying? | Chat skit |
 |:---:|:---:|:---:|:---:|:---:|
@@ -84,7 +84,7 @@ Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/h
 - You are responsible for platform rules, AI-content labels, and rights to the content you publish.
 
 ## Roadmap
-Easier setup → plugin system (formats, voices, themes, LLMs, publishers) → npm library.
+Easier setup → plugin system → npm library. See [ROADMAP.md](ROADMAP.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 [MIT](LICENSE). Some dependencies have different terms: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

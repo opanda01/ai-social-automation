@@ -1,0 +1,27 @@
+{
+  "lang": "en",
+  "puzzle": {
+    "question": "Who broke the vase?",
+    "names": [
+      "Alex",
+      "Emma",
+      "Sam"
+    ],
+    "statements": [
+      "Emma broke it.",
+      "I didn't break it.",
+      "Alex is telling the truth."
+    ],
+    "liar": 1,
+    "culprit": 1,
+    "reasoning": [
+      "If Alex lies → contradiction.",
+      "If Emma lies → she did it. Consistent!",
+      "If Sam lies → contradiction."
+    ],
+    "thinkSec": 7,
+    "closing": "Did you get it? Comment below!"
+  },
+  "musicVolume": 0.18,
+  "narration": {}
+}

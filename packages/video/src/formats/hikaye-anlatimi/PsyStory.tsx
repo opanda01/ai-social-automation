@@ -1,3 +1,4 @@
+import { LangContext, useLang, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
@@ -33,6 +34,7 @@ export const PsyStory: React.FC<Script> = (p) => {
   const musicVolume = p.voice?.musicVolume ?? MUSIC_VOLUME;
 
   return (
+    <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ background: T.paper, color: T.ink, fontFamily: T.body }}>
       <Paper />
       <Audio src={staticFile('sfx/psy-lir-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
@@ -52,6 +54,7 @@ export const PsyStory: React.FC<Script> = (p) => {
 
       <Altyazi words={words} t={frame / fps} font={T.body} color={T.ink} accent={T.accent} />
     </AbsoluteFill>
+    </LangContext.Provider>
   );
 };
 
@@ -122,16 +125,19 @@ const CoverArt: React.FC<{ art: CoverProps['art']; sahne?: CoverProps['sahne']; 
 );
 
 /** Kapak: ilk kare tam tasarlanmış olmalı (profil ızgarası için orta 1080×1350 alanı). */
-const Cover: React.FC<CoverProps & { fps: number; f: number; dur: number }> = ({ title, kicker, art, sahne, fps, f, dur }) => (
+const Cover: React.FC<CoverProps & { fps: number; f: number; dur: number }> = ({ title, kicker, art, sahne, fps, f, dur }) => {
+  const lang = useLang();
+  return (
   <>
     <div style={{ position: 'absolute', top: SAFE.top + 30, left: SAFE.left, right: SAFE.right, textAlign: 'center' }}>
       {kicker && <div style={{ fontFamily: T.body, fontWeight: 700, fontSize: 38, letterSpacing: 6, color: T.accent, marginBottom: 12 }}>{kicker}</div>}
       {/* Uzun başlık 3 satıra taşıp çizime binmesin: 22 harften uzunsa yazı küçülür */}
-      <div style={{ fontFamily: T.display, fontWeight: 800, fontSize: title.length > 22 ? 92 : 112, lineHeight: 1.0 }}>{title.toLocaleUpperCase('tr')}</div>
+      <div style={{ fontFamily: T.display, fontWeight: 800, fontSize: title.length > 22 ? 92 : 112, lineHeight: 1.0 }}>{title.toLocaleUpperCase(lang)}</div>
     </div>
     <CoverArt art={art} sahne={sahne} fps={fps} f={f} dur={dur} />
   </>
-);
+  );
+};
 
 /**
  * Söz balonu ne zaman açılsın (sahne içi kare): sözün ilk kelimesi söylendiğinde.
@@ -155,6 +161,7 @@ const Story: React.FC<SceneProps & { prev?: SceneProps['sahne']; f: number; fps:
 
 /** Söz balonu: parşömen kartı, sahnenin sağ üstünde. */
 const Quote: React.FC<{ text: string; speaker?: string; f: number; fps: number }> = ({ text, speaker, f, fps }) => {
+  const lang = useLang();
   const s = spring({ frame: f, fps, config: { damping: 14, stiffness: 140 } });
   return (
     <div
@@ -174,13 +181,14 @@ const Quote: React.FC<{ text: string; speaker?: string; f: number; fps: number }
       }}
     >
       <div style={{ fontFamily: T.display, fontWeight: 600, fontSize: 46, lineHeight: 1.2 }}>“{text}”</div>
-      {speaker && <div style={{ marginTop: 12, fontSize: 30, fontWeight: 700, color: T.accent, letterSpacing: 2 }}>— {speaker.toLocaleUpperCase('tr')}</div>}
+      {speaker && <div style={{ marginTop: 12, fontSize: 30, fontWeight: 700, color: T.accent, letterSpacing: 2 }}>— {speaker.toLocaleUpperCase(lang)}</div>}
     </div>
   );
 };
 
 /** Psikoloji bağlantısı: kavram adı + bulgu + kaynak etiketi (ConceptLabel + SourceChip). */
 const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, finding, source, icon, f, fps }) => {
+  const strings = useStrings();
   const a = spring({ frame: f - 4, fps, config: { damping: 15 } });
   const b = spring({ frame: f - Math.round(fps * 1.2), fps, config: { damping: 15 } });
   const c = spring({ frame: f - Math.round(fps * 2.2), fps, config: { damping: 15 } });
@@ -190,7 +198,7 @@ const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, f
         {icon === 'kilit' ? <KilitIkon f={f} fps={fps} /> : <ScaleIcon f={f} fps={fps} />}
       </div>
       <div style={{ position: 'absolute', top: 820, left: SAFE.left, right: SAFE.right, textAlign: 'center' }}>
-        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6, color: T.accent, opacity: a }}>PSİKOLOJİ NE DİYOR?</div>
+        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6, color: T.accent, opacity: a }}>{strings.psychology}</div>
         <div style={{ fontFamily: T.display, fontWeight: 800, fontSize: 70, lineHeight: 1.08, marginTop: 10, opacity: a, transform: `translateY(${(1 - a) * 20}px)` }}>{concept}</div>
         <div style={{ fontSize: 44, lineHeight: 1.25, marginTop: 22, opacity: b }}>{finding}</div>
         <div style={{ display: 'inline-block', marginTop: 22, padding: '6px 18px', border: `2px solid ${T.inkSoft}`, borderRadius: 999, fontSize: 24, fontWeight: 700, color: T.inkSoft, opacity: c }}>

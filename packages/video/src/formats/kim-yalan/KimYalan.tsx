@@ -1,3 +1,4 @@
+import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FPS, SAFE, W } from '../../layout';
@@ -22,6 +23,7 @@ export const KimYalan: React.FC<KimYalanProps> = (p) => {
   const revealed = frame >= t.reveal.from;
 
   return (
+    <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ background: theme.bg, fontFamily: theme.font, color: theme.text }}>
       <SoundTrack p={p} t={t} fps={fps} />
       <CountdownBar frame={frame} t={t} total={z.thinkSec} />
@@ -32,7 +34,7 @@ export const KimYalan: React.FC<KimYalanProps> = (p) => {
             {z.question}
           </div>
           <div style={{ position: 'absolute', top: SAFE.top + 275, left: SAFE.left, fontSize: 36, fontWeight: 500, color: theme.muted }}>
-            Yalnızca <span style={{ color: theme.accent }}>bir kişi</span> yalan söylüyor.
+            {STRINGS[p.lang ?? 'tr'].onlyBefore}<span style={{ color: theme.accent }}>{STRINGS[p.lang ?? 'tr'].onePerson}</span>{STRINGS[p.lang ?? 'tr'].onlyAfter}
           </div>
           <div style={{ position: 'absolute', top: SAFE.top + 105, right: SAFE.right, transform: `rotate(${Math.sin(frame / 14) * 5}deg)` }}>
             <Nesne soru={z.question} boy={180} />
@@ -44,11 +46,12 @@ export const KimYalan: React.FC<KimYalanProps> = (p) => {
         </>
       )}
 
-      {frame < t.statements[0]!.from && <Banner text="BİRİ YALAN SÖYLÜYOR" />}
-      {frame >= t.thinkIntro.from && frame < t.countdown.from && <Banner text="SÜREN BAŞLIYOR" />}
+      {frame < t.statements[0]!.from && <Banner text={STRINGS[p.lang ?? 'tr'].someoneLies} />}
+      {frame >= t.thinkIntro.from && frame < t.countdown.from && <Banner text={STRINGS[p.lang ?? 'tr'].yourTime} />}
       {closing && <Yuzler adlar={z.names} kare={frame} />}
       {closing && <ClosingView text={z.closing} frame={frame - t.closing.from} fps={fps} />}
     </AbsoluteFill>
+    </LangContext.Provider>
   );
 };
 
@@ -140,6 +143,7 @@ const Card: React.FC<{
   revealed: boolean;
   soru: string;
 }> = ({ i, n, name, text, frame, fps, t, liar, culprit, revealed, soru }) => {
+  const strings = useStrings();
   // Şüpheli ilk kareden ekranda; cümlesi sırası gelince balonda belirir
   const { from, dur } = t.statements[i]!;
   const said = frame >= from;
@@ -167,8 +171,8 @@ const Card: React.FC<{
         )}
         {revealed && (
           <div style={{ position: 'absolute', right: 22, top: -22, display: 'flex', gap: 10, transform: `scale(${r})` }}>
-            {culprit && <Tag text="SUÇLU" bg={theme.accent} />}
-            <Tag text={liar ? 'YALAN' : 'DOĞRU'} bg={liar ? LIE : theme.correct} />
+            {culprit && <Tag text={strings.culprit} bg={theme.accent} />}
+            <Tag text={liar ? strings.lie : strings.truth} bg={liar ? LIE : theme.correct} />
           </div>
         )}
         {revealed && culprit && (
@@ -192,7 +196,7 @@ const Reasons: React.FC<{ lines: string[]; frame: number; t: TL; n: number }> = 
       {lines.map((l, i) => {
         const from = t.reasonsFrom + i * t.reasonEach;
         const o = interpolate(frame, [from, from + 6], [0, 1], clamp);
-        const ok = l.includes('Tutarlı');
+        const ok = /Tutarlı|Consistent/.test(l);
         return (
           <div key={i} style={{ fontSize: n === 4 ? 32 : 38, fontWeight: ok ? 700 : 500, color: ok ? theme.correct : theme.muted, opacity: o }}>
             {ok ? '✓ ' : '✗ '}

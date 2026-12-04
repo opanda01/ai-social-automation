@@ -27,6 +27,7 @@ export type Round = z.infer<typeof Round>;
 
 /** "Geri Sayım" formatı: kolay → orta → zor, üç tur tek videoda. */
 export const GeriSayimProps = z.object({
+  lang: z.enum(['tr', 'en']).optional(),
   rounds: z
     .array(Round)
     .length(3)

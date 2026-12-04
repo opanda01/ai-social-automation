@@ -7,6 +7,7 @@ import { z } from 'zod';
  * kontrolü render sonrası video ölçümü yapar (probe → checks).
  */
 export const SesliGirdi = z.object({
+  lang: z.enum(['tr', 'en']).optional(),
   formatId: z.string(),
   closing: z.string().optional(),
   scenes: z.array(

@@ -1,0 +1,60 @@
+{
+  "lang": "en",
+  "formatId": "mesajlasma",
+  "scenes": [
+    {
+      "id": "kanca",
+      "component": "chat-msg",
+      "startSec": 0,
+      "durationSec": 2.2,
+      "props": {
+        "from": "ece",
+        "text": "Fine.",
+        "perspective": "mert",
+        "hookTitle": "A one-word text"
+      }
+    },
+    {
+      "id": "m2",
+      "component": "chat-msg",
+      "startSec": 2.2,
+      "durationSec": 3,
+      "props": {
+        "from": "mert",
+        "text": "Fine, or fine-with-a-period?"
+      }
+    },
+    {
+      "id": "tepki1",
+      "component": "chat-react",
+      "startSec": 5.2,
+      "durationSec": 3,
+      "props": {
+        "who": "mert",
+        "ifade": "saskin",
+        "thought": "She used a period. This is serious."
+      }
+    },
+    {
+      "id": "m3",
+      "component": "chat-msg",
+      "startSec": 8.2,
+      "durationSec": 3.4,
+      "props": {
+        "from": "ece",
+        "text": "I just said fine, Mert."
+      }
+    },
+    {
+      "id": "tepki2",
+      "component": "chat-react",
+      "startSec": 11.6,
+      "durationSec": 3,
+      "props": {
+        "who": "ece",
+        "ifade": "goz-devirme",
+        "thought": "The period was a typo."
+      }
+    }
+  ]
+}

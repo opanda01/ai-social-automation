@@ -1,3 +1,4 @@
+import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FPS, SAFE, W } from '../../layout';
@@ -9,7 +10,7 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 type TL = ReturnType<typeof timeline>;
 type RoundTL = TL['rounds'][number];
 
-const LABEL: Record<Round['difficulty'], string> = { kolay: 'KOLAY', orta: 'ORTA', zor: 'ZOR' };
+const KEY = { kolay: 'easy', orta: 'medium', zor: 'hard' } as const satisfies Record<Round['difficulty'], string>;
 
 /**
  * Akış: 3 tur (kolay → orta → zor). Her tur: tur kartı → geri sayım → cevap → adım adım çözüm.
@@ -26,6 +27,7 @@ export const GeriSayim: React.FC<GeriSayimProps> = (p) => {
   const rt = t.rounds[idx]!;
 
   return (
+    <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ background: theme.bg, fontFamily: theme.font, color: theme.text }}>
       <SoundTrack p={p} t={t} fps={fps} />
 
@@ -35,10 +37,11 @@ export const GeriSayim: React.FC<GeriSayimProps> = (p) => {
       {!closing && <RoundView key={idx} r={r} rt={rt} frame={frame} fps={fps} first={idx === 0} />}
 
       {/* Kanca bandı ilk karede tam görünür olmalı (kapak karesi), animasyonsuz */}
-      {frame < t.rounds[0]!.countdown.from + 20 && <Banner text="3 BULMACA · KAÇINI ÇÖZERSİN?" frame={frame} fps={fps} still />}
+      {frame < t.rounds[0]!.countdown.from + 20 && <Banner text={STRINGS[p.lang ?? 'tr'].countdownHook} frame={frame} fps={fps} still />}
       {closing && <Yuzler adlar={OYUNCULAR} kare={frame} />}
       {closing && <ClosingView text={p.closing} frame={frame - t.closing.from} fps={fps} />}
     </AbsoluteFill>
+    </LangContext.Provider>
   );
 };
 
@@ -131,7 +134,9 @@ const CountdownBar: React.FC<{ frame: number; rt: RoundTL; total: number; closin
 };
 
 /** Üstte üç rozet: geçilen turlar yeşil, mevcut tur sarı. */
-const LevelTracker: React.FC<{ idx: number; frame: number; t: TL; closing: boolean }> = ({ idx, frame, t, closing }) => (
+const LevelTracker: React.FC<{ idx: number; frame: number; t: TL; closing: boolean }> = ({ idx, frame, t, closing }) => {
+  const strings = useStrings();
+  return (
   <div style={{ position: 'absolute', top: SAFE.top + 100, left: SAFE.left, display: 'flex', gap: 14 }}>
     {DIFFICULTIES.map((d, i) => {
       const passed = closing || i < idx || (i === idx && frame >= t.rounds[i]!.reveal.from);
@@ -151,14 +156,16 @@ const LevelTracker: React.FC<{ idx: number; frame: number; t: TL; closing: boole
           }}
         >
           {passed && !current ? '✓ ' : ''}
-          {LABEL[d]}
+          {strings[KEY[d]]}
         </div>
       );
     })}
   </div>
-);
+  );
+};
 
 const RoundView: React.FC<{ r: Round; rt: RoundTL; frame: number; fps: number; first: boolean }> = ({ r, rt, frame, fps, first }) => {
+  const strings = useStrings();
   // Tur kartı (2. ve 3. tur): büyük zorluk yazısı, ardından bulmaca belirir
   const card = !first && frame < rt.countdown.from;
   const contentIn = first ? 1 : interpolate(frame, [rt.countdown.from - 6, rt.countdown.from + 4], [0, 1], clamp);
@@ -167,7 +174,7 @@ const RoundView: React.FC<{ r: Round; rt: RoundTL; frame: number; fps: number; f
 
   return (
     <>
-      {card && <RoundCard label={LABEL[r.difficulty]} index={DIFFICULTIES.indexOf(r.difficulty)} frame={frame - rt.intro.from} fps={fps} />}
+      {card && <RoundCard label={strings[KEY[r.difficulty]]} index={DIFFICULTIES.indexOf(r.difficulty)} frame={frame - rt.intro.from} fps={fps} />}
       <div style={{ opacity: o }}>
         <div
           style={{

@@ -49,6 +49,8 @@ export const ClaimSchema = z.object({
 export const ScriptSchema = z
   .object({
     formatId: z.string(),
+    /** Language of on-screen template labels (default: tr). */
+    lang: z.enum(['tr', 'en']).optional(),
     title: z.string(),
     hookType: z.enum(['question', 'myth-bust', 'pov', 'stat', 'challenge', 'cliffhanger', 'contrast']),
     hookText: z.string().describe('İlk 2 saniyede söylenen/yazan cümle'),

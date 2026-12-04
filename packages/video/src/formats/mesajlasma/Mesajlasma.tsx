@@ -1,3 +1,4 @@
+import { LangContext, useStrings } from '../../strings';
 import React from 'react';
 import { z } from 'zod';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -21,6 +22,7 @@ const Msg = z.object({ from: z.enum(['ece', 'mert']), text: z.string(), perspect
 const React_ = z.object({ who: z.enum(['ece', 'mert']), ifade: z.enum(IFADELER), thought: z.string() });
 export const MesajlasmaGirdi = z.object({
   formatId: z.literal('mesajlasma'),
+  lang: z.enum(['tr', 'en']).optional(),
   scenes: z.array(
     z.object({
       id: z.string(),
@@ -76,6 +78,7 @@ export const Mesajlasma: React.FC<MesajlasmaGirdi> = (input) => {
   const total = totalFrames(p);
 
   return (
+    <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ background: C.bg, fontFamily, color: C.ink }}>
       <Audio src={staticFile('sfx/cift-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, total - 15, total - 1], [0.6, 1, 1, 0], clamp)} />
       {p.scenes.map((sc, i) => (
@@ -95,6 +98,7 @@ export const Mesajlasma: React.FC<MesajlasmaGirdi> = (input) => {
 
       {react && <Reaction r={React_.parse(react.props)} from={react.startSec} frame={frame} fps={fps} />}
     </AbsoluteFill>
+    </LangContext.Provider>
   );
 };
 
@@ -102,7 +106,9 @@ export const Mesajlasma: React.FC<MesajlasmaGirdi> = (input) => {
 
 const HEADER_TOP = SAFE.top - 20;
 
-const Header: React.FC<{ contact: Kim; typing: boolean; t: number }> = ({ contact, typing }) => (
+const Header: React.FC<{ contact: Kim; typing: boolean; t: number }> = ({ contact, typing }) => {
+  const strings = useStrings();
+  return (
   <div
     style={{
       position: 'absolute',
@@ -124,10 +130,11 @@ const Header: React.FC<{ contact: Kim; typing: boolean; t: number }> = ({ contac
     </div>
     <div>
       <div style={{ fontSize: 44, fontWeight: 800, lineHeight: 1 }}>{AD[contact]}</div>
-      <div style={{ fontSize: 28, fontWeight: 600, color: typing ? C.pink : C.soft, marginTop: 6 }}>{typing ? 'yazıyor…' : 'çevrimiçi'}</div>
+      <div style={{ fontSize: 28, fontWeight: 600, color: typing ? C.pink : C.soft, marginTop: 6 }}>{typing ? strings.typing : strings.online}</div>
     </div>
   </div>
-);
+  );
+};
 
 const HookTitle: React.FC<{ text: string }> = ({ text }) => (
   <div style={{ position: 'absolute', bottom: SAFE.bottom + 40, left: SAFE.left, right: SAFE.right, textAlign: 'center' }}>

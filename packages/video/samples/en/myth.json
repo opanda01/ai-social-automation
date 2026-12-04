@@ -1,0 +1,245 @@
+{
+  "lang": "en",
+  "formatId": "mit-mi-gercek-mi",
+  "title": "We use only 10% of our brain",
+  "hookType": "stat",
+  "hookText": "Your brain burns a fifth.",
+  "singleIdea": "No part of the brain sits idle.",
+  "scenes": [
+    {
+      "id": "kanca",
+      "component": "myth-claim",
+      "startSec": 0,
+      "durationSec": 2.5,
+      "voiceover": "Your brain burns a fifth.",
+      "onScreenText": "We only use 10% of our brain.",
+      "props": {
+        "myth": "We only use 10% of our brain.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 400,
+              "s": 1.3,
+              "dolu": 0.1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "neden",
+      "component": "myth-why",
+      "startSec": 2.5,
+      "durationSec": 6,
+      "voiceover": "Books, films and ads keep repeating it. It sounds hopeful: what if we unlock the rest?",
+      "onScreenText": "Films, books, ads",
+      "props": {
+        "myth": "We only use 10% of our brain.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 330,
+              "s": 0.9,
+              "dolu": 0.1
+            },
+            {
+              "t": "klaket",
+              "x": 230,
+              "y": 620,
+              "s": 1.2
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.8,
+              "ekle": [
+                {
+                  "t": "kitap",
+                  "x": 480,
+                  "y": 620
+                }
+              ]
+            },
+            {
+              "at": 3.6,
+              "ekle": [
+                {
+                  "t": "denizci",
+                  "x": 730,
+                  "y": 710,
+                  "poz": "isaret",
+                  "yuz": "sevinc",
+                  "renk": "mavi"
+                }
+              ]
+            },
+            {
+              "at": 4.5,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kanit",
+      "component": "myth-evidence",
+      "startSec": 8.5,
+      "durationSec": 6,
+      "voiceover": "Yet the brain is about two percent of body weight and uses about a fifth of our energy.",
+      "props": {
+        "finding": "About 2% of the body, but about 20% of its energy.",
+        "source": "Raichle & Gusnard, 2002 · PNAS",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 300,
+              "y": 400,
+              "s": 0.85,
+              "dolu": 1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 2.4,
+              "ekle": [
+                {
+                  "t": "pasta",
+                  "x": 690,
+                  "y": 400,
+                  "s": 1.3,
+                  "dolu": 0.02
+                }
+              ]
+            },
+            {
+              "at": 4.4,
+              "degistir": [
+                {
+                  "i": 1,
+                  "dolu": 0.2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hukum",
+      "component": "myth-verdict",
+      "startSec": 14.5,
+      "durationSec": 5.5,
+      "voiceover": "Verdict: myth. Regions do different jobs; there is no idle ninety percent.",
+      "props": {
+        "verdict": "MİT",
+        "truth": "Different regions do different jobs. No idle 90%.",
+        "myth": "We only use 10% of our brain.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 400,
+              "s": 1.3,
+              "dolu": 0.1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 0.45
+                }
+              ]
+            },
+            {
+              "at": 2.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 0.75
+                }
+              ]
+            },
+            {
+              "at": 3.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "soru",
+      "component": "myth-question",
+      "startSec": 20,
+      "durationSec": 3,
+      "voiceover": "Where did you first hear it?",
+      "onScreenText": "Where did you hear it?",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 600,
+              "y": 370,
+              "s": 0.9,
+              "dolu": 1
+            },
+            {
+              "t": "denizci",
+              "x": 240,
+              "y": 640,
+              "s": 1.5,
+              "poz": "bas",
+              "yuz": "ciddi",
+              "renk": "mavi"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "closing": "Where did you first hear it?",
+  "claims": [
+    {
+      "text": "The brain uses about 20% of resting energy",
+      "sourceUrl": "https://doi.org/10.1073/pnas.172399499",
+      "sourceTitle": "Raichle & Gusnard (2002). Appraising the brain's energy budget. PNAS."
+    }
+  ],
+  "caption": "We only use 10% of our brain.",
+  "hashtags": [
+    "#psychology",
+    "#myth"
+  ]
+}

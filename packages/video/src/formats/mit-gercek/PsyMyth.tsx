@@ -1,3 +1,4 @@
+import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
@@ -45,6 +46,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
   const sahne = sahneOf(cur);
 
   return (
+    <LangContext.Provider value={p.lang ?? 'tr'}>
     <Tema.Provider value={{ T, cizim }}>
     <AbsoluteFill style={{ background: T.bg, color: T.text, fontFamily: T.font }}>
       <Audio src={staticFile('sfx/psy-mit-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
@@ -55,7 +57,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
         </Sequence>
       ))}
 
-      <div style={{ position: 'absolute', top: SAFE.top + 10, left: SAFE.left, fontSize: 38, fontWeight: 700, letterSpacing: 4, color: T.secondary }}>MİT Mİ GERÇEK Mİ?</div>
+      <div style={{ position: 'absolute', top: SAFE.top + 10, left: SAFE.left, fontSize: 38, fontWeight: 700, letterSpacing: 4, color: T.secondary }}>{STRINGS[p.lang ?? 'tr'].mythOrFact}</div>
       {sahne && (
         <div style={{ position: 'absolute', top: 545, left: 0, width: 1080, height: 560 }}>
           <SahneArt key={cur.id} sahne={sahne} f={frame - t.scenes[curIdx]!.from} dur={t.scenes[curIdx]!.dur} fps={fps} />
@@ -73,6 +75,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
       <Altyazi words={words} t={sec} font={T.font} color={T.text} accent={T.accent} top={cizim ? 1400 : 1290} size={cizim ? 50 : 58} />
     </AbsoluteFill>
     </Tema.Provider>
+    </LangContext.Provider>
   );
 };
 
@@ -112,6 +115,7 @@ const MythCard: React.FC<{ text: string; dim: boolean }> = ({ text, dim }) => {
 
 /** MythStamp: hüküm anında açılı damga; öncesinde (kapak dahil) soru işareti rozeti. */
 const Stamp: React.FC<{ frame: number; fps: number; from: number; verdict: string | null }> = ({ frame, fps, from, verdict }) => {
+  const strings = useStrings();
   const { T, cizim } = React.useContext(Tema);
   const CARD = useCard();
   if (frame < from || !verdict) {
@@ -137,7 +141,7 @@ const Stamp: React.FC<{ frame: number; fps: number; from: number; verdict: strin
         opacity: Math.min(1, s * 1.5),
       }}
     >
-      <div style={{ padding: '14px 46px', border: `10px solid ${color}`, borderRadius: 22, color, fontSize: cizim ? 90 : 120, fontWeight: 700, letterSpacing: 6, background: cizim ? 'rgba(247,238,216,0.92)' : 'rgba(20,22,31,0.82)' }}>{verdict}</div>
+      <div style={{ padding: '14px 46px', border: `10px solid ${color}`, borderRadius: 22, color, fontSize: cizim ? 90 : 120, fontWeight: 700, letterSpacing: 6, background: cizim ? 'rgba(247,238,216,0.92)' : 'rgba(20,22,31,0.82)' }}>{strings.verdicts[verdict] ?? verdict}</div>
     </div>
   );
 };
@@ -145,6 +149,7 @@ const Stamp: React.FC<{ frame: number; fps: number; from: number; verdict: strin
 const MID = 700;
 
 const SceneBody: React.FC<{ sc: Scene; frame: number; fps: number }> = ({ sc, frame, fps }) => {
+  const strings = useStrings();
   const { T, cizim } = React.useContext(Tema);
   const s = spring({ frame, fps, config: { damping: 14 } });
   const props = sc.props as Record<string, string | undefined>;
@@ -155,14 +160,14 @@ const SceneBody: React.FC<{ sc: Scene; frame: number; fps: number }> = ({ sc, fr
     case 'myth-why':
       return sc.onScreenText && !cizim ? (
         <div style={box}>
-          <ConceptLabel text="NEDEN İNANIYORUZ?" />
+          <ConceptLabel text={strings.whyBelieve} />
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.15 }}>{sc.onScreenText}</div>
         </div>
       ) : null;
     case 'myth-evidence':
       return (
         <div style={box}>
-          <ConceptLabel text="ARAŞTIRMA NE DİYOR?" />
+          <ConceptLabel text={strings.research} />
           <div style={{ fontSize: buyuk(56), fontWeight: 700, lineHeight: 1.2 }}>{props.finding}</div>
           <SourceChip text={props.source ?? ''} />
         </div>
@@ -170,7 +175,7 @@ const SceneBody: React.FC<{ sc: Scene; frame: number; fps: number }> = ({ sc, fr
     case 'myth-verdict':
       return (
         <div style={{ ...box, top: cizim ? top : MID + 150 }}>
-          <ConceptLabel text="GERÇEK ŞU" />
+          <ConceptLabel text={strings.theTruth} />
           <div style={{ fontSize: buyuk(60), fontWeight: 700, lineHeight: 1.18 }}>{props.truth}</div>
         </div>
       );

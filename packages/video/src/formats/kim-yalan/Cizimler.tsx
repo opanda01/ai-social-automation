@@ -24,6 +24,9 @@ const TIPLER: Record<string, Tip> = {
   Burak: { ten: '#C98B5E', sac: 'kisa', sacRengi: '#1F1A17', ust: '#B8C0CC', sakal: true },
 };
 
+// English sample names share the same faces
+Object.assign(TIPLER, { Alex: TIPLER.Ali, Emma: TIPLER.Ayşe, Sam: TIPLER.Can });
+
 export type Hal = 'bekliyor' | 'konusuyor' | 'dusunuyor' | 'yalanci' | 'rahat';
 
 export const Supheli: React.FC<{ ad: string; hal: Hal; kare: number; sira: number; boy: number }> = ({ ad, hal, kare, sira, boy }) => {
@@ -90,7 +93,7 @@ export const Supheli: React.FC<{ ad: string; hal: Hal; kare: number; sira: numbe
 export const Nesne: React.FC<{ soru: string; boy: number }> = ({ soru, boy }) => {
   const c = { stroke: '#FFFFFF', strokeWidth: 6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   let govde: React.ReactNode;
-  if (soru.includes('Vazo')) {
+  if (soru.includes('Vazo') || soru.includes('vase')) {
     govde = (
       <>
         <path d="M58 20 L102 20 L94 46 C 130 70 124 124 102 142 L58 142 C 36 124 30 70 66 46 Z" fill="#4F8CFF" {...c} />
