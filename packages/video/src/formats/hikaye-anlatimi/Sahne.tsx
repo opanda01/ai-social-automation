@@ -16,7 +16,7 @@ const C = {
   sea: '#B7C4B0',
   wood: '#C9A878',
   woodDark: '#A8855A',
-  sail: '#F7EED8',
+  sail: T.card,
   rope: '#8A6A3A',
   rock: '#C4B590',
   wax: '#E8D27A',
@@ -662,7 +662,7 @@ const Beyin: React.FC<{ o: SahneOge; d: number; t: number }> = ({ o, d, t }) => 
       <clipPath id={id}>
         <rect x={-240} y={-230} width={480 * dolu} height={380} />
       </clipPath>
-      <path d={BEYIN} fill="#F7EED8" opacity={d} />
+      <path d={BEYIN} fill={T.card} opacity={d} />
       <path d={BEYIN} fill="#D98C7A" opacity={d * (0.85 + 0.15 * Math.sin(t * 5))} clipPath={`url(#${id})`} />
       <Ink d={BEYIN} draw={d} w={8} />
       <Ink d="M-140 -130 C -90 -110 -100 -60 -150 -45 M10 -175 C -20 -120 40 -100 20 -50 C 0 -10 -60 -30 -80 10 M165 -130 C 110 -125 90 -90 110 -55 M205 20 C 160 -10 110 0 100 35 M-40 100 C -50 60 -10 45 30 60 M-190 30 C -150 50 -110 40 -100 10" draw={d} w={5} />
@@ -707,7 +707,7 @@ const Pasta: React.FC<{ o: Base; c: Ctx }> = ({ o, c }) => {
   const R = 110;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <circle r={R} fill="#F7EED8" opacity={d} />
+      <circle r={R} fill={T.card} opacity={d} />
       {oran > 0.001 && <path d={`M0 0 L0 ${-R} A${R} ${R} 0 ${a > Math.PI ? 1 : 0} 1 ${R * Math.sin(a)} ${-R * Math.cos(a)} Z`} fill={T.accent} stroke={T.ink} strokeWidth={5} strokeLinejoin="round" />}
       <Ink d={`M0 ${-R} A${R} ${R} 0 1 1 -0.1 ${-R}`} draw={d} w={7} />
     </g>

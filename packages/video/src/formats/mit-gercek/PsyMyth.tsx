@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
 import { FPS, SAFE } from '../../layout';
-import { storyTheme as P, theme as KOYU } from '../../themes/psikoloji';
+import { storyTheme as P, theme as KOYU, storyThemeVars } from '../../themes/psikoloji';
 import { SahneArt } from '../hikaye-anlatimi/Sahne';
 import type { Sahne } from '../hikaye-anlatimi/props';
 import { Altyazi } from '../../components/Altyazi';
@@ -48,7 +48,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
     <Tema.Provider value={{ T, cizim }}>
-    <AbsoluteFill style={{ background: T.bg, color: T.text, fontFamily: T.font }}>
+    <AbsoluteFill style={{ ...storyThemeVars(p.theme), background: T.bg, color: T.text, fontFamily: T.font }}>
       <Audio src={staticFile('sfx/psy-mit-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
       {p.scenes.map((sc, i) => (
         <Sequence key={sc.id} from={t.scenes[i]!.from} durationInFrames={t.scenes[i]!.dur} layout="none">
@@ -97,7 +97,7 @@ const MythCard: React.FC<{ text: string; dim: boolean }> = ({ text, dim }) => {
       boxSizing: 'border-box',
       padding: cizim ? '28px 40px' : '44px 50px',
       borderRadius: 36,
-      background: cizim ? '#F7EED8' : '#1E2130',
+      background: cizim ? P.card : '#1E2130',
       border: cizim ? `4px solid ${P.ink}` : '3px solid #2D3145',
       zIndex: 1,
       display: 'flex',
@@ -141,7 +141,7 @@ const Stamp: React.FC<{ frame: number; fps: number; from: number; verdict: strin
         opacity: Math.min(1, s * 1.5),
       }}
     >
-      <div style={{ padding: '14px 46px', border: `10px solid ${color}`, borderRadius: 22, color, fontSize: cizim ? 90 : 120, fontWeight: 700, letterSpacing: 6, background: cizim ? 'rgba(247,238,216,0.92)' : 'rgba(20,22,31,0.82)' }}>{strings.verdicts[verdict] ?? verdict}</div>
+      <div style={{ padding: '14px 46px', border: `10px solid ${color}`, borderRadius: 22, color, fontSize: cizim ? 90 : 120, fontWeight: 700, letterSpacing: 6, background: cizim ? `color-mix(in srgb, ${P.card} 92%, transparent)` : 'rgba(20,22,31,0.82)' }}>{strings.verdicts[verdict] ?? verdict}</div>
     </div>
   );
 };

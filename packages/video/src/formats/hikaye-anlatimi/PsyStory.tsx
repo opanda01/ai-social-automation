@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
 import { FPS, SAFE, W } from '../../layout';
-import { storyTheme as T } from '../../themes/psikoloji';
+import { storyTheme as T, storyThemeVars } from '../../themes/psikoloji';
 import { ScaleIcon, StoryArt } from './Art';
 import { KilitIkon, SahneArt } from './Sahne';
 import { Altyazi } from '../../components/Altyazi';
@@ -35,7 +35,7 @@ export const PsyStory: React.FC<Script> = (p) => {
 
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
-    <AbsoluteFill style={{ background: T.paper, color: T.ink, fontFamily: T.body }}>
+    <AbsoluteFill style={{ ...storyThemeVars(p.theme), background: T.paper, color: T.ink, fontFamily: T.body }}>
       <Paper />
       <Audio src={staticFile('sfx/psy-lir-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
 
@@ -171,7 +171,7 @@ const Quote: React.FC<{ text: string; speaker?: string; f: number; fps: number }
         left: 440,
         width: W - 440 - SAFE.right,
         padding: '26px 30px',
-        background: '#F7EED8',
+        background: T.card,
         border: `4px solid ${T.ink}`,
         borderRadius: 26,
         boxShadow: `8px 8px 0 ${T.paperDark}`,
@@ -226,7 +226,7 @@ const Question: React.FC<QuestionProps & { f: number; fps: number; dur: number }
                 alignItems: 'center',
                 gap: 28,
                 padding: '30px 34px',
-                background: '#F7EED8',
+                background: T.card,
                 border: `4px solid ${T.ink}`,
                 borderRadius: 26,
                 boxShadow: `8px 8px 0 ${T.paperDark}`,
