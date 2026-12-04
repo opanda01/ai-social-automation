@@ -1,0 +1,42 @@
+{
+  "name": "ai-social-automation",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "npm run migrate -w @ro/db",
+    "worker": "npm run dev -w @ro/worker",
+    "niches": "npm run niches -w @ro/core",
+    "senaryo": "npm run senaryo -w @ro/pipeline --",
+    "tts:kurulum": "npm run kurulum -w @ro/tts",
+    "seslendir": "npm run seslendir -w @ro/tts --",
+    "test": "tsx --test \"packages/*/src/**/*.test.ts\"",
+    "ci:senaryo": "npm run senaryo -- --sahte --no-kaynak-kontrolu",
+    "uretim": "npm run uretim -w @ro/production --",
+    "konu": "npm run konu -w @ro/production --",
+    "onay": "npm run onay -w @ro/production --",
+    "hesap": "npm run hesap -w @ro/production --",
+    "telegram": "npm run telegram -w @ro/production --",
+    "video-adresi:kurulum": "npm run kurulum -w @ro/storage",
+    "video-adresi:dene": "npm run dene -w @ro/storage --",
+    "test-yayin": "npm run test-yayin -w @ro/worker --",
+    "render:test-yayin": "npm run render:test-yayin -w @ro/video",
+    "havuz": "npm run havuz -w @ro/production --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
+}

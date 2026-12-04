@@ -1,0 +1,87 @@
+{
+  "title": "Diyojen ve İskender: Güneşimi kesme",
+  "hookType": "cliffhanger",
+  "singleIdea": "Mutluluk sahip olduklarımızdan çok neye ihtiyaç duymadığımızla ilgili olabilir.",
+  "scenes": [
+    {
+      "component": "story-cover",
+      "id": "kanca",
+      "voiceover": "En güçlü kral, fıçıdaki adama eğildi.",
+      "title": "Kral ve Filozof",
+      "kicker": "BİR DİLEK HAKKI",
+      "artBrief": "Miğferli genç kral, fıçının önünde güneşlenen sakallı filozofa bakıyor."
+    },
+    {
+      "component": "story-scene",
+      "id": "baglam",
+      "voiceover": "Rivayete göre Korint, M.Ö. 336. Genç Büyük İskender, ünlü filozof Diyojen'i görmeye gelir.",
+      "onScreenText": "M.Ö. 336 · Korint",
+      "artBrief": "İskender tapınak sütunlarının önünden yürüyerek geliyor."
+    },
+    {
+      "component": "story-scene",
+      "id": "hikaye",
+      "voiceover": "Diyojen'in evi bir fıçı, tek malı bir pelerin. Güneşin altında uzanmış, keyfine bakıyor.",
+      "onScreenText": "Evi bir fıçı",
+      "artBrief": "Diyojen yan yatmış fıçının önünde gözleri kapalı güneşleniyor."
+    },
+    {
+      "component": "story-scene",
+      "id": "teklif",
+      "voiceover": "İskender önünde durur: “Benden ne istersen dile.”",
+      "onScreenText": "Kralın teklifi",
+      "artBrief": "İskender elini uzatmış, Diyojen hâlâ uzanıyor.",
+      "quote": "Benden ne istersen dile.",
+      "speaker": "İskender"
+    },
+    {
+      "component": "story-scene",
+      "id": "donum",
+      "voiceover": "Diyojen başını bile kaldırmaz: “Güneşimi kesiyorsun. Biraz çekil.”",
+      "onScreenText": "Cevap tek cümle",
+      "artBrief": "İskender'in gölgesi Diyojen'in üstüne düşüyor, Diyojen kaşlarını çatıyor.",
+      "quote": "Güneşimi kesiyorsun. Biraz çekil.",
+      "speaker": "Diyojen"
+    },
+    {
+      "component": "story-scene",
+      "id": "iskender",
+      "voiceover": "İskender'in şöyle dediği anlatılır: “İskender olmasaydım, Diyojen olmak isterdim.”",
+      "artBrief": "İskender kenara çekiliyor, güneş yeniden Diyojen'e vuruyor.",
+      "quote": "İskender olmasaydım, Diyojen olmak isterdim.",
+      "speaker": "İskender"
+    },
+    {
+      "component": "story-lesson",
+      "id": "ders",
+      "voiceover": "Psikoloji de benzer bir şey söylüyor. Mala ve statüye çok önem verenler, ortalamada daha az mutlu.",
+      "concept": "Materyalizm ve iyi oluş",
+      "finding": "Mala-statüye çok önem verenlerin mutluluğu ortalamada daha düşük.",
+      "source": "Dittmar ve ark., 2014 · JPSP"
+    },
+    {
+      "component": "story-question",
+      "id": "soru",
+      "voiceover": "Sence Diyojen'in sırrı neydi? Azla yetinmek mi, kimseye muhtaç olmamak mı?",
+      "onScreenText": "Sence sırrı neydi?",
+      "options": ["Azla yetinmek", "Kimseye muhtaç olmamak"]
+    }
+  ],
+  "closing": "Sence Diyojen'in sırrı neydi: azla yetinmek mi, kimseye muhtaç olmamak mı?",
+  "claims": [
+    {
+      "kind": "rivayet",
+      "text": "İskender'in Diyojen'i ziyareti ve 'güneşimi kesme' cevabı",
+      "sourceUrl": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0007.tlg047.perseus-eng1:14",
+      "sourceTitle": "Plutarkhos, Paralel Hayatlar: İskender, 14"
+    },
+    {
+      "kind": "hakemli",
+      "text": "Materyalist değerler ile iyi oluş arasında negatif ilişki (meta-analiz)",
+      "sourceUrl": "https://doi.org/10.1037/a0037409",
+      "sourceTitle": "Dittmar, Bond, Hurst & Kasser (2014). The relationship between materialism and personal well-being: A meta-analysis. Journal of Personality and Social Psychology, 107(5), 879-924."
+    }
+  ],
+  "caption": "En güçlü kral, fıçıdaki adama eğildi.\n\nRivayete göre İskender, Diyojen'e ne isterse vermeyi teklif etti; cevap tek cümleydi. Araştırmalar da mala ve statüye çok önem vermenin ortalamada daha düşük mutlulukla ilişkili olduğunu gösteriyor.\n\nKaynak: Plutarkhos, İskender 14 · Dittmar ve ark. (2014), doi.org/10.1037/a0037409\nSeslendirme yapay zekâ ile üretildi.",
+  "hashtags": ["#psikoloji", "#felsefe", "#diyojen", "#tarih", "#mutluluk"]
+}

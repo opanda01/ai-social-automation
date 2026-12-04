@@ -1,0 +1,243 @@
+{
+  "formatId": "mit-mi-gercek-mi",
+  "konu": "Beynimizin %10'unu kullanırız",
+  "taslak": {
+    "title": "Beynimizin %10'unu kullanırız",
+    "hookType": "stat",
+    "singleIdea": "Beynin her bölgesi bir işte görev alır; boşta duran %90 yok.",
+    "scenes": [
+      {
+        "component": "myth-claim",
+        "id": "kanca",
+        "voiceover": "Beyin enerjimizin yaklaşık beşte birini harcıyor.",
+        "myth": "Beynimizin yalnızca %10'unu kullanırız.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 400,
+              "s": 1.3,
+              "dolu": 0.1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-why",
+        "id": "neden",
+        "voiceover": "Bu fikir yıllardır kitaplarda, filmlerde ve reklamlarda dolaşıyor. Kulağa umut verici geliyor: ya kalanı açabilirsek?",
+        "onScreenText": "Filmler, kitaplar, reklamlar",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 330,
+              "s": 0.9,
+              "dolu": 0.1
+            },
+            {
+              "t": "klaket",
+              "x": 230,
+              "y": 620,
+              "s": 1.2
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.8,
+              "ekle": [
+                {
+                  "t": "kitap",
+                  "x": 480,
+                  "y": 620
+                }
+              ]
+            },
+            {
+              "at": 3.6,
+              "ekle": [
+                {
+                  "t": "denizci",
+                  "x": 730,
+                  "y": 710,
+                  "poz": "isaret",
+                  "yuz": "sevinc",
+                  "renk": "mavi"
+                }
+              ]
+            },
+            {
+              "at": 4.5,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-evidence",
+        "id": "kanit",
+        "voiceover": "Oysa beyin vücut ağırlığının yaklaşık yüzde ikisi kadar, ama enerjimizin yaklaşık beşte birini tek başına harcıyor.",
+        "finding": "Beyin vücudun ~%2'si ama enerjinin ~%20'sini harcıyor.",
+        "source": "Raichle & Gusnard, 2002 · PNAS",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 300,
+              "y": 400,
+              "s": 0.85,
+              "dolu": 1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 2.4,
+              "ekle": [
+                {
+                  "t": "pasta",
+                  "x": 690,
+                  "y": 400,
+                  "s": 1.3,
+                  "dolu": 0.02
+                }
+              ]
+            },
+            {
+              "at": 4.4,
+              "degistir": [
+                {
+                  "i": 1,
+                  "dolu": 0.2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-verdict",
+        "id": "hukum",
+        "voiceover": "Hüküm: mit. Bölgeler farklı işler yapıyor, ama boşta duran yüzde doksan diye bir şey yok.",
+        "verdict": "MİT",
+        "truth": "Bölgeler farklı işler yapar; boşta duran %90 yok.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 480,
+              "y": 400,
+              "s": 1.3,
+              "dolu": 0.1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 0.45
+                }
+              ]
+            },
+            {
+              "at": 2.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 0.75
+                }
+              ]
+            },
+            {
+              "at": 3.2,
+              "degistir": [
+                {
+                  "i": 0,
+                  "dolu": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-question",
+        "id": "soru",
+        "voiceover": "Sen bu efsaneyi ilk nerede duymuştun?",
+        "onScreenText": "İlk nerede duydun?",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "beyin",
+              "x": 600,
+              "y": 370,
+              "s": 0.9,
+              "dolu": 1
+            },
+            {
+              "t": "denizci",
+              "x": 240,
+              "y": 640,
+              "s": 1.5,
+              "poz": "bas",
+              "yuz": "ciddi",
+              "renk": "mavi"
+            }
+          ]
+        }
+      }
+    ],
+    "closing": "Sen bu efsaneyi ilk nerede duymuştun?",
+    "claims": [
+      {
+        "kind": "hakemli",
+        "text": "Beyin vücut kütlesinin ~%2'si, dinlenme enerjisinin ~%20'si",
+        "sourceUrl": "https://doi.org/10.1073/pnas.172399499",
+        "sourceTitle": "Raichle & Gusnard (2002). Appraising the brain's energy budget. PNAS, 99(16), 10237-10239."
+      }
+    ],
+    "caption": "Beynimizin yalnızca %10'unu kullanırız... mit.\n\nBeyin vücudun yaklaşık %2'si ama enerjimizin yaklaşık beşte birini harcıyor. Bu kadar pahalı bir organın büyük kısmı boşta durmuyor.\n\nSen bu efsaneyi ilk nerede duymuştun?\n\nKaynak: Raichle & Gusnard (2002), PNAS, doi.org/10.1073/pnas.172399499\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#psikoloji",
+      "#mitmigerçekmi",
+      "#beyin",
+      "#bilim",
+      "#efsane"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-02",
+    "kirmiziCizgiler": [
+      "Teşhis yok: kimseye bozukluk etiketi konmuyor.",
+      "Tedavi/ilaç/terapi tavsiyesi yok; yalnızca bulgu aktarılıyor.",
+      "İntihar, kendine zarar, yeme bozukluğu konusu yok.",
+      "Bulgu yerleşik fizyolojik bilgi; tartışmalı bir deney değil.",
+      "Gerçek bir kişi psikolojik etiketle damgalanmıyor."
+    ],
+    "notlar": "Enerji oranları yaklaşık değer olarak ('yaklaşık') verildi.",
+    "kancaAdaylari": [
+      "SEÇİLEN (stat + çelişki): \"Beyin enerjimizin yaklaşık beşte birini harcıyor.\" Ekrandaki \"%10\" mit kartıyla çelişir, \"yaklaşık\" korunur.",
+      "soru: \"Beynin yüzde doksanı boşta mı?\"",
+      "yanlış bilinen: \"Yüzde on efsanesini herkes biliyor.\" (filler, elendi)"
+    ]
+  }
+}

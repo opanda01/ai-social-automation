@@ -1,0 +1,72 @@
+import { join } from 'node:path';
+import type { PgBoss } from 'pg-boss';
+import { loadNiches } from '@ro/core';
+import { READY_FORMATS, repo, TelegramNotifier, errorText, llmFromEnv, notifierFromEnv, processTelegramDecisions, runDaily, type EnqueuePublish } from '@ro/production';
+import { ROOT } from '@ro/tts';
+import { alert } from '../alerts.js';
+import { manualHandler } from './manual.js';
+import { PUBLISH } from './publish.js';
+
+export const DAILY = 'gunluk-uretim';
+export const TELEGRAM_POLL = 'telegram-kararlar';
+
+/** Sabah üretim saati (niş saat diliminde). İlk yayın saatinden (12:30) önce onaya zaman kalsın. */
+const DAILY_CRON = '0 7 * * *';
+
+export function enqueuePublishWith(boss: PgBoss): EnqueuePublish {
+  return async (publicationId, startAfter) => {
+    await boss.send(PUBLISH, { publicationId }, { startAfter, singletonKey: publicationId });
+  };
+}
+
+export async function registerProductionJobs(boss: PgBoss) {
+  await boss.createQueue(DAILY);
+  await boss.createQueue(TELEGRAM_POLL);
+
+  // Günlük üretim: aynı gün ikinci video üretilmez (run_key), bu yüzden otomatik yeniden deneme kapalı;
+  // hata Telegram'a gider, elle yeniden çalıştırılır (npm run uretim).
+  boss.work<{ niche: string }>(DAILY, async ([job]) => {
+    const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === job!.data.niche);
+    if (!niche) throw new Error(`Niş yok: ${job!.data.niche}`);
+    let llm: ReturnType<typeof llmFromEnv>;
+    try {
+      llm = llmFromEnv();
+    } catch (e) {
+      // Üretime hiç başlanamadı (ör. API anahtarı yok): runDaily'nin kendi uyarısı çalışmaz, burada bildir
+      await notifierFromEnv().send(`🛑 ${niche.name}: günlük üretim başlamadı: ${errorText(e)}`).catch(() => {});
+      throw e;
+    }
+    await runDaily({ niche, llm: llm.make(), llmLabel: llm.label, pool: llm.pool, notifier: notifierFromEnv() });
+  });
+
+  // Üretimi hazır ve aktif nişler için her sabah (niş başına ayrı zamanlama anahtarı)
+  for (const n of loadNiches(join(ROOT, 'niches'))) {
+    if (!READY_FORMATS[n.slug] || !['pilot', 'growing'].includes(n.status)) continue;
+    await boss.schedule(DAILY, DAILY_CRON, { niche: n.slug }, { tz: n.timezone, key: n.slug, retryLimit: 0, expireInSeconds: 3600 });
+  }
+
+  // Telafi (8.3): bilgisayar 07:00'de kapalıydıysa, açılınca (11:00'e kadar) bugünün işini hemen başlat.
+  // runDaily aynı gün ikinci video üretmez, bu yüzden tekrar tetiklemek zararsızdır.
+  for (const n of loadNiches(join(ROOT, 'niches'))) {
+    if (!READY_FORMATS[n.slug] || !['pilot', 'growing'].includes(n.status)) continue;
+    const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: n.timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    if (hour < 7 || hour >= 11) continue;
+    const day = new Intl.DateTimeFormat('sv-SE', { timeZone: n.timezone }).format(new Date());
+    if (await repo.contentByRunKey(`${n.slug}:${day}`)) continue;
+    await boss.send(DAILY, { niche: n.slug }, { retryLimit: 0, singletonKey: `telafi:${n.slug}:${day}`, expireInSeconds: 3600 });
+    await alert(`⏩ ${n.name}: sabah işi kaçmıştı, şimdi başlatıldı.`);
+  }
+
+  // Telegram onay butonları: token varsa her dakika
+  const notifier = notifierFromEnv();
+  if (notifier instanceof TelegramNotifier) {
+    const enqueue = enqueuePublishWith(boss);
+    const manual = manualHandler(boss);
+    boss.work(TELEGRAM_POLL, async () => {
+      await processTelegramDecisions(notifier, enqueue, manual);
+    });
+    await boss.schedule(TELEGRAM_POLL, '* * * * *', {}, { retryLimit: 0, singletonKey: 'telegram' });
+  } else {
+    await alert('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID yok: onaylar komut satırından (npm run onay).');
+  }
+}

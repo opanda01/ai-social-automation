@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+/**
+ * Senaryo şeması (plan, adım 3): 20-40 sn, ilk 2 sn kanca, tek fikir, net kapanış.
+ * LLM çıktısı bu şemayla doğrulanır; render şablonları da bu yapıyı okur.
+ */
+/** Seslendirmedeki bir kelimenin zamanı (sn, videonun başından). Altyazı bunu kullanır. */
+export const WordTimingSchema = z.object({ word: z.string(), startSec: z.number().min(0), endSec: z.number().min(0) });
+export type WordTiming = z.infer<typeof WordTimingSchema>;
+
+/** Seslendirme bilgisi (adım 3). Lisansı yayına uygun olmayan ses = publishable false → yayın engellenir. */
+export const VoiceInfoSchema = z.object({
+  provider: z.string(),
+  voiceId: z.string(),
+  license: z.string(),
+  publishable: z.boolean(),
+  /** Fon müziği düzeyi (0-1): konuşmanın ~20 dB altı olacak şekilde hesaplanır. */
+  musicVolume: z.number().min(0).max(1),
+});
+export type VoiceInfo = z.infer<typeof VoiceInfoSchema>;
+
+export const SceneSchema = z.object({
+  id: z.string(),
+  /** Remotion şablonundaki sahne bileşeni (ör. "hook-question", "chart-bar", "chat-bubble"). */
+  component: z.string(),
+  startSec: z.number().min(0),
+  durationSec: z.number().positive(),
+  /** Seslendirme metni. */
+  voiceover: z.string(),
+  /** Ekranda yazan kısa metin (altyazıdan ayrı, en çok ~7 kelime). */
+  onScreenText: z.string().max(60).optional(),
+  /** Sahneye özel veri (grafik değerleri, diyalog satırları vb.). */
+  props: z.record(z.string(), z.unknown()).default({}),
+  /** Bu sahnede AI üretimi gerçekçi görüntü var mı? */
+  aiGenerated: z.boolean().default(false),
+  /** Sahnenin seslendirme dosyası (video paketinin public klasörüne göre yol). */
+  audio: z.object({ src: z.string(), durationSec: z.number().positive() }).optional(),
+  /** Bu sahnedeki kelimelerin gerçek zamanları (videonun başından itibaren). */
+  words: z.array(WordTimingSchema).optional(),
+});
+
+export const ClaimSchema = z.object({
+  text: z.string(),
+  /** Kaynaksız iddia onaya düşmez (plan, adım 2). */
+  sourceUrl: z.url(),
+  sourceTitle: z.string(),
+});
+
+export const ScriptSchema = z
+  .object({
+    formatId: z.string(),
+    title: z.string(),
+    hookType: z.enum(['question', 'myth-bust', 'pov', 'stat', 'challenge', 'cliffhanger', 'contrast']),
+    hookText: z.string().describe('İlk 2 saniyede söylenen/yazan cümle'),
+    singleIdea: z.string().describe('Videonun tek cümlelik fikri'),
+    scenes: z.array(SceneSchema).min(3).max(10),
+    closing: z.string().describe('Net kapanış: sonuç, soru veya devam vaadi'),
+    claims: z.array(ClaimSchema),
+    caption: z.string().max(2200),
+    hashtags: z.array(z.string()).max(5),
+    /** Seslendirildiyse dolu; yoksa video sessiz (yalnızca müzik) render edilir. */
+    voice: VoiceInfoSchema.optional(),
+  })
+  .superRefine((s, ctx) => {
+    const total = s.scenes.reduce((t, sc) => t + sc.durationSec, 0);
+    if (total < 20 || total > 40) ctx.addIssue({ code: 'custom', message: `Toplam süre 20-40 sn olmalı, ${total.toFixed(1)} sn` });
+    const first = s.scenes[0];
+    if (first && first.durationSec > 2.5) ctx.addIssue({ code: 'custom', message: 'Kanca sahnesi 2,5 sn’den uzun' });
+  });
+
+export type Script = z.infer<typeof ScriptSchema>;

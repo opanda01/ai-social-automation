@@ -1,0 +1,78 @@
+# Niş 3 — Mantık bulmacaları
+slug: mantik-bulmacalari
+name: Mantık Bulmacaları
+status: pilot
+language: tr
+timezone: Europe/Istanbul
+account:
+  handle: null
+  type: CREATOR
+
+originality: >-
+  Bulmacaları biz üretiriz ve her birinin tek çözümü olduğu kodla (çözücü) doğrulanır.
+  Başka hesapların bulmacaları birebir alınmaz. Çözüm yolu kendi animasyonumuzla adım adım gösterilir.
+
+voice:
+  tts: none           # none (sessiz) | google | elevenlabs | own-voice
+  voiceId: null
+aiLabelDefault: true    # sesli döneme geçince AI etiketi zorunlu
+
+tone: Enerjik, oyunbaz, meydan okuyan; ama küçümseyen değil ("çoğu kişi kaçırıyor" yerine "sen bulabilir misin?").
+
+brand:
+  colors: ["#0E0E0E", "#FFD23F", "#FFFFFF", "#3DDC97"]
+  font: "Space Grotesk"
+  rules:
+    - Siyah zemin, sarı vurgu; doğru cevap yeşil
+    - Geri sayım çubuğu her videoda aynı yerde (marka işareti)
+    - Sahte istatistik yok ("%99 bilemez" gibi uydurma oranlar yasak)
+
+redLines:
+  - Çözümü olmayan ya da birden fazla çözümü olan bulmaca yayınlama (çözücü doğrulamadan geçmeli)
+  - Başka içerik üreticisinin bulmacasını birebir kopyalama
+  - Uydurma zekâ/IQ iddiaları ("bunu çözen dahidir")
+
+formats:
+  - id: geri-sayim
+    name: Geri Sayım
+    template: puzzle-countdown
+    durationSec: [30, 40]   # plan §2.1 ve ScriptSchema: en çok 40 sn
+    hook: 1. bulmaca ilk karede ekranda + "3 BULMACA · KAÇINI ÇÖZERSİN?"
+    rounds: [kolay, orta, zor]   # tek videoda 3 tur; sayım 4/5/7 sn
+    beats: [kanca-bulmaca, tur-x3 (geri-sayim, cevap, cozum-yolu), kapanis]
+  - id: kim-yalan-soyluyor
+    name: Kim Yalan Söylüyor
+    template: puzzle-detective
+    durationSec: [30, 40]
+    hook: "3 kişiden biri yalan söylüyor. Hangisi?"
+    beats: [kanca-soru, ifadeler, dusunme-suresi, cozum, kapanis]
+  - id: kibrit-ve-sayi
+    name: Kibrit & Sayı
+    template: puzzle-visual
+    durationSec: [20, 30]
+    hook: "Tek bir kibriti oynatarak denklemi düzelt"
+    beats: [kanca-gorsel, ipucu, geri-sayim, hareket-animasyonu, dongu]
+  - id: cevap-yorumda
+    name: Cevap Yarın
+    template: puzzle-cliffhanger
+    durationSec: [20, 25]
+    hook: Zor bulmaca, cevap verilmez → "Cevabını yorumlara yaz, çözüm yarın"
+    beats: [kanca-bulmaca, ipucu, yorum-cagrisi]   # çözüm videosu türev içerik (parent_content_id)
+
+schedule:
+  postsPerDay: 1
+  slots: ["08:30", "12:30", "21:00"]
+  rotateSlots: true
+
+budget:
+  monthlyUsd: 20
+
+scoring:
+  originality: 4
+  demand: 4
+  producibility: 5
+  lowRisk: 5
+  copyright: 5
+
+sources:
+  - "Kendi bulmaca üreticimiz + çözücü (packages/pipeline/src/puzzles → sequence-gen, liar)"

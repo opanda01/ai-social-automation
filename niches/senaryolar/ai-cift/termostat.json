@@ -1,0 +1,76 @@
+{
+  "formatId": "mesajlasma",
+  "konu": "Termostat kavgası",
+  "taslak": {
+    "title": "Termostat kavgası",
+    "hookType": "contrast",
+    "singleIdea": "Aynı evde iki ayrı iklim yaşanabilir.",
+    "perspective": "mert",
+    "hookTitle": "Petek savaşları",
+    "scenes": [
+      {
+        "component": "chat-msg",
+        "id": "kanca",
+        "from": "ece",
+        "text": "Kombiyi kim kıstı?"
+      },
+      {
+        "component": "chat-msg",
+        "id": "m2",
+        "from": "mert",
+        "text": "Ben. Ev sauna gibiydi."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m3",
+        "from": "ece",
+        "text": "Şu an kazakla eldiven giyiyorum."
+      },
+      {
+        "component": "chat-react",
+        "id": "tepki1",
+        "who": "mert",
+        "ifade": "goz-devirme",
+        "thought": "Eldiven abartı oldu ama."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m4",
+        "from": "mert",
+        "text": "Tamam, orta yol: yirmi iki derece."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m5",
+        "from": "ece",
+        "text": "Yirmi üç ve battaniye bende."
+      },
+      {
+        "component": "chat-react",
+        "id": "tepki2",
+        "who": "mert",
+        "ifade": "gulme",
+        "thought": "Pazarlık yine onda bitti."
+      }
+    ],
+    "closing": "Sizin evde kaç derece?",
+    "caption": "Petek savaşları.\n\nBiri üşüyor, biri terliyor. Çözüm: bir derece pazarlık ve bir battaniye.\n\nSizin evde kaç derece?\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#ecevemert",
+      "#çift",
+      "#kış",
+      "#ilişki",
+      "#mizah"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-01",
+    "kirmiziCizgiler": [
+      "Kıskançlık, kontrol, şiddet ya da manipülasyon yok; espri durumdan çıkıyor.",
+      "Cinsel içerik yok, çocuk karakter yok.",
+      "Gerçek bir çift taklit edilmiyor; karakterler bize ait (kodla çizilmiş 2D).",
+      "Cinsiyet kalıbı aşağılama için kullanılmıyor; iki karakter eşit ağırlıkta."
+    ],
+    "notlar": "Orta yol bulunuyor, iki taraf da biraz haklı."
+  }
+}

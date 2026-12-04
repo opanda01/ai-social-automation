@@ -1,0 +1,37 @@
+{
+  "name": "@ro/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./script": {
+      "types": "./src/script.ts",
+      "default": "./dist/script.js"
+    },
+    "./formats/hikaye-anlatimi": {
+      "types": "./src/formats/hikaye-anlatimi.ts",
+      "default": "./dist/formats/hikaye-anlatimi.js"
+    },
+    "./formats/mesajlasma": {
+      "types": "./src/formats/mesajlasma.ts",
+      "default": "./dist/formats/mesajlasma.js"
+    },
+    "./formats/mit-gercek": {
+      "types": "./src/formats/mit-gercek.ts",
+      "default": "./dist/formats/mit-gercek.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "senaryo": "tsx --env-file-if-exists=../../.env src/cli/senaryo.ts"
+  },
+  "dependencies": {
+    "@ro/core": "*",
+    "@ro/llm": "*",
+    "zod": "^4.1.0"
+  }
+}

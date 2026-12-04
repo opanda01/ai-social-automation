@@ -1,0 +1,277 @@
+{
+  "formatId": "mit-mi-gercek-mi",
+  "konu": "21 günde alışkanlık",
+  "taslak": {
+    "title": "21 günde alışkanlık",
+    "hookType": "myth-bust",
+    "singleIdea": "Alışkanlık süresi kişiye ve davranışa göre çok değişir; 21 gün sihirli sayı değil.",
+    "scenes": [
+      {
+        "component": "myth-claim",
+        "id": "kanca",
+        "voiceover": "21 günde alışkanlık mı? Pek değil.",
+        "myth": "Yeni bir alışkanlık 21 günde oluşur.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "takvim",
+              "x": 480,
+              "y": 390,
+              "s": 1.4,
+              "sayi": 21
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.3,
+              "degistir": [
+                {
+                  "i": 0,
+                  "egim": -12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-why",
+        "id": "neden",
+        "voiceover": "Bu sayı kişisel gelişim dünyasında o kadar çok tekrarlandı ki kesin bir kural gibi görünmeye başladı.",
+        "onScreenText": "Her yerde 21 gün",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "takvim",
+              "x": 480,
+              "y": 330,
+              "s": 1,
+              "sayi": 21
+            }
+          ],
+          "planlar": [
+            {
+              "at": 1.4,
+              "ekle": [
+                {
+                  "t": "kitap",
+                  "x": 230,
+                  "y": 560,
+                  "s": 1.1
+                }
+              ]
+            },
+            {
+              "at": 2.8,
+              "ekle": [
+                {
+                  "t": "kitap",
+                  "x": 730,
+                  "y": 560,
+                  "s": 1.1,
+                  "renk": "yesil",
+                  "egim": 7
+                }
+              ]
+            },
+            {
+              "at": 4,
+              "ekle": [
+                {
+                  "t": "denizci",
+                  "x": 480,
+                  "y": 710,
+                  "s": 1.1,
+                  "renk": "mavi",
+                  "poz": "isaret",
+                  "yuz": "sevinc"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-evidence",
+        "id": "kanit",
+        "voiceover": "Bir çalışmada katılımcılar her gün yeni bir davranış denedi. Davranışın otomatikleşmesi tipik olarak altmış altı gün sürdü ve kişiden kişiye çok değişti.",
+        "finding": "Otomatikleşme tipik olarak 66 gün sürdü; aralık 18-254 gün.",
+        "source": "Lally ve ark., 2010 · Eur. J. Soc. Psychol.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "denizci",
+              "x": 230,
+              "y": 660,
+              "s": 1.4,
+              "renk": "mavi",
+              "poz": "kollar",
+              "yuz": "sakin"
+            },
+            {
+              "t": "takvim",
+              "x": 640,
+              "y": 390,
+              "s": 1.2,
+              "sayi": 1
+            }
+          ],
+          "planlar": [
+            {
+              "at": 2.2,
+              "degistir": [
+                {
+                  "i": 1,
+                  "sayi": 21
+                }
+              ]
+            },
+            {
+              "at": 3.8,
+              "degistir": [
+                {
+                  "i": 1,
+                  "sayi": 44
+                }
+              ]
+            },
+            {
+              "at": 5,
+              "degistir": [
+                {
+                  "i": 1,
+                  "sayi": 66
+                },
+                {
+                  "i": 0,
+                  "yuz": "sevinc"
+                }
+              ]
+            },
+            {
+              "at": 6.8,
+              "ekle": [
+                {
+                  "t": "kumsaati",
+                  "x": 420,
+                  "y": 610,
+                  "s": 1.6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-verdict",
+        "id": "hukum",
+        "voiceover": "Hüküm: mit. Süre kişiye ve davranışa göre değişiyor, yirmi bir gün sihirli bir sayı değil.",
+        "verdict": "MİT",
+        "truth": "Süre kişiye ve davranışa göre değişir; 21 gün sihirli değil.",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "takvim",
+              "x": 240,
+              "y": 390,
+              "s": 0.9,
+              "sayi": 18
+            },
+            {
+              "t": "takvim",
+              "x": 720,
+              "y": 390,
+              "s": 0.9,
+              "sayi": 254
+            }
+          ],
+          "planlar": [
+            {
+              "at": 2,
+              "ekle": [
+                {
+                  "t": "kumsaati",
+                  "x": 480,
+                  "y": 390,
+                  "s": 2
+                }
+              ]
+            },
+            {
+              "at": 3.6,
+              "degistir": [
+                {
+                  "i": 0,
+                  "egim": -8
+                },
+                {
+                  "i": 1,
+                  "egim": 8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "myth-question",
+        "id": "soru",
+        "voiceover": "Senin en uzun süren alışkanlığın hangisiydi?",
+        "onScreenText": "Seninki kaç gün sürdü?",
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "denizci",
+              "x": 250,
+              "y": 640,
+              "s": 1.5,
+              "renk": "mavi",
+              "poz": "bas",
+              "yuz": "ciddi"
+            },
+            {
+              "t": "takvim",
+              "x": 640,
+              "y": 380,
+              "s": 1.1,
+              "sayi": 66
+            }
+          ]
+        }
+      }
+    ],
+    "closing": "Senin en uzun süren alışkanlığın hangisiydi?",
+    "claims": [
+      {
+        "kind": "hakemli",
+        "text": "Yeni bir davranışın otomatikleşmesi ortanca 66 gün (18-254 gün)",
+        "sourceUrl": "https://doi.org/10.1002/ejsp.674",
+        "sourceTitle": "Lally, van Jaarsveld, Potts & Wardle (2010). How are habits formed: Modelling habit formation in the real world. European Journal of Social Psychology, 40(6), 998-1009."
+      }
+    ],
+    "caption": "Yeni bir alışkanlık 21 günde oluşur... mit.\n\nBir çalışmada yeni bir davranışın otomatikleşmesi tipik olarak 66 gün sürdü; kişiden kişiye 18 ile 254 gün arasında değişti.\n\nSenin en uzun süren alışkanlığın hangisiydi?\n\nKaynak: Lally ve ark. (2010), Eur. J. Soc. Psychol., doi.org/10.1002/ejsp.674\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#psikoloji",
+      "#mitmigerçekmi",
+      "#alışkanlık",
+      "#bilim",
+      "#kişiselgelişim"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-02",
+    "kirmiziCizgiler": [
+      "Teşhis yok: kimseye bozukluk etiketi konmuyor.",
+      "Tedavi/ilaç/terapi tavsiyesi yok; yalnızca bulgu aktarılıyor.",
+      "İntihar, kendine zarar, yeme bozukluğu konusu yok.",
+      "Tek çalışma ve küçük örneklem; \"bir çalışmada\" ve \"tipik olarak\" (ortanca) denerek abartılmıyor.",
+      "Gerçek bir kişi psikolojik etiketle damgalanmıyor."
+    ],
+    "notlar": "21 gün sayısının kökeni hakkında kaynaksız iddiada bulunulmadı.",
+    "kancaAdaylari": [
+      "SEÇİLEN (yanlış bilinen / myth-bust): \"21 günde alışkanlık mı? Pek değil.\" Kaynak: Lally ve ark. 2010 (ortanca 66 gün).",
+      "stat: \"Alışkanlık ortanca 66 günde oturdu.\"",
+      "soru: \"Alışkanlık gerçekten kaç günde oluşur?\""
+    ]
+  }
+}

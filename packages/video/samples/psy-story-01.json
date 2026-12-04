@@ -1,0 +1,98 @@
+{
+  "formatId": "hikaye-anlatimi",
+  "title": "İskender ve Diyojen: Güneşimi kesme",
+  "hookType": "cliffhanger",
+  "hookText": "En güçlü kral, fıçıda yaşayan adama eğildi.",
+  "singleIdea": "Mutluluk sahip olduklarımızdan çok neye ihtiyaç duymadığımızla ilgili olabilir.",
+  "scenes": [
+    {
+      "id": "kanca",
+      "component": "story-cover",
+      "startSec": 0,
+      "durationSec": 2.5,
+      "voiceover": "En güçlü kral, fıçıda yaşayan adama eğildi.",
+      "onScreenText": "Kral ve filozof",
+      "props": { "title": "Kral ve Filozof", "kicker": "BİR DİLEK HAKKI", "art": "kapak" }
+    },
+    {
+      "id": "baglam",
+      "component": "story-scene",
+      "startSec": 2.5,
+      "durationSec": 4.5,
+      "voiceover": "Rivayete göre Korint, M.Ö. 336. Genç Büyük İskender, ünlü filozof Diyojen'i görmeye gelir.",
+      "onScreenText": "M.Ö. 336 · Korint",
+      "props": { "art": "korint" }
+    },
+    {
+      "id": "hikaye",
+      "component": "story-scene",
+      "startSec": 7,
+      "durationSec": 5,
+      "voiceover": "Diyojen'in evi bir fıçı, tek malı bir pelerin. Güneşin altında uzanmış, keyfine bakıyor.",
+      "onScreenText": "Evi bir fıçı",
+      "props": { "art": "fici" }
+    },
+    {
+      "id": "teklif",
+      "component": "story-scene",
+      "startSec": 12,
+      "durationSec": 4,
+      "voiceover": "İskender önünde durur: “Benden ne istersen dile.”",
+      "onScreenText": "Kralın teklifi",
+      "props": { "art": "teklif", "quote": "Benden ne istersen dile.", "speaker": "İskender" }
+    },
+    {
+      "id": "donum",
+      "component": "story-scene",
+      "startSec": 16,
+      "durationSec": 4.5,
+      "voiceover": "Diyojen başını bile kaldırmaz: “Güneşimi kesiyorsun. Biraz çekil.”",
+      "onScreenText": "Cevap tek cümle",
+      "props": { "art": "golge", "quote": "Güneşimi kesiyorsun. Biraz çekil.", "speaker": "Diyojen" }
+    },
+    {
+      "id": "iskender",
+      "component": "story-scene",
+      "startSec": 20.5,
+      "durationSec": 4.5,
+      "voiceover": "İskender'in şöyle dediği anlatılır: “İskender olmasaydım, Diyojen olmak isterdim.”",
+      "props": { "art": "cekil", "quote": "İskender olmasaydım, Diyojen olmak isterdim.", "speaker": "İskender" }
+    },
+    {
+      "id": "ders",
+      "component": "story-lesson",
+      "startSec": 25,
+      "durationSec": 6.5,
+      "voiceover": "Psikoloji de benzer bir şey söylüyor. Mala ve statüye çok önem verenler, ortalamada daha az mutlu. Onlarca çalışmanın ortak sonucu bu.",
+      "props": {
+        "concept": "Materyalizm ve iyi oluş",
+        "finding": "Mala-statüye çok önem verenlerin mutluluğu ortalamada daha düşük.",
+        "source": "Dittmar ve ark., 2014 · JPSP"
+      }
+    },
+    {
+      "id": "soru",
+      "component": "story-question",
+      "startSec": 31.5,
+      "durationSec": 4.5,
+      "voiceover": "Sence Diyojen'in sırrı neydi? Azla yetinmek mi, kimseye muhtaç olmamak mı?",
+      "onScreenText": "Sence sırrı neydi?",
+      "props": { "options": ["Azla yetinmek", "Kimseye muhtaç olmamak"], "loopArt": "kapak" }
+    }
+  ],
+  "closing": "Sence Diyojen'in sırrı neydi: azla yetinmek mi, kimseye muhtaç olmamak mı?",
+  "claims": [
+    {
+      "text": "İskender'in Diyojen'i ziyareti ve 'güneşimi kesme' cevabı (rivayet)",
+      "sourceUrl": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0007.tlg047.perseus-eng1:14",
+      "sourceTitle": "Plutarkhos, Paralel Hayatlar: İskender, 14"
+    },
+    {
+      "text": "Materyalist değerler ile iyi oluş arasında negatif ilişki (meta-analiz, korelasyonel)",
+      "sourceUrl": "https://doi.org/10.1037/a0037409",
+      "sourceTitle": "Dittmar, Bond, Hurst & Kasser (2014). The relationship between materialism and personal well-being: A meta-analysis. JPSP, 107(5), 879-924."
+    }
+  ],
+  "caption": "En güçlü kral, fıçıda yaşayan adama eğildi.\n\nRivayete göre İskender, Diyojen'e ne isterse vermeyi teklif etti; cevap tek cümleydi. Psikoloji araştırmaları da mala ve statüye çok önem vermenin ortalamada daha düşük mutlulukla ilişkili olduğunu gösteriyor (ilişki, neden-sonuç değil).\n\nSence sırrı neydi: A) Azla yetinmek B) Kimseye muhtaç olmamak?\n\nKaynak: Plutarkhos, İskender 14 (rivayet) · Dittmar ve ark. (2014), JPSP, doi.org/10.1037/a0037409\nSeslendirme yapay zekâ ile üretildi.",
+  "hashtags": ["#psikoloji", "#felsefe", "#diyojen", "#tarih", "#mutluluk"]
+}

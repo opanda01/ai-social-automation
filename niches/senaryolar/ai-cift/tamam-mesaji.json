@@ -1,0 +1,76 @@
+{
+  "formatId": "mesajlasma",
+  "konu": "Tamam. mesajı",
+  "taslak": {
+    "title": "Tamam. mesajı",
+    "hookType": "pov",
+    "singleIdea": "Tek bir nokta, bütün akşamın planını değiştirebilir.",
+    "perspective": "mert",
+    "hookTitle": "Tek kelimelik mesaj",
+    "scenes": [
+      {
+        "component": "chat-msg",
+        "id": "kanca",
+        "from": "ece",
+        "text": "Tamam."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m2",
+        "from": "mert",
+        "text": "Tamam mı, yoksa tamam nokta mı?"
+      },
+      {
+        "component": "chat-react",
+        "id": "tepki1",
+        "who": "mert",
+        "ifade": "saskin",
+        "thought": "Nokta koydu. Bu iş ciddi."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m3",
+        "from": "mert",
+        "text": "Bu arada akşam yemeğini ben yapıyorum."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m4",
+        "from": "ece",
+        "text": "Neden birden bu kadar tatlısın?"
+      },
+      {
+        "component": "chat-react",
+        "id": "tepki2",
+        "who": "ece",
+        "ifade": "goz-devirme",
+        "thought": "Noktayı yanlışlıkla koymuştum."
+      },
+      {
+        "component": "chat-msg",
+        "id": "m5",
+        "from": "ece",
+        "text": "Ama teklif teklifti. Makarna olsun."
+      }
+    ],
+    "closing": "Sizde nokta kaç kişiyi korkutuyor?",
+    "caption": "Tek kelimelik mesaj.\n\nNoktalı \"Tamam.\" herkesin kalbini hızlandırır. Mert yanlış alarmdan bir akşam yemeği çıkardı.\n\nSizde nokta kaç kişiyi korkutuyor?\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#ecevemert",
+      "#çift",
+      "#ilişki",
+      "#mesajlaşma",
+      "#mizah"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-01",
+    "kirmiziCizgiler": [
+      "Kıskançlık, kontrol, şiddet ya da manipülasyon yok; espri durumdan çıkıyor.",
+      "Cinsel içerik yok, çocuk karakter yok.",
+      "Gerçek bir çift taklit edilmiyor; karakterler bize ait (kodla çizilmiş 2D).",
+      "Cinsiyet kalıbı aşağılama için kullanılmıyor; iki karakter eşit ağırlıkta."
+    ],
+    "notlar": "Mert panikliyor ama kimseyi suçlamıyor; Ece kendi hatasını gülerek kabul ediyor."
+  }
+}

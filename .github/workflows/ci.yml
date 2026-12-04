@@ -1,0 +1,56 @@
+# Her push ve PR'da: tip kontrolü, niş doğrulaması, testler ve API'siz (sahte) senaryo üretimi.
+# Ücretli servis çağrılmaz: ANTHROPIC_API_KEY yok, kaynak kontrolü (ağ) kapalı, yayın kapalı.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GLOBAL_PUBLISH_KILL_SWITCH: 'true'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Tip kontrolü (tüm paketler)
+        run: npm run typecheck
+
+      - name: Tip kontrolü (video)
+        run: npm run typecheck -w @ro/video
+
+      - name: Niş YAML doğrulama
+        run: npm run niches
+
+      - name: Testler
+        run: npm test
+
+      - name: Sahte senaryo üretimi (API'siz)
+        run: npm run ci:senaryo
+
+      - name: Üretilen senaryoları sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahte-senaryolar
+          path: out/
+          retention-days: 7

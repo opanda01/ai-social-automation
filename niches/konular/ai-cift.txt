@@ -1,0 +1,5 @@
+# Mesajlaşma (couple-chat) için konu havuzu: Ece & Mert'in tanıdık gündelik durumları.
+# Kurallar (niches/ai-cift.yaml): kıskançlık/kontrol "tatlı" gösterilmez, cinsiyet kalıbı yok, haklı taraf dönüşümlü.
+# Yükle: npm run konu -- --nis ai-cift --dosya niches/konular/ai-cift.txt
+Tamam. mesajı
+Ne yiyelim? Fark etmez.

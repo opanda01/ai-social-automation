@@ -1,0 +1,5 @@
+# Psikoloji konu havuzu. Her satır bir konu; # ile başlayan satırlar yok sayılır.
+# Yükle: npm run konu -- --nis psikoloji --dosya niches/konular/psikoloji.txt
+
+# --- Hikâye Anlatımı (psy-story) ---
+Diyojen ve İskender: güneşimi kesme

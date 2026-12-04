@@ -1,0 +1,81 @@
+# Niş 2 — Yapay zeka çift videoları
+slug: ai-cift
+name: Yapay Zeka Çift
+status: pilot
+language: tr
+timezone: Europe/Istanbul
+account:
+  handle: null
+  type: CREATOR
+
+originality: >-
+  Sabit iki karakter (kendi karakter tasarımımız, adları ve kişilikleri belli) ve onların
+  süregelen hikâyesi. Senaryo, diyalog ve çizim bizim: karakterler kodla çizilmiş 2D (SVG).
+  Trend kopyası "rastgele AI çift" videosu değil, bir dizi.
+
+voice:
+  tts: none           # none (sessiz) | google | elevenlabs | own-voice
+  voiceId: null         # karakter başına: voices.ece / voices.mert (Faz 4'te doldurulacak)
+aiLabelDefault: true    # TTS (gerçekçi ses) → her videoda AI etiketi ZORUNLU
+
+tone: Sıcak, tanıdık, hafif atışmalı ilişki mizahı. Aşağılayıcı veya toksik değil.
+
+brand:
+  colors: ["#FFF4E8", "#2B2D42", "#EF476F", "#06D6A0"]
+  font: "Nunito"
+  rules:
+    - Karakterler her videoda aynı görünüm (karakter sayfası referansıyla üretim)
+    - Stilize 2D çizgi görünüm (kodla çizilmiş SVG karakterler, packages/video/src/characters); fotogerçekçi insan değil
+    - Gerçek ünlü, marka veya tanınabilir kişi yok
+    - Mesaj ekranları kendi arayüzümüz (WhatsApp/Instagram arayüzü taklidi yok)
+
+redLines:
+  - Kıskançlık, kontrol, şiddet veya manipülasyonu "romantik" gösterme
+  - Cinsel içerik, çocuk karakter
+  - Gerçek bir çifti taklit etme veya deepfake
+  - Cinsiyet kalıplarını aşağılama amaçlı kullanma
+
+formats:
+  - id: mesajlasma
+    name: Mesajlaşma
+    template: couple-chat
+    durationSec: [20, 30]
+    hook: Tek bir yanlış anlaşılan mesaj ("Tamam." 🙂)
+    beats: [kanca-mesaj, yanlis-anlama, tirmanma, tepki-karesi, punchline]
+  - id: o-der-o-der
+    name: O Der / O Der
+    template: couple-split
+    durationSec: [20, 30]
+    hook: "Aynı olay, iki bakış açısı"
+    beats: [kanca-olay, onun-versiyonu, onun-versiyonu-2, gercek, punchline]
+  - id: cift-testi
+    name: Çift Testi
+    template: couple-quiz
+    durationSec: [25, 35]
+    hook: "Partnerine sor: ..."
+    beats: [kanca-soru, ece-cevap, mert-cevap, sonuc, yoruma-cagri]
+  - id: dizi-bolum
+    name: Dizi Bölümü
+    template: couple-episode
+    durationSec: [30, 40]
+    hook: Önceki bölümden cliffhanger
+    beats: [onceki-bolum, kanca, gelisme, doruk, cliffhanger]
+
+schedule:
+  postsPerDay: 1
+  slots: ["13:00", "20:30", "23:00"]
+  rotateSlots: true
+
+budget:
+  monthlyUsd: 60        # AI video klipleri nedeniyle diğer nişlerden pahalı
+
+scoring:
+  originality: 3        # trend kalabalık; özgünlük karakter + dizi kurgusundan gelmeli
+  demand: 5
+  producibility: 4
+  lowRisk: 3            # AI etiketi + özgünlük kuralı riski
+  copyright: 4
+
+sources:
+  - "Kendi karakter sayfamız (packages/video/src/characters; görseli docs/ai-cift-karakterler.png)"
+  - Lisanslı/ücretsiz müzik kütüphanesi (lisans kaydıyla)

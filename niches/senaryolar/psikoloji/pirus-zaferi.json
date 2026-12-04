@@ -1,0 +1,364 @@
+{
+  "formatId": "hikaye-anlatimi",
+  "konu": "Pirus zaferi: kazanırken kaybetmek",
+  "taslak": {
+    "title": "Pirus zaferi: kazanırken kaybetmek",
+    "hookType": "contrast",
+    "singleIdea": "Bir şeye çok yatırım yaptık diye devam etmek, zararı büyütebilir.",
+    "scenes": [
+      {
+        "component": "story-cover",
+        "id": "kanca",
+        "voiceover": "Kazandı ama yine kaybetti.",
+        "title": "Pirus Zaferi",
+        "kicker": "KAZANIRKEN KAYBETMEK",
+        "artBrief": "Savaş alanında yorgun ama ayakta kalan bir kral.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 440,
+            "zoom": 1.45
+          },
+          "ogeler": [
+            {
+              "t": "dag",
+              "x": 480,
+              "y": 650,
+              "s": 1.3
+            },
+            {
+              "t": "zemin",
+              "y": 650
+            },
+            {
+              "t": "bayrak",
+              "x": 250,
+              "y": 650,
+              "s": 1,
+              "egim": -70
+            },
+            {
+              "t": "kalkan",
+              "x": 720,
+              "y": 625,
+              "s": 1.5,
+              "egim": 20
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 480,
+              "s": 1.3,
+              "renk": "mor",
+              "tacli": true,
+              "sakal": true,
+              "poz": "dik",
+              "yuz": "uzgun",
+              "egim": 4
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "baglam",
+        "voiceover": "Rivayete göre Epir kralı Pirus, Romalılarla iki büyük meydan savaşını kazanır, ama her seferinde ordusunun büyük kısmını kaybeder.",
+        "onScreenText": "İki zafer, ağır kayıp",
+        "artBrief": "Az sayıda kalmış yorgun askerler.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 460,
+            "zoom": 1.2
+          },
+          "planlar": [
+            {
+              "at": 2,
+              "kamera": {
+                "x": 300,
+                "y": 460,
+                "zoom": 1.9
+              }
+            },
+            {
+              "at": 3.8,
+              "kamera": {
+                "x": 660,
+                "y": 460,
+                "zoom": 1.9
+              },
+              "degistir": [
+                {
+                  "i": 4,
+                  "yuz": "agir"
+                }
+              ]
+            },
+            {
+              "at": 5.4,
+              "kamera": {
+                "x": 480,
+                "y": 440,
+                "zoom": 1.3
+              }
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "dag",
+              "x": 480,
+              "y": 650,
+              "s": 1.3
+            },
+            {
+              "t": "zemin",
+              "y": 650
+            },
+            {
+              "t": "bayrak",
+              "x": 110,
+              "y": 650,
+              "s": 1,
+              "egim": -22
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 300,
+              "s": 0.95,
+              "renk": "kum",
+              "poz": "dik",
+              "yuz": "uzgun",
+              "tutar": "kalkan",
+              "egim": -4
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 480,
+              "s": 0.95,
+              "renk": "yesil",
+              "poz": "dik",
+              "yuz": "uzgun",
+              "tutar": "kalkan",
+              "egim": 4
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 660,
+              "s": 0.95,
+              "renk": "mavi",
+              "poz": "dik",
+              "yuz": "uzgun",
+              "egim": -5
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "soz",
+        "voiceover": "Plutarkhos'a göre Pirus, zaferini kutlamaya gelenlere şöyle demiş: Bir zafer daha kazanırsak mahvoluruz.",
+        "onScreenText": "Bir zafer daha?",
+        "artBrief": "Başını önüne eğmiş kral.",
+        "quote": "Bir zafer daha kazanırsak mahvoluruz.",
+        "speaker": "Pirus",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 450,
+            "zoom": 1.25
+          },
+          "planlar": [
+            {
+              "at": 2,
+              "kamera": {
+                "x": 480,
+                "y": 380,
+                "zoom": 1.8
+              }
+            },
+            {
+              "at": 3.2,
+              "kamera": {
+                "x": 480,
+                "y": 450,
+                "zoom": 1.25
+              },
+              "degistir": [
+                {
+                  "i": 3,
+                  "yuz": "agir"
+                }
+              ]
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "zemin",
+              "y": 650
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 190,
+              "s": 0.85,
+              "renk": "kum",
+              "poz": "kollar",
+              "yuz": "sevinc",
+              "flip": true
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 770,
+              "s": 0.85,
+              "renk": "yesil",
+              "poz": "kollar",
+              "yuz": "sevinc"
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 480,
+              "s": 1.25,
+              "renk": "mor",
+              "tacli": true,
+              "sakal": true,
+              "poz": "dik",
+              "yuz": "ciddi",
+              "egim": 3
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "devam",
+        "voiceover": "Yine de seferlerini sürdürür. Belki de o kadar şey feda etmişken geri çekilmek, hepsini boşa saymak gibi gelir.",
+        "onScreenText": "Geri dönmek zor",
+        "artBrief": "Haritaya bakan kral ve uzakta yeni bir sefer.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 450,
+            "zoom": 1.2
+          },
+          "planlar": [
+            {
+              "at": 2.2,
+              "kamera": {
+                "x": 650,
+                "y": 440,
+                "zoom": 1.8
+              }
+            },
+            {
+              "at": 4.4,
+              "kamera": {
+                "x": 330,
+                "y": 420,
+                "zoom": 1.6
+              },
+              "degistir": [
+                {
+                  "i": 1,
+                  "yuz": "agir"
+                }
+              ]
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "zemin",
+              "y": 650
+            },
+            {
+              "t": "denizci",
+              "y": 650,
+              "x": 330,
+              "s": 1.2,
+              "renk": "mor",
+              "tacli": true,
+              "sakal": true,
+              "poz": "isaret",
+              "yuz": "ciddi"
+            },
+            {
+              "t": "masa",
+              "x": 660,
+              "y": 650,
+              "s": 1.1,
+              "ic": [
+                {
+                  "t": "harita",
+                  "x": 0,
+                  "y": -88,
+                  "s": 0.8
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-lesson",
+        "id": "ders",
+        "voiceover": "Psikolojide buna batık maliyet etkisi denir. Bilete daha çok ödeyenler, oyuna daha çok gitti.",
+        "concept": "Batık maliyet etkisi",
+        "finding": "Bilete daha çok ödeyenler, sezonun ilk yarısında daha çok oyuna gitti.",
+        "source": "Arkes & Blumer, 1985 · OBHDP"
+      },
+      {
+        "component": "story-question",
+        "id": "soru",
+        "voiceover": "Sen hiç sırf başladın diye bir şeyi bitirmeye çalıştın mı? Film mi, kitap mı?",
+        "onScreenText": "Sırf başladın diye?",
+        "options": [
+          "Kötü bir film",
+          "Sıkıcı bir kitap"
+        ]
+      }
+    ],
+    "closing": "Sırf başladın diye bitirdiğin şey: kötü bir film mi, sıkıcı bir kitap mı?",
+    "claims": [
+      {
+        "kind": "rivayet",
+        "text": "Pirus'un 'Romalılara karşı bir zafer daha kazanırsak mahvoluruz' sözü (Plutarkhos)",
+        "sourceUrl": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Pyrrhus*.html",
+        "sourceTitle": "Plutarkhos, Paralel Hayatlar: Pirus, 21 (LacusCurtius)"
+      },
+      {
+        "kind": "hakemli",
+        "text": "Sezonluk tiyatro biletine tam fiyat ödeyenler, indirimli alanlardan sezonun ilk yarısında daha çok oyuna gitti (batık maliyet, saha deneyi)",
+        "sourceUrl": "https://doi.org/10.1016/0749-5978(85)90049-4",
+        "sourceTitle": "Arkes & Blumer (1985). The psychology of sunk cost. Organizational Behavior and Human Decision Processes, 35(1), 124-140."
+      }
+    ],
+    "caption": "Kazandı ama yine kaybetti.\n\nPirus'un \"bir zafer daha kazanırsak mahvoluruz\" dediği anlatılır. Psikolojide buna batık maliyet etkisi denir: çok yatırım yaptığımız şeyi bırakmak zor gelir.\n\nSırf başladın diye bitirdiğin: A) Kötü bir film B) Sıkıcı bir kitap?\n\nKaynak: Plutarkhos, Pirus 21 (rivayet) · Arkes & Blumer (1985), OBHDP, doi.org/10.1016/0749-5978(85)90049-4\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#psikoloji",
+      "#tarih",
+      "#batıkmaliyet",
+      "#karar",
+      "#pirus"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-02",
+    "kirmiziCizgiler": [
+      "Teşhis yok: kimseye bozukluk etiketi konmuyor.",
+      "Tedavi/ilaç/terapi tavsiyesi yok; yalnızca bulgu aktarılıyor.",
+      "İntihar, kendine zarar, yeme bozukluğu konusu yok.",
+      "Saha deneyi bulgusu, \"sezonun ilk yarısında\" sınırıyla birlikte veriliyor.",
+      "Gerçek bir kişi psikolojik etiketle damgalanmıyor."
+    ],
+    "notlar": "Pirus'un devam etme sebebi 'belki de' diye yorum olarak sunuldu; kaynakta gerekçe yazmıyor. Söz Plutarkhos 21'de geçiyor.",
+    "kancaAdaylari": [
+      "SEÇİLEN (çelişki, korundu): \"Kazandı ama yine kaybetti.\" Zıtlık ile açıyor, hikâyenin cevabını vermiyor.",
+      "yarım olay: \"İki zafer kazandı, ordusu eridi.\"",
+      "soru: \"Kazanmak nasıl kaybettirir?\""
+    ]
+  }
+}

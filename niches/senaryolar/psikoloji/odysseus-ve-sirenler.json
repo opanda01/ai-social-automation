@@ -1,0 +1,569 @@
+{
+  "formatId": "hikaye-anlatimi",
+  "konu": "Odysseus ve sirenler: kendini direğe bağlatmak",
+  "taslak": {
+    "title": "Odysseus ve sirenler: kendini direğe bağlatmak",
+    "hookType": "cliffhanger",
+    "singleIdea": "Zor anı önceden bilip kendimizi ona göre bağlamak, o anki irademize güvenmekten daha işe yarar olabilir.",
+    "scenes": [
+      {
+        "component": "story-cover",
+        "id": "kanca",
+        "voiceover": "Yalvarsam da çözmeyin, dedi.",
+        "title": "Yalvarsam da çözmeyin",
+        "kicker": "SİRENLERİN ADASI",
+        "artBrief": "Fırtınalı denizde yatık bir gemi; direğe bağlı sakallı adam halatı zorluyor, korku dolu yüz; gökten iki siren yaklaşıyor, notalar adama doğru akıyor.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 440,
+            "zoom": 1.7
+          },
+          "ogeler": [
+            {
+              "t": "firtina",
+              "y": 470
+            },
+            {
+              "t": "deniz",
+              "y": 470,
+              "dalga": 2.3
+            },
+            {
+              "t": "siren",
+              "x": 190,
+              "y": 390,
+              "s": 0.8,
+              "ucus": true,
+              "renk": "mavi"
+            },
+            {
+              "t": "siren",
+              "x": 770,
+              "y": 360,
+              "s": 0.75,
+              "ucus": true,
+              "flip": true,
+              "renk": "bordo"
+            },
+            {
+              "t": "notalar",
+              "x": 250,
+              "y": 420,
+              "s": 1.1,
+              "egim": 125
+            },
+            {
+              "t": "notalar",
+              "x": 710,
+              "y": 400,
+              "s": 1.1,
+              "egim": -125
+            },
+            {
+              "t": "gemi",
+              "x": 480,
+              "y": 615,
+              "s": 1.05,
+              "egim": 8,
+              "sallan": 4,
+              "ic": [
+                {
+                  "t": "denizci",
+                  "x": 0,
+                  "y": 0,
+                  "poz": "cabala",
+                  "yuz": "korku",
+                  "bagli": true,
+                  "sakal": true,
+                  "renk": "bordo"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "baglam",
+        "voiceover": "Homeros'a göre Odysseus, sirenlerin adasına yaklaşırken tayfasına çok tuhaf, ters bir emir verdi. Neden?",
+        "onScreenText": "Neden böyle bir emir?",
+        "artBrief": "Küçük bir gemi, uzakta kayalık bir ada; ada üzerinde belli belirsiz figürler.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 470,
+            "zoom": 1.1
+          },
+          "planlar": [
+            {
+              "at": 2,
+              "kamera": {
+                "x": 730,
+                "y": 400,
+                "zoom": 1.9
+              },
+              "ekle": [
+                {
+                  "t": "notalar",
+                  "x": 690,
+                  "y": 330,
+                  "s": 0.9,
+                  "egim": -30
+                }
+              ]
+            },
+            {
+              "at": 4,
+              "kamera": {
+                "x": 270,
+                "y": 560,
+                "zoom": 2.2
+              },
+              "degistir": [
+                {
+                  "i": 4,
+                  "j": 0,
+                  "yuz": "agir"
+                }
+              ]
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "gunes",
+              "x": 130,
+              "y": 130
+            },
+            {
+              "t": "dag",
+              "x": 480,
+              "y": 470,
+              "s": 1.1
+            },
+            {
+              "t": "deniz",
+              "y": 470
+            },
+            {
+              "t": "ada",
+              "x": 730,
+              "y": 540,
+              "s": 0.78,
+              "ic": [
+                {
+                  "t": "siren",
+                  "x": -120,
+                  "y": -128,
+                  "s": 0.95,
+                  "renk": "mavi"
+                },
+                {
+                  "t": "siren",
+                  "x": 60,
+                  "y": -186,
+                  "s": 0.95,
+                  "renk": "bordo"
+                }
+              ]
+            },
+            {
+              "t": "gemi",
+              "x": 270,
+              "y": 640,
+              "s": 0.62,
+              "ic": [
+                {
+                  "t": "denizci",
+                  "x": 0,
+                  "y": 0,
+                  "poz": "dik",
+                  "sakal": true,
+                  "renk": "bordo",
+                  "yuz": "ciddi"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "tehlike",
+        "voiceover": "Anlatılır ki sirenlerin şarkısını duyan denizciler büyülenir, kıyıya yönelir ve bir daha eve dönemezdi.",
+        "onScreenText": "Şarkı tehlikeli",
+        "artBrief": "Kıyıya doğru dönmüş bir dümen, kayalıklarda kırık tahta parçaları.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 520,
+            "zoom": 1.05
+          },
+          "planlar": [
+            {
+              "at": 2.2,
+              "kamera": {
+                "x": 790,
+                "y": 600,
+                "zoom": 2
+              },
+              "ekle": [
+                {
+                  "t": "tahta",
+                  "x": 650,
+                  "y": 700,
+                  "s": 0.9,
+                  "egim": 12
+                }
+              ]
+            },
+            {
+              "at": 3.9,
+              "kamera": {
+                "x": 440,
+                "y": 520,
+                "zoom": 1.9
+              }
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "bulut",
+              "x": 700,
+              "y": 150,
+              "s": 0.8
+            },
+            {
+              "t": "deniz",
+              "y": 470
+            },
+            {
+              "t": "ada",
+              "x": 190,
+              "y": 520,
+              "s": 0.58,
+              "ic": [
+                {
+                  "t": "siren",
+                  "x": -90,
+                  "y": -122,
+                  "s": 1,
+                  "renk": "mavi"
+                },
+                {
+                  "t": "siren",
+                  "x": 50,
+                  "y": -184,
+                  "s": 1,
+                  "renk": "bordo"
+                }
+              ]
+            },
+            {
+              "t": "notalar",
+              "x": 300,
+              "y": 380,
+              "s": 1.2,
+              "egim": 70
+            },
+            {
+              "t": "gemi",
+              "x": 440,
+              "y": 640,
+              "s": 0.85,
+              "egim": 5,
+              "ic": [
+                {
+                  "t": "denizci",
+                  "x": -50,
+                  "y": 0,
+                  "poz": "korku",
+                  "yuz": "korku",
+                  "renk": "kum"
+                },
+                {
+                  "t": "denizci",
+                  "x": 80,
+                  "y": 0,
+                  "poz": "korku",
+                  "yuz": "korku",
+                  "renk": "yesil"
+                }
+              ]
+            },
+            {
+              "t": "gemi",
+              "x": 770,
+              "y": 650,
+              "s": 0.4,
+              "kirik": true,
+              "egim": 20
+            },
+            {
+              "t": "kayalik",
+              "x": 830,
+              "y": 640,
+              "s": 1.05
+            },
+            {
+              "t": "tahta",
+              "x": 690,
+              "y": 700,
+              "s": 0.9
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "plan",
+        "voiceover": "Odysseus tayfanın kulaklarını balmumuyla tıkattı. Şarkıyı duymak isteyen yalnızca kendisiydi; o yüzden kendini sıkıca direğe bağlattı.",
+        "onScreenText": "Balmumu ve halat",
+        "artBrief": "Tayfadan biri kulağına balmumu yerleştiriyor, diğeri halatı direğe sarıyor.",
+        "sahne": {
+          "kamera": {
+            "x": 340,
+            "y": 450,
+            "zoom": 1.9
+          },
+          "planlar": [
+            {
+              "at": 2.8,
+              "kamera": {
+                "x": 480,
+                "y": 470,
+                "zoom": 1.7
+              }
+            },
+            {
+              "at": 5.2,
+              "kamera": {
+                "x": 560,
+                "y": 480,
+                "zoom": 1.9
+              },
+              "degistir": [
+                {
+                  "i": 2,
+                  "j": 0,
+                  "bagli": true
+                }
+              ]
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "bulut",
+              "x": 160,
+              "y": 150,
+              "s": 0.8
+            },
+            {
+              "t": "deniz",
+              "y": 500
+            },
+            {
+              "t": "gemi",
+              "x": 480,
+              "y": 640,
+              "s": 1.15,
+              "ic": [
+                {
+                  "t": "denizci",
+                  "x": 0,
+                  "y": 0,
+                  "poz": "dik",
+                  "yuz": "ciddi",
+                  "bagli": false,
+                  "sakal": true,
+                  "renk": "bordo"
+                },
+                {
+                  "t": "denizci",
+                  "x": -135,
+                  "y": 0,
+                  "poz": "balmumu",
+                  "yuz": "sakin",
+                  "renk": "kum"
+                },
+                {
+                  "t": "denizci",
+                  "x": 140,
+                  "y": 0,
+                  "poz": "ip",
+                  "yuz": "agir",
+                  "renk": "yesil",
+                  "flip": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-scene",
+        "id": "donum",
+        "voiceover": "Çünkü şarkıya direnemeyeceğini biliyordu. Şarkı başlayınca çözülmek için yalvardı, ama tayfa ipleri daha da sıktı.",
+        "onScreenText": "İpler daha da sıkıldı",
+        "artBrief": "Direğe bağlı denizci kaşlarıyla işaret ediyor, iki tayfa halatı daha da sıkıyor.",
+        "sahne": {
+          "kamera": {
+            "x": 480,
+            "y": 470,
+            "zoom": 1.7
+          },
+          "planlar": [
+            {
+              "at": 2.6,
+              "degistir": [
+                {
+                  "i": 3,
+                  "j": 0,
+                  "poz": "isaret",
+                  "yuz": "agir"
+                }
+              ],
+              "ekle": [
+                {
+                  "t": "notalar",
+                  "x": 560,
+                  "y": 380,
+                  "s": 1,
+                  "egim": 60
+                }
+              ]
+            },
+            {
+              "at": 4.4,
+              "kamera": {
+                "x": 640,
+                "y": 520,
+                "zoom": 2
+              }
+            }
+          ],
+          "ogeler": [
+            {
+              "t": "ada",
+              "x": 810,
+              "y": 480,
+              "s": 0.34,
+              "ic": [
+                {
+                  "t": "siren",
+                  "x": -20,
+                  "y": -170,
+                  "s": 1.2
+                }
+              ]
+            },
+            {
+              "t": "deniz",
+              "y": 500
+            },
+            {
+              "t": "notalar",
+              "x": 700,
+              "y": 360,
+              "s": 1,
+              "egim": -40
+            },
+            {
+              "t": "gemi",
+              "x": 480,
+              "y": 640,
+              "s": 1.15,
+              "ic": [
+                {
+                  "t": "denizci",
+                  "x": 0,
+                  "y": 0,
+                  "poz": "dik",
+                  "yuz": "ciddi",
+                  "bagli": true,
+                  "sakal": true,
+                  "renk": "bordo"
+                },
+                {
+                  "t": "denizci",
+                  "x": -140,
+                  "y": 0,
+                  "poz": "ip",
+                  "yuz": "agir",
+                  "renk": "kum"
+                },
+                {
+                  "t": "denizci",
+                  "x": 140,
+                  "y": 0,
+                  "poz": "ip",
+                  "yuz": "agir",
+                  "renk": "yesil",
+                  "flip": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "component": "story-lesson",
+        "id": "ders",
+        "voiceover": "Buna önceden bağlanma denir. Kilitli hesap teklif edilenler bir yılda ortalamada daha çok biriktirdi.",
+        "concept": "Önceden bağlanma",
+        "finding": "Kilitli hesap teklif edilenler ortalamada daha çok biriktirdi.",
+        "source": "Ashraf, Karlan & Yin, 2006 · QJE",
+        "icon": "kilit"
+      },
+      {
+        "component": "story-question",
+        "id": "soru",
+        "voiceover": "Peki senin sirenin hangisi?",
+        "onScreenText": "Senin sirenin hangisi?",
+        "options": [
+          "Telefon",
+          "Beş dakika daha uyku"
+        ]
+      }
+    ],
+    "closing": "Senin sirenin hangisi: telefon mu, beş dakika daha uyku mu?",
+    "claims": [
+      {
+        "kind": "rivayet",
+        "text": "Odysseus'un tayfanın kulaklarını balmumuyla tıkatıp kendini direğe bağlatması; yalvarırsa daha sıkı bağlamalarını emretmesi, tayfanın da öyle yapması (destan)",
+        "sourceUrl": "https://en.wikisource.org/wiki/The_Odyssey_(Butler)/Book_XII",
+        "sourceTitle": "Homeros, Odysseia, 12. kitap (S. Butler çevirisi)"
+      },
+      {
+        "kind": "hakemli",
+        "text": "Hedefe ulaşana dek parayı kilitleyen birikim hesabı teklif edilen grubun birikimi, 12 ay sonra karşılaştırma grubuna göre ortalamada arttı (saha deneyi, Filipinler)",
+        "sourceUrl": "https://doi.org/10.1162/qjec.2006.121.2.635",
+        "sourceTitle": "Ashraf, Karlan & Yin (2006). Tying Odysseus to the Mast: Evidence From a Commitment Savings Product in the Philippines. The Quarterly Journal of Economics, 121(2), 635-672."
+      }
+    ],
+    "caption": "Yalvarsam da çözmeyin, dedi.\n\nHomeros'a göre Odysseus, sirenlerin şarkısına dayanamayacağını bildiği için önlemini önceden aldı. Buna önceden bağlanma denir: bir saha deneyinde, parayı hedefe ulaşana dek kilitleyen bir hesap teklif edilenler, bir yıl sonra ortalamada daha çok biriktirdi. Araştırmanın adı bile \"Odysseus'u direğe bağlamak\".\n\nSenin sirenin hangisi: A) Telefon B) Beş dakika daha uyku?\n\nKaynak: Homeros, Odysseia 12. kitap · Ashraf, Karlan & Yin (2006), Quarterly Journal of Economics, doi.org/10.1162/qjec.2006.121.2.635\nSeslendirme yapay zekâ ile üretildi.",
+    "hashtags": [
+      "#psikoloji",
+      "#mitoloji",
+      "#odysseus",
+      "#irade",
+      "#birikim"
+    ]
+  },
+  "kontrol": {
+    "yapan": "Claude Code, 2026-12-02",
+    "kirmiziCizgiler": [
+      "Teşhis yok: kimseye bozukluk etiketi konmuyor.",
+      "Tedavi/ilaç/terapi ya da finansal tavsiye yok; yalnızca bir saha deneyinin bulgusu aktarılıyor.",
+      "İntihar, kendine zarar, yeme bozukluğu konusu yok.",
+      "Bulgu abartılmıyor: \"teklif edilenler\" (niyet-tedavi analizi) ve \"ortalamada\" deniyor; yüzde verilmedi.",
+      "Gerçek bir kişi etiketlenmiyor (Odysseus mitolojik karakter)."
+    ],
+    "notlar": "Destan olduğu için destana göre dili kullanıldı; uydurma söz eklenmedi. Kaynak: Butler çevirisi, 12. kitap.",
+    "kancaAdaylari": [
+      "SEÇİLEN (yarım olay / cliffhanger): \"Yalvarsam da çözmeyin, dedi.\" Kaynak: Odysseia 12 (\"yalvarıp özgür kalmak istersem beni daha sıkı bağlayın\").",
+      "stat: \"Psikolojiye göre bazen kendini bağlamak işe yarayabilir.\" (yalnızca Ashraf, Karlan & Yin birikim deneyine dayanır; \"bazen\" ve \"yarayabilir\" korunur)",
+      "soru: \"Kendini neden bağlatır insan?\" (açık döngü; cevap dönüm noktasında)"
+    ]
+  }
+}

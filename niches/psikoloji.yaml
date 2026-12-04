@@ -1,0 +1,89 @@
+# Niş 1 — Psikoloji
+slug: psikoloji
+name: Psikoloji
+status: pilot
+language: tr
+timezone: Europe/Istanbul
+account:
+  handle: null
+  type: CREATOR
+
+originality: >-
+  Her videoda izleyicinin kendi üzerinde denediği bir mini deney (Stroop, çapa etkisi vb.)
+  veya klasik bir deneyin kendi animasyonumuzla canlandırılması + bulgunun güncel
+  tekrar (replikasyon) durumu. Başkasının videosunu kesip biçmek yok.
+
+voice:
+  tts: none           # none (sessiz) | google | elevenlabs | own-voice
+  voiceId: null
+aiLabelDefault: true    # sesli döneme geçince AI etiketi zorunlu
+
+tone: Meraklı, sakin, hafif esprili; "bilim insanı arkadaş". Asla yargılayıcı değil.
+
+brand:
+  colors: ["#14161F", "#F4F1EA", "#FF6B4A", "#7C8CFF"]
+  font: "Inter Tight"
+  rules:
+    - Düz (flat) çizim karakterler; gerçek insan yüzü yok
+    - Her sahnede tek vurgu rengi (#FF6B4A)
+    - Beyin/kafa ikonları klişe; kullanma
+    - "Yalnızca hikaye-anlatimi formatı: eski kâğıt zemin (#EFE3C8), koyu kahve çizgi, vurgu bordo (#8B1E1E); karakterler sade çizgi, yüz ifadesi olabilir"
+
+redLines:
+  - Teşhis koyma, "sende X bozukluğu var" deme
+  - Tedavi, ilaç veya terapi tavsiyesi verme
+  - İntihar, kendine zarar, yeme bozukluğu konularını işleme
+  - Replikasyonu başarısız bulguyu kesin gerçek gibi sunma (güç pozu, ego tükenmesi vb.)
+  - Gerçek bir kişiyi "narsist/psikopat" diye etiketleme
+
+formats:
+  - id: kendini-test-et
+    name: Kendini Test Et
+    template: psy-test
+    durationSec: [25, 35]
+    hook: "Şu testi 3 saniyede yap: ..."
+    beats: [kanca-meydan-okuma, test, cevap-ani, aciklama, kapanis-soru]
+  - id: deney-masasi
+    name: Deney Masası
+    template: psy-experiment
+    durationSec: [30, 40]
+    hook: "1951'de 50 kişiye çok basit bir soru soruldu..."
+    beats: [kanca-hikaye, kurulum, sonuc, bugun-ne-biliyoruz, kapanis]
+  - id: mit-mi-gercek-mi
+    name: Mit mi Gerçek mi
+    template: psy-myth
+    durationSec: [20, 30]
+    hook: "Beynimizin %10'unu kullandığımız... yalan."
+    beats: [kanca-mit, neden-inaniliyor, kanit, gercek, kapanis]
+  - id: gunluk-hayatta
+    name: Günlük Hayatta
+    template: psy-everyday
+    durationSec: [20, 30]
+    hook: "Markette neden hep 9,99 TL görürsün?"
+    beats: [kanca-sahne, kavram-adi, mekanizma, ornek, kapanis-ipucu]
+  - id: hikaye-anlatimi
+    name: Hikâye Anlatımı
+    template: psy-story
+    durationSec: [30, 40]
+    hook: "Dünyanın en güçlü adamı, yerde yatan birine ne istediğini sordu."
+    beats: [kanca-merak, hikaye, donum-noktasi, psikoloji-dersi, kapanis-soru]
+
+schedule:
+  postsPerDay: 1
+  slots: ["12:30", "19:00", "22:00"]
+  rotateSlots: true
+
+budget:
+  monthlyUsd: 25
+
+scoring:                # 1-5, plan "Niş ve hesap stratejisi"
+  originality: 4
+  demand: 5
+  producibility: 5
+  lowRisk: 3            # sağlığa yakın; redLines ile korunuyor
+  copyright: 5
+
+sources:
+  - Hakemli dergiler (DOI linkli)
+  - Many Labs / replikasyon projeleri
+  - APA, BPS yayınları

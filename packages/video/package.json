@@ -1,0 +1,27 @@
+{
+  "name": "@ro/video",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:geri-sayim": "remotion render src/index.ts GeriSayim ../../renders/geri-sayim.mp4 --props=samples/geri-sayim-01.json",
+    "still:geri-sayim": "remotion still src/index.ts GeriSayim ../../renders/geri-sayim-kapak.png --props=samples/geri-sayim-01.json --frame=0",
+    "render:psy-story": "remotion render src/index.ts PsyStory ../../renders/psy-story-iskender-diyojen.mp4 --props=samples/psy-story-01.json",
+    "still:psy-story": "remotion still src/index.ts PsyStory ../../renders/psy-story-kapak.png --props=samples/psy-story-01.json --frame=0",
+    "typecheck": "tsc --noEmit -p .",
+    "render:test-yayin": "remotion render src/index.ts TestYayin ../../renders/test-yayin.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.540",
+    "@ro/pipeline": "*",
+    "@remotion/google-fonts": "4.0.540",
+    "remotion": "4.0.540",
+    "react": "~19.2.0",
+    "react-dom": "~19.2.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0"
+  }
+}

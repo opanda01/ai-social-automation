@@ -1,0 +1,33 @@
+{
+  "rounds": [
+    {
+      "kind": "sequence",
+      "difficulty": "kolay",
+      "question": "Sıradaki sayı ne?",
+      "items": ["3", "7", "11", "15", "19", "?"],
+      "answer": "23",
+      "steps": ["+4", "+4", "+4", "+4", "+4"],
+      "explanation": "Her seferinde 4 ekleniyor."
+    },
+    {
+      "kind": "sequence",
+      "difficulty": "orta",
+      "question": "Sıradaki sayı ne?",
+      "items": ["2", "6", "12", "20", "30", "?"],
+      "answer": "42",
+      "steps": ["+4", "+6", "+8", "+10", "+12"],
+      "explanation": "Aradaki fark her seferinde 2 artıyor."
+    },
+    {
+      "kind": "sequence",
+      "difficulty": "zor",
+      "question": "Sıradaki sayı ne?",
+      "items": ["2", "3", "5", "9", "17", "?"],
+      "answer": "33",
+      "steps": ["+1", "+2", "+4", "+8", "+16"],
+      "explanation": "Aradaki fark her seferinde ikiye katlanıyor."
+    }
+  ],
+  "closing": "Kaçını bildin? Yorumlara yaz!",
+  "musicVolume": 0.18
+}
