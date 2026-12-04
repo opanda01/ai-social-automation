@@ -90,6 +90,19 @@ npm run puzzle -- countdown en 7 ocean
 
 For daily production set `brand.theme` in the niche file. New themes go in `packages/pipeline/src/themes.ts`.
 
+## Script models
+Set `LLM_MODU` in `.env`:
+
+| Value | Scripts come from |
+|---|---|
+| `claude` (default) | Claude API (paid) |
+| `openai-compatible` | any `/chat/completions` server: set `LLM_BASE_URL`, `LLM_MODEL`, optionally `LLM_API_KEY` |
+| `pool` | scripts you prepared |
+| `fake` | a built-in sample, no API |
+
+With a local server such as Ollama it costs nothing. Cost is not tracked for `openai-compatible`.
+Your own provider: `registerLLM(name, entry)`. Publishing adapters: `registerAdapter(adapter)` (the worker publishes to Instagram only for now).
+
 ## Voices
 | Provider | Cost | Commercial use |
 |---|---|---|

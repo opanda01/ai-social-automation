@@ -1,4 +1,4 @@
-import { ClaudeProvider, type LLMProvider } from '@ro/llm';
+import { llmFor, type LLMProvider } from '@ro/llm';
 import { sampleFakeLLM } from '@ro/pipeline';
 
 export * from './approval.js';
@@ -11,15 +11,16 @@ export { processTelegramDecisions, type ManualHandler } from './telegram-poll.js
 export * as repo from './repo.js';
 
 /**
- * Senaryo modeli: LLM_MODU=havuz → hazır senaryo havuzu (LLM yok); sahte → API'siz örnek taslak; anahtar varsa Claude.
- * Anahtar yok ve sahte de seçilmemişse açık hata (sessizce sahte üretip onaya göndermesin).
- * Sahte model her seferinde yeni oluşturulur (yanıt kuyruğu tükenir).
+ * Script source, chosen by LLM_MODU: pool (havuz) → prepared scripts, no model; fake (sahte) → sample draft without an API;
+ * anything else is a provider name from the @ro/llm registry (default: claude).
+ * A missing setting is an error, so a fake script is never sent to approval by accident.
+ * The fake model is created anew every time (its answer queue runs out).
  */
 export function llmFromEnv(): { make: () => LLMProvider | undefined; label: string; pool: boolean } {
-  if (process.env.LLM_MODU === 'havuz') return { make: () => undefined, label: 'havuz (Claude Code)', pool: true };
-  if (process.env.LLM_MODU === 'sahte') return { make: sampleFakeLLM, label: 'fake (no API)', pool: false };
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set. To try without an API set LLM_MODU=sahte.');
-  return { make: () => new ClaudeProvider(), label: 'Claude', pool: false };
+  const mode = process.env.LLM_MODU || 'claude';
+  if (mode === 'havuz' || mode === 'pool') return { make: () => undefined, label: 'havuz (Claude Code)', pool: true };
+  if (mode === 'sahte' || mode === 'fake') return { make: sampleFakeLLM, label: 'fake (no API)', pool: false };
+  return { ...llmFor(mode), pool: false };
 }
 
 export { errorText } from './errors.js';

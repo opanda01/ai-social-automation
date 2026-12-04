@@ -10,6 +10,11 @@ const registry: Partial<Record<Platform, PlatformAdapter>> = {
   // youtube, linkedin, tiktok: ileride adaptör olarak eklenecek
 };
 
+/** Adds (or replaces) the adapter of a platform. The worker's publish jobs still use Instagram directly. */
+export function registerAdapter(adapter: PlatformAdapter): void {
+  registry[adapter.platform] = adapter;
+}
+
 export function adapterFor(p: Platform): PlatformAdapter {
   const a = registry[p];
   if (!a) throw new Error(`No adapter for ${p} yet`);
