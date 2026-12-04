@@ -26,6 +26,6 @@ export async function loadPublication(id: string): Promise<PubRow> {
        FROM publication p JOIN variant v ON v.id = p.variant_id WHERE p.id = $1`,
     [id],
   );
-  if (!rows[0]) throw new Error(`Yayın yok: ${id}`);
+  if (!rows[0]) throw new Error(`Publication not found: ${id}`);
   return rows[0];
 }

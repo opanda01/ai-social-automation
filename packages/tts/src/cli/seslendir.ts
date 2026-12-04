@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { HikayeScript } from '@ro/pipeline/formats/hikaye-anlatimi';
 import { ScriptSchema } from '@ro/pipeline/script';
 import { ROOT } from '../paths.js';
@@ -15,6 +16,7 @@ import { providerFor } from '../providers.js';
 import { voiceScript } from '../voice-script.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     senaryo: { type: 'string' },
     nis: { type: 'string', default: 'psikoloji' },

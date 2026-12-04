@@ -10,7 +10,7 @@ export function run(bin: string, args: string[], input?: string): Promise<{ stdo
     p.stdout.on('data', (d) => (stdout += d));
     p.stderr.on('data', (d) => (stderr += d));
     p.on('error', reject);
-    p.on('close', (code) => (code === 0 ? resolve({ stdout, stderr }) : reject(new Error(`${bin} çıkış kodu ${code}\n${stderr.slice(-800)}`))));
+    p.on('close', (code) => (code === 0 ? resolve({ stdout, stderr }) : reject(new Error(`${bin} exit code ${code}\n${stderr.slice(-800)}`))));
     if (input !== undefined) p.stdin.end(input, 'utf8');
     else p.stdin.end();
   });
@@ -28,7 +28,7 @@ export function wavDuration(path: string): number {
     if (id === 'data') return size / byteRate;
     off += 8 + size + (size % 2);
   }
-  throw new Error(`WAV veri bölümü bulunamadı: ${path}`);
+  throw new Error(`WAV data section not found: ${path}`);
 }
 
 /** Baştaki ve sondaki sessizliği bulur (Remotion'ın ffmpeg'inde silenceremove yok; silencedetect var). */
@@ -72,7 +72,7 @@ export async function measureLufs(path: string): Promise<number> {
   // -vn: videolu dosyada görüntü akışını atla (Remotion'ın ffmpeg'inde null çıkış için görüntü kodlayıcı yok)
   const { stderr } = await run(ffmpeg(), ['-hide_banner', '-nostats', '-i', path, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-']);
   const m = stderr.match(/"input_i"\s*:\s*"(-?[\d.]+|-inf)"/);
-  if (!m || m[1] === '-inf') throw new Error('Loudness ölçülemedi');
+  if (!m || m[1] === '-inf') throw new Error('Could not measure loudness');
   return Number(m[1]);
 }
 

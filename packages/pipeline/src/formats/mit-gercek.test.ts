@@ -25,11 +25,11 @@ test('psikoloji havuzundaki tüm senaryolar (hikâye + mit) çevrimdışı kural
 test('Mit formatı kural ihlallerini yakalar: hüküm yok, DOI yok, uzun kanca, son sahne soru değil', () => {
   const base = MitDraft.parse(load('mit-21-gun.json').taslak);
   const noVerdict = { ...base, scenes: base.scenes.filter((s) => s.component !== 'myth-verdict') };
-  assert.match(mitIssues(noVerdict).join(), /hüküm/);
+  assert.match(mitIssues(noVerdict).join(), /verdict/);
   const noDoi = { ...base, claims: [{ ...base.claims[0]!, sourceUrl: 'https://example.org/x' }] };
   assert.match(mitIssues(noDoi).join(), /doi\.org/);
   const longHook = { ...base, scenes: [{ ...base.scenes[0]!, voiceover: 'Bir alışkanlık tam olarak yirmi bir günde oluşur' }, ...base.scenes.slice(1)] } as MitDraft;
-  assert.match(mitIssues(longHook).join(), /Kanca/);
+  assert.match(mitIssues(longHook).join(), /Hook/);
   const lastNotQ = { ...base, scenes: base.scenes.slice(0, -1) };
   assert.match(mitIssues(lastNotQ).join(), /myth-question/);
 });

@@ -31,7 +31,12 @@
     "video-adresi:dene": "npm run dene -w @ro/storage --",
     "test-yayin": "npm run test-yayin -w @ro/worker --",
     "render:test-yayin": "npm run render:test-yayin -w @ro/video",
-    "havuz": "npm run havuz -w @ro/production --"
+    "havuz": "npm run havuz -w @ro/production --",
+    "produce": "npm run uretim --",
+    "approve": "npm run onay --",
+    "pool": "npm run havuz --",
+    "topics": "npm run konu --",
+    "account": "npm run hesap --"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

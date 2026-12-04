@@ -28,13 +28,13 @@ export async function registerProductionJobs(boss: PgBoss) {
   // hata Telegram'a gider, elle yeniden çalıştırılır (npm run uretim).
   boss.work<{ niche: string }>(DAILY, async ([job]) => {
     const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === job!.data.niche);
-    if (!niche) throw new Error(`Niş yok: ${job!.data.niche}`);
+    if (!niche) throw new Error(`Niche not found: ${job!.data.niche}`);
     let llm: ReturnType<typeof llmFromEnv>;
     try {
       llm = llmFromEnv();
     } catch (e) {
       // Üretime hiç başlanamadı (ör. API anahtarı yok): runDaily'nin kendi uyarısı çalışmaz, burada bildir
-      await notifierFromEnv().send(`🛑 ${niche.name}: günlük üretim başlamadı: ${errorText(e)}`).catch(() => {});
+      await notifierFromEnv().send(`🛑 ${niche.name}: daily production did not start: ${errorText(e)}`).catch(() => {});
       throw e;
     }
     await runDaily({ niche, llm: llm.make(), llmLabel: llm.label, pool: llm.pool, notifier: notifierFromEnv() });
@@ -55,7 +55,7 @@ export async function registerProductionJobs(boss: PgBoss) {
     const day = new Intl.DateTimeFormat('sv-SE', { timeZone: n.timezone }).format(new Date());
     if (await repo.contentByRunKey(`${n.slug}:${day}`)) continue;
     await boss.send(DAILY, { niche: n.slug }, { retryLimit: 0, singletonKey: `telafi:${n.slug}:${day}`, expireInSeconds: 3600 });
-    await alert(`⏩ ${n.name}: sabah işi kaçmıştı, şimdi başlatıldı.`);
+    await alert(`⏩ ${n.name}: this morning's run was missed, started now.`);
   }
 
   // Telegram onay butonları: token varsa her dakika
@@ -68,6 +68,6 @@ export async function registerProductionJobs(boss: PgBoss) {
     });
     await boss.schedule(TELEGRAM_POLL, '* * * * *', {}, { retryLimit: 0, singletonKey: 'telegram' });
   } else {
-    await alert('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID yok: onaylar komut satırından (npm run onay).');
+    await alert('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing: approve from the command line (npm run onay).');
   }
 }

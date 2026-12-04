@@ -3,11 +3,13 @@
 //   npm run onay -- --video <id> --karar onayla
 //   npm run onay -- --video <id> --karar reddet --not "kaynak zayıf"
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { db } from '@ro/db';
 import { PgBoss } from 'pg-boss';
 import { applyDecision } from '../index.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     video: { type: 'string' },
     karar: { type: 'string' },

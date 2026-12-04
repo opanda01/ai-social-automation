@@ -23,5 +23,5 @@ test('every code format has a generator', () => {
 
 test('any niche can use a registered format; unknown ids are skipped or rejected', () => {
   assert.deepEqual(readyFormats({ formats: [{ id: 'yok' }, { id: 'geri-sayim' }, { id: 'toString' }] }), ['geri-sayim']);
-  assert.throws(() => formatDefinition('toString'), /kayıtlı değil/);
+  assert.throws(() => formatDefinition('toString'), /not registered/);
 });

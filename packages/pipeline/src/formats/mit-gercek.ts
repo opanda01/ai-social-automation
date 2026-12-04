@@ -73,20 +73,20 @@ export function mitIssues(d: MitDraft): string[] {
   const issues: string[] = [];
   const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
   const s = d.scenes;
-  if (s[0]?.component !== 'myth-claim') issues.push('İlk sahne myth-claim olmalı (kapak karesinde mit cümlesi)');
-  if (s[0] && words(s[0].voiceover) > 6) issues.push(`Kanca ${words(s[0].voiceover)} kelime; en fazla 6 (2,5 sn)`);
-  if (!s.some((x) => x.component === 'myth-evidence')) issues.push('Kanıt sahnesi (myth-evidence) yok');
-  if (s.filter((x) => x.component === 'myth-verdict').length !== 1) issues.push('Tam bir hüküm sahnesi (myth-verdict) olmalı');
-  if (s.at(-1)?.component !== 'myth-question') issues.push('Son sahne myth-question olmalı');
-  if (!d.claims.some((c) => c.kind === 'hakemli' && /doi\.org\//.test(c.sourceUrl))) issues.push('Hakemli kaynak doi.org bağlantısı olarak verilmeli (§3.3)');
+  if (s[0]?.component !== 'myth-claim') issues.push('The first scene must be myth-claim (myth on the cover frame)');
+  if (s[0] && words(s[0].voiceover) > 6) issues.push(`Hook has ${words(s[0].voiceover)} words; at most 6 (2.5 s)`);
+  if (!s.some((x) => x.component === 'myth-evidence')) issues.push('The evidence scene (myth-evidence) is missing');
+  if (s.filter((x) => x.component === 'myth-verdict').length !== 1) issues.push('Exactly one verdict scene (myth-verdict) is required');
+  if (s.at(-1)?.component !== 'myth-question') issues.push('The last scene must be myth-question');
+  if (!d.claims.some((c) => c.kind === 'hakemli' && /doi\.org\//.test(c.sourceUrl))) issues.push('A peer-reviewed source must be a doi.org link');
   const total = words(s.map((x) => x.voiceover).join(' '));
-  if (total < 50 || total > 85) issues.push(`Toplam seslendirme ${total} kelime; 50-85 olmalı (20-30 sn)`);
-  if (!/yapay zek[aâ]/i.test(d.caption)) issues.push('Açıklamanın son satırı: "Seslendirme yapay zekâ ile üretildi."');
+  if (total < 50 || total > 85) issues.push(`Voice-over has ${total} words in total; must be 50-85 (20-30 s)`);
+  if (!/yapay zek[aâ]/i.test(d.caption)) issues.push('The last caption line must be: "Seslendirme yapay zekâ ile üretildi."');
   return issues;
 }
 
 export const MitScript = ScriptSchema.superRefine((s, ctx) => {
-  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId "${FORMAT_ID}" olmalı` });
+  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId must be "${FORMAT_ID}"` });
   const total = s.scenes.reduce((t, sc) => t + sc.durationSec, 0);
-  if (total < 20 || total > 32) ctx.addIssue({ code: 'custom', message: `Mit mi Gerçek mi 20-30 sn olmalı, tahmini ${total.toFixed(1)} sn` });
+  if (total < 20 || total > 32) ctx.addIssue({ code: 'custom', message: `Myth or Fact must be 20-30 s, estimated ${total.toFixed(1)} s` });
 });

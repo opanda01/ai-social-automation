@@ -9,10 +9,11 @@ import { providerFor, type TtsProvider } from '@ro/tts';
 export function voicePlan(voice: Niche['voice'], day: string, override?: string): { provider: TtsProvider | null; warning?: string } {
   if (override) return { provider: providerFor(override, null) };
   if (voice.tts === 'none' || (voice.from && day < voice.from)) return { provider: null };
+  if (!voice.from && voice.tts === 'own-voice') return { provider: providerFor('own-voice', voice.voiceId) };
   if (!voice.from) return { provider: providerFor('piper', null) }; // eski davranış: deneme sesi (yayınlanamaz)
   try {
     return { provider: providerFor(voice.tts, voice.voiceId) };
   } catch (e) {
-    return { provider: null, warning: `Seslendirme ${voice.from} tarihinde başlayacaktı ama hazır değil; video sessiz üretildi. ${(e as Error).message.split('. Şimdilik')[0]}` };
+    return { provider: null, warning: `Voice-over was due to start on ${voice.from} but is not ready; the video was produced silent. ${(e as Error).message.split('. Use')[0]}` };
   }
 }

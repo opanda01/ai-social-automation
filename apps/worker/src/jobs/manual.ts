@@ -43,16 +43,16 @@ export async function sendManual(pub: PubRow, account: Account): Promise<void> {
 export function manualHandler(boss: PgBoss): ManualHandler {
   return async (action, publicationId) => {
     const pub = await loadPublication(publicationId);
-    if (pub.platform_post_id) return { ok: true, done: true, message: 'Bu gönderi zaten bağlı.' };
-    if (pub.status !== 'manual_pending') return { ok: false, done: true, message: 'Bu yayın elle yükleme beklemiyor.' };
+    if (pub.platform_post_id) return { ok: true, done: true, message: 'This post is already linked.' };
+    if (pub.status !== 'manual_pending') return { ok: false, done: true, message: 'This publication is not waiting for a manual upload.' };
 
     if (action === 'yukledim') {
       await boss.send(MATCH_MANUAL, { publicationId, attempt: 1 }, { singletonKey: `${publicationId}:1` });
-      return { ok: true, done: false, message: 'Gönderi aranıyor…' };
+      return { ok: true, done: false, message: 'Looking for the post…' };
     }
     await db().query(`UPDATE publication SET manual_sent_at = NULL WHERE id = $1 AND platform_post_id IS NULL`, [publicationId]);
     await boss.send(PUBLISH, { publicationId }, { startAfter: POSTPONE_SEC, singletonKey: publicationId });
-    return { ok: true, done: true, message: '⏰ 1 saat sonra tekrar gönderilecek.' };
+    return { ok: true, done: true, message: '⏰ It will be sent again in 1 hour.' };
   };
 }
 
@@ -74,17 +74,17 @@ export function registerManualJobs(boss: PgBoss) {
       );
       if (rowCount) {
         await db().query(`UPDATE content SET state = 'published', updated_at = now() WHERE id = $1`, [pub.content_id]);
-        await notifier.send(`✅ @${account.handle} gönderisi bağlandı, ölçümler toplanacak:\n${found.permalink}`);
+        await notifier.send(`✅ @${account.handle} post linked; metrics will be collected:\n${found.permalink}`);
       }
       return;
     }
     if (attempt < 2) {
       await boss.send(MATCH_MANUAL, { publicationId, attempt: attempt + 1 }, { startAfter: RETRY_AFTER_SEC, singletonKey: `${publicationId}:${attempt + 1}` });
-      await notifier.send(`🔎 @${account.handle}: gönderi henüz görünmüyor, 10 dk sonra tekrar bakacağım.`);
+      await notifier.send(`🔎 @${account.handle}: the post is not visible yet, checking again in 10 minutes.`);
       return;
     }
     await notifier.send(
-      `⚠️ @${account.handle}: gönderi bulunamadı. Açıklamanın ilk satırı değişmemiş olmalı ve gönderi Reels olarak yüklenmiş olmalı. Kontrol edip "Yükledim"e tekrar basın.`,
+      `⚠️ @${account.handle}: post not found. The first line of the caption must be unchanged and it must be a Reel. Check, then tap "Uploaded" again.`,
     );
   });
 }

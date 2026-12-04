@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { loadNiches } from '@ro/core';
 import { ClaudeProvider, type LLMProvider } from '@ro/llm';
 import { FORMAT_ID } from '../formats/hikaye-anlatimi.js';
@@ -17,6 +18,7 @@ import { StoryRejectedError, generateStory, reviewStory } from '../generate/stor
 
 const root = resolve(import.meta.dirname, '../../../..');
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     nis: { type: 'string', default: 'psikoloji' },
     format: { type: 'string', default: FORMAT_ID },

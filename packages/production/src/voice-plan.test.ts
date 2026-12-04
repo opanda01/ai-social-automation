@@ -11,5 +11,5 @@ test('ses başlangıç gününden önce video sessiz, uyarı yok', () => {
 test('başlangıç gününde sağlayıcı hazır değilse sessiz kalır ve uyarır, deneme sesine düşmez', () => {
   const p = voicePlan(voice, '2026-12-08');
   assert.equal(p.provider, null);
-  assert.match(p.warning ?? '', /hazır değil/);
+  assert.match(p.warning ?? '', /not ready/);
 });

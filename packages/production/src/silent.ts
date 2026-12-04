@@ -15,6 +15,6 @@ export function silentScript(script: Script): Script {
       .filter((l) => !l.startsWith('Seslendirme yapay'))
       .join('\n')
       .trim(),
-    voice: { provider: 'none', voiceId: '-', license: 'Seslendirme yok; kendi müzik ve efektlerimiz', publishable: true, musicVolume: SILENT_MUSIC },
+    voice: { provider: 'none', voiceId: '-', license: 'No voice-over; our own music and effects', publishable: true, musicVolume: SILENT_MUSIC },
   };
 }

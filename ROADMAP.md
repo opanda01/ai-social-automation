@@ -11,11 +11,12 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 ## v0.3: English everywhere
 - [x] English puzzle generators (`npm run puzzle`)
 - [x] English command messages
-- [ ] English pipeline, report and notification messages ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
+- [x] English pipeline, report and notification messages; English command options
 - [x] `npm run setup`; CI on Linux, Windows and macOS
 
 ## v0.4: plugins
-- [ ] Voice providers, starting with a commercially usable one ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
+- [x] Voice provider registry and `own-voice` (your recordings)
+- [ ] A commercially usable text-to-speech service ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
 - [ ] Themes, script providers, publishers
 - [ ] Format scaffolding command
 

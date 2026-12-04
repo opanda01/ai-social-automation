@@ -57,7 +57,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
 
   const existing = await repo.contentByRunKey(runKey);
   if (existing && existing.state !== 'failed' && existing.state !== 'draft') {
-    log(`${runKey}: bugünün videosu zaten var (durum: ${existing.state}); yeni video üretilmedi.`);
+    log(`${runKey}: today's video already exists (state: ${existing.state}); nothing new produced.`);
     return { status: 'mevcut', contentId: existing.id, state: existing.state };
   }
 
@@ -70,7 +70,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
   if (formatDefinition(preferred.formatId).code) {
     generated = generatePuzzleScript(preferred.formatId, seedOf(runKey), await repo.seenPuzzles(nicheId, existing?.id ?? null), niche.language);
   }
-  const llmLabel = generated ? 'kod (bulmaca üreteci)' : o.llmLabel;
+  const llmLabel = generated ? 'code (puzzle generator)' : o.llmLabel;
 
   // 1. Konu (yeniden denemede aynı konu). Havuz modunda konu = hazır senaryosu olan konu.
   let idea: repo.Idea | null = existing ? { id: existing.idea_id, title: existing.idea_title } : null;
@@ -93,8 +93,8 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
   if (!idea) {
     await o.notifier.send(
       o.pool
-        ? `⚠️ ${niche.name}: senaryo havuzu boş; bugün video üretilmedi. Claude Code ile senaryo yazıp ekle: npm run havuz -- --nis ${niche.slug} --ekle niches/senaryolar/${niche.slug}`
-        : `⚠️ ${niche.name}: kullanılmamış konu kalmadı; bugün video üretilmedi. Konu ekle: npm run konu -- --nis ${niche.slug} --ekle "..."`,
+        ? `⚠️ ${niche.name}: the script pool is empty; no video today. Add scripts: npm run havuz -- --nis ${niche.slug} --ekle niches/senaryolar/${niche.slug}`
+        : `⚠️ ${niche.name}: no unused topics left; no video today. Add one: npm run konu -- --nis ${niche.slug} --ekle "..."`,
     );
     return { status: 'konu-yok' };
   }
@@ -102,12 +102,12 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     // stok yok: her gün yeni bulmaca üretilir
   } else if (o.pool) {
     const ps = await repo.poolStock(nicheId);
-    if (ps.total < LOW_STOCK) await o.notifier.send(`ℹ️ ${niche.name}: senaryo havuzunda ${ps.total} senaryo kaldı. Yeni senaryo yazma zamanı.`);
+    if (ps.total < LOW_STOCK) await o.notifier.send(`ℹ️ ${niche.name}: ${ps.total} scripts left in the pool. Time to write more.`);
   } else {
     const stock = await repo.ideaStock(nicheId);
-    if (stock < LOW_STOCK) await o.notifier.send(`ℹ️ ${niche.name}: konu stoğu azaldı (${stock} kaldı).`);
+    if (stock < LOW_STOCK) await o.notifier.send(`ℹ️ ${niche.name}: topic stock is low (${stock} left).`);
   }
-  log(`${runKey}: konu "${idea.title}"${generated ? ' (kod üreteci)' : o.pool ? ' (havuz)' : ''}`);
+  log(`${runKey}: topic "${idea.title}"${generated ? ' (code generator)' : o.pool ? ' (pool)' : ''}`);
 
   let contentId = existing?.id ?? null;
   try {
@@ -118,24 +118,24 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     if (generated) {
       // Bulmacalar çözücüden geçti (tek çözüm); metinler hazır kalıplardan. Kırmızı çizgi: kalıplarda oran/IQ iddiası yok.
       format = preferred;
-      story = { script: ScriptSchema.parse(generated.script), costUsd: 0, attempts: 1, promptVersion: `kod:${preferred.formatId}@1`, model: 'kod (bulmaca üreteci)' };
+      story = { script: ScriptSchema.parse(generated.script), costUsd: 0, attempts: 1, promptVersion: `kod:${preferred.formatId}@1`, model: 'code (puzzle generator)' };
       review = { costUsd: 0, data: { issues: [] } };
     } else if (o.pool) {
       // Havuz: senaryo eklenirken doğrulandı; burada şemayla bir kez daha okunur. Kırmızı çizgi kontrolü yazımda yapıldı.
-      if (!poolScript) throw new Error(`"${idea.title}" konusunun havuz senaryosu yok`);
+      if (!poolScript) throw new Error(`No pool script for topic "${idea.title}"`);
       const script = ScriptSchema.parse(poolScript);
       // Tercih edilen format havuzda yoksa başka formattan alınır; dünküyle aynı olursa editöre not düşülür
       const note =
         script.formatId === preferred.formatId
           ? preferred.note
           : script.formatId === lastFormatId
-            ? `Havuzda "${preferred.formatId}" formatında senaryo yoktu; dünkü formatla aynı (${script.formatId})`
+            ? `No "${preferred.formatId}" script in the pool; same format as yesterday (${script.formatId})`
             : undefined;
       format = { formatId: script.formatId, note };
       story = { script, costUsd: 0, attempts: 1, promptVersion: 'havuz', model: 'havuz (Claude Code)' };
       review = { costUsd: 0, data: { issues: [] } };
     } else {
-      if (!o.llm) throw new Error('LLM yok (LLM_MODU=havuz değilse ANTHROPIC_API_KEY ya da LLM_MODU=sahte gerekli)');
+      if (!o.llm) throw new Error('No LLM (set ANTHROPIC_API_KEY or LLM_MODU=sahte, unless LLM_MODU=havuz)');
       format = preferred;
       story = await generateStory(o.llm, { niche, topic: idea.title });
       review = await reviewStory(o.llm, niche, story.script);
@@ -168,7 +168,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
       voiced = await voiceScript({ script: story.script, niche: niche.slug, slug: relative(join(ROOT, 'out', niche.slug), dir), provider: tts, musicFile: formatDefinition(format.formatId).music });
     }
     writeFileSync(join(dir, 'sesli.json'), JSON.stringify(voiced.script, null, 2) + '\n');
-    log(`  ses: ${voiced.script.scenes.reduce((t, s) => t + s.durationSec, 0).toFixed(1)} sn (${ttsId})`);
+    log(`  voice: ${voiced.script.scenes.reduce((t, s) => t + s.durationSec, 0).toFixed(1)} s (${ttsId})`);
 
     const videoPath = join(dir, 'video.mp4');
     const rawPath = join(dir, 'video.ham.mp4');
@@ -191,9 +191,9 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
       ...runChecks(probe, sim.score),
       ...scriptChecks(voiced.script),
       ...sources.map((s) => ({ name: s.name, ok: s.ok, detail: s.detail })),
-      ...review.data.issues.map((i) => ({ name: `kırmızı çizgi [${i.sceneId}]`, ok: i.severity !== 'engel', detail: i.text })),
+      ...review.data.issues.map((i) => ({ name: `red line [${i.sceneId}]`, ok: i.severity !== 'engel', detail: i.text })),
       ...voiced.issues.map((i) => ({ name: 'seslendirme', ok: false, detail: i })),
-      { name: 'ses lisansı', ok: voiced.script.voice!.publishable, detail: voiced.script.voice!.license },
+      { name: 'voice license', ok: voiced.script.voice!.publishable, detail: voiced.script.voice!.license },
     ];
     const checksOk = checks.every((c) => c.ok);
     assertTransition('rendered', 'checked');
@@ -221,14 +221,14 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     // 6. Onaya gönder
     const sent = await o.notifier.sendReview({ variantId, videoPath, summary: reviewSummary(niche, voiced.script, checks, llmLabel, format.note, probe.durationSec) });
     await repo.setReviewMessage(variantId, sent.messageId);
-    log(`  onaya gönderildi (${o.notifier.kind}) · kontroller: ${checksOk ? 'hepsi geçti' : 'düzeltilmeli'}`);
+    log(`  sent for approval (${o.notifier.kind}) · checks: ${checksOk ? 'all passed' : 'needs fixes'}`);
     return { status: 'onaya-gonderildi', contentId, variantId, checksOk, dir };
   } catch (e) {
     // 8. Hata: uyar, yayın yapma. İçerik "failed" olur; iş yeniden çalışınca aynı kayıt yeniden denenir.
     const msg = errorText(e);
     if (contentId) await repo.setState(contentId, 'failed', { error: msg.slice(0, 2000) }).catch(() => {});
     else await db().query(`UPDATE idea SET status='new', used_at=NULL WHERE id=$1`, [idea.id]).catch(() => {}); // konu boşa harcanmasın
-    await o.notifier.send(`🛑 ${niche.name} (${runKey}) üretim hatası: ${msg.slice(0, 500)}`).catch(() => {});
+    await o.notifier.send(`🛑 ${niche.name} (${runKey}) production error: ${msg.slice(0, 500)}`).catch(() => {});
     throw e;
   }
 }
@@ -240,11 +240,11 @@ export function reviewSummary(niche: Niche, s: Script, checks: CheckResult[], ll
   return [
     `🎬 ${niche.name} · ${s.title}`,
     `Kanca: ${s.hookText}`,
-    `Süre ${dur.toFixed(1)} sn · senaryo: ${llmLabel}`,
-    failed.length ? `⚠️ Düzeltilmeli:\n${failed.map((c) => `• ${c.name}: ${c.detail}`).join('\n')}` : '✓ Tüm otomatik kontroller geçti',
+    `Length ${dur.toFixed(1)} s · script: ${llmLabel}`,
+    failed.length ? `⚠️ Needs fixes:\n${failed.map((c) => `• ${c.name}: ${c.detail}`).join('\n')}` : '✓ All automatic checks passed',
     formatNote ? `ℹ️ ${formatNote}` : '',
     '',
-    'Kontrol listesi: başka hesaptan farklı mı · yeni bilgi var mı · kaynaklar doğru mu · teşhis/tedavi yok mu · AI etiketi açık mı',
+    'Checklist: different from your other accounts · adds something new · sources are right · no diagnosis or treatment advice · AI label on',
   ]
     .filter((l) => l !== '')
     .join('\n');

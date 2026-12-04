@@ -35,7 +35,7 @@ export const PoolFile = z
     senaryo: z.unknown().optional(),
     kontrol: PoolKontrol,
   })
-  .refine((f) => (f.taslak === undefined) !== (f.senaryo === undefined), { message: '"taslak" ya da "senaryo" alanlarından tam olarak biri olmalı' });
+  .refine((f) => (f.taslak === undefined) !== (f.senaryo === undefined), { message: 'Exactly one of "taslak" or "senaryo" is required' });
 
 /** Format → render'a giren son senaryonun şeması (format kuralları dahil). */
 const FORMAT_SCHEMAS: Record<string, z.ZodType<Script>> = {
@@ -64,13 +64,13 @@ export function parsePoolFile(json: unknown, allowedFormats: readonly string[]):
   const f = PoolFile.safeParse(json);
   if (!f.success) return { issues: f.error.issues.map((i) => `${i.path.join('.') || 'dosya'}: ${i.message}`) };
   const { formatId, taslak, senaryo, kontrol, konu } = f.data;
-  if (!allowedFormats.includes(formatId)) return { issues: [`"${formatId}" bu nişte üretime hazır bir format değil (hazır: ${allowedFormats.join(', ') || 'yok'})`] };
+  if (!allowedFormats.includes(formatId)) return { issues: [`"${formatId}" is not a producible format for this niche (ready: ${allowedFormats.join(', ') || 'none'})`] };
 
   const issues: string[] = [];
   let script: unknown;
   if (taslak !== undefined) {
     const kind = DRAFTS[formatId];
-    if (!kind) return { issues: [`"taslak" biçimi yalnızca ${Object.keys(DRAFTS).join(', ')} için var; bu formatta "senaryo" kullan`] };
+    if (!kind) return { issues: [`"taslak" is only supported for ${Object.keys(DRAFTS).join(', ')}; use "senaryo" for this format`] };
     const d = kind.schema.safeParse(taslak);
     if (!d.success) return { issues: d.error.issues.map((i) => `taslak.${i.path.join('.')}: ${i.message}`) };
     issues.push(...kind.issues(d.data as never));
@@ -83,6 +83,6 @@ export function parsePoolFile(json: unknown, allowedFormats: readonly string[]):
   const s = schema.safeParse(script);
   if (!s.success) return { issues: [...issues, ...s.error.issues.map((i) => `${i.path.join('.') || 'senaryo'}: ${i.message}`)] };
   if (s.data.formatId !== formatId) issues.push(`senaryo.formatId "${s.data.formatId}", dosyada "${formatId}"`);
-  if (s.data.voice) issues.push('senaryoda "voice" olmamalı (seslendirme sırasında eklenir)');
+  if (s.data.voice) issues.push('"senaryo" must not contain "voice" (added during voicing)');
   return { script: s.data, kontrol, konu: (konu ?? s.data.title).trim(), issues };
 }

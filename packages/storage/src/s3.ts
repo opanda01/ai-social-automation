@@ -18,7 +18,7 @@ export class S3Host implements VideoHost {
   static fromEnv(env: NodeJS.ProcessEnv): S3Host {
     const need = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const;
     const missing = need.filter((k) => !env[k]);
-    if (missing.length) throw new Error(`VIDEO_HOST=s3 için .env eksik: ${missing.join(', ')}`);
+    if (missing.length) throw new Error(`Missing in .env for VIDEO_HOST=s3: ${missing.join(', ')}`);
     const client = new S3Client({
       endpoint: env.S3_ENDPOINT,
       region: env.S3_REGION || 'auto',

@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 // Token'lar veritabanında AES-256-GCM ile şifreli durur: [12 bayt IV][16 bayt tag][şifreli metin]
 function key(): Buffer {
   const k = Buffer.from(process.env.TOKEN_ENC_KEY ?? '', 'base64');
-  if (k.length !== 32) throw new Error('TOKEN_ENC_KEY 32 baytlık base64 olmalı');
+  if (k.length !== 32) throw new Error('TOKEN_ENC_KEY must be 32 bytes, base64');
   return k;
 }
 

@@ -12,6 +12,6 @@ const registry: Partial<Record<Platform, PlatformAdapter>> = {
 
 export function adapterFor(p: Platform): PlatformAdapter {
   const a = registry[p];
-  if (!a) throw new Error(`${p} adaptörü henüz yok`);
+  if (!a) throw new Error(`No adapter for ${p} yet`);
   return a;
 }

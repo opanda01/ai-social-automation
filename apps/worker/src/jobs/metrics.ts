@@ -38,6 +38,6 @@ export function registerMetricJobs(boss: PgBoss) {
         failed.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-    if (failed.length) await alert(`Metrik toplama: ${failed.length} yayında hata. İlk: ${failed[0]!.slice(0, 300)}`);
+    if (failed.length) await alert(`Metrics: ${failed.length} publications failed. First: ${failed[0]!.slice(0, 300)}`);
   });
 }

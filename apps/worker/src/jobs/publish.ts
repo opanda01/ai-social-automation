@@ -45,7 +45,7 @@ export function registerPublishJobs(boss: PgBoss) {
 
     const account = await getAccount(pub.account_id);
     if (account.publishPaused) {
-      await alert(`@${account.handle} durdurulmuş; ${pub.id} yayınlanmadı`);
+      await alert(`@${account.handle} is paused; ${pub.id} was not published`);
       return;
     }
 
@@ -58,7 +58,7 @@ export function registerPublishJobs(boss: PgBoss) {
     // Kill switch: hata fırlatma (gereksiz yeniden deneme olur); beklet ve bir kez uyar.
     if (process.env.GLOBAL_PUBLISH_KILL_SWITCH === 'true') {
       const { rowCount } = await db().query(`UPDATE publication SET status = 'held' WHERE id = $1 AND status <> 'held'`, [pub.id]);
-      if (rowCount) await alert(`⏸ @${account.handle}: kill switch açık, yayın bekletildi (${pub.id}). Anahtar kapanınca worker yeniden kuyruğa alır.`);
+      if (rowCount) await alert(`⏸ @${account.handle}: kill switch is on, publication held (${pub.id}). The worker queues it again when the switch is off.`);
       return;
     }
 
@@ -113,8 +113,8 @@ export function registerPublishJobs(boss: PgBoss) {
       await boss.send(POLL_CONTAINER, { publicationId, attempt: attempt + 1 }, { startAfter: 60 });
       return;
     }
-    const reason = status.state === 'failed' ? status.reason : status.state === 'processing' ? '5 dk içinde bitmedi' : status.state;
+    const reason = status.state === 'failed' ? status.reason : status.state === 'processing' ? 'not finished after 5 minutes' : status.state;
     await db().query(`UPDATE publication SET status = 'failed', error = $2 WHERE id = $1`, [pub.id, reason]);
-    await alert(`Yayın başarısız @${account.handle}: ${reason}`);
+    await alert(`Publishing failed @${account.handle}: ${reason}`);
   });
 }
