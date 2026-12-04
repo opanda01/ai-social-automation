@@ -103,6 +103,12 @@ Set `LLM_MODU` in `.env`:
 With a local server such as Ollama it costs nothing. Cost is not tracked for `openai-compatible`.
 Your own provider: `registerLLM(name, entry)`. Publishing adapters: `registerAdapter(adapter)` (the worker publishes to Instagram only for now).
 
+## New formats
+```bash
+npm run new-format -- quote-card
+```
+Creates a template and a sample script and registers both. It prints how to preview and use the format.
+
 ## Voices
 | Provider | Cost | Commercial use |
 |---|---|---|

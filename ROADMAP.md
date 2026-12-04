@@ -22,7 +22,7 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 - [x] Script model registry, including OpenAI-compatible servers
 - [x] Publisher adapter registry
 - [ ] Worker publishes through the registry (a second platform)
-- [ ] Format scaffolding command
+- [x] Format scaffolding command (`npm run new-format`)
 
 ## Later: library
 npm packages, optional database, versioned API.
