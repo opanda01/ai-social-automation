@@ -19,7 +19,9 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 - [ ] A commercially usable text-to-speech service ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
 - [x] Color themes for puzzle videos
 - [ ] Themes for story, myth and chat videos
-- [ ] Script providers, publishers
+- [x] Script model registry, including OpenAI-compatible servers
+- [x] Publisher adapter registry
+- [ ] Worker publishes through the registry (a second platform)
 - [ ] Format scaffolding command
 
 ## Later: library
