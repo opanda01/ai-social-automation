@@ -19,8 +19,8 @@
     "havuz": "tsx --env-file-if-exists=../../.env src/cli/havuz.ts"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.540",
-    "@remotion/renderer": "4.0.540",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "@ro/core": "*",
     "@ro/db": "*",
     "@ro/llm": "*",
