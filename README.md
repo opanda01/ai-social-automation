@@ -1,9 +1,38 @@
 # AI Social Automation (working name)
 
+[![CI](https://github.com/opanda01/ai-social-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/opanda01/ai-social-automation/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 [Türkçe](README.tr.md)
 
 A human-approved pipeline for short vertical videos: script → checks → voice → render → approval → publish.
 Built with TypeScript and [Remotion](https://remotion.dev).
+
+## Formats
+
+Real frames rendered by this repository (sample content is in Turkish).
+
+| Story | Myth vs. fact | Number countdown | Who is lying? | Chat skit |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/story.png" width="160" alt="Story format"> | <img src="docs/images/myth.png" width="160" alt="Myth vs. fact format"> | <img src="docs/images/countdown.png" width="160" alt="Number countdown format"> | <img src="docs/images/liar.png" width="160" alt="Who is lying format"> | <img src="docs/images/chat.png" width="160" alt="Chat skit format"> |
+
+Characters are drawn in code (SVG), so they stay consistent across videos:
+
+<img src="docs/images/characters.png" width="820" alt="Character sheet with six expressions">
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Script<br>pool · code · LLM] --> B[Checks<br>rules · sources]
+  B --> C[Voice<br>or silent]
+  C --> D[Render<br>Remotion]
+  D --> E{Your approval}
+  E -->|approved| F[Publish<br>API or manual upload]
+  E -->|rejected| G[Not published]
+```
 
 > **Status: early.** The code, CLI messages and sample content are mostly in Turkish. English interfaces are planned.
 
