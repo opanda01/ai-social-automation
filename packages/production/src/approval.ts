@@ -46,11 +46,11 @@ export async function applyDecision(variantId: string, decision: Decision, by: s
     const r = rows[0];
     if (!r) {
       await client.query('ROLLBACK');
-      return { ok: false, message: `Video bulunamadı: ${variantId}` };
+      return { ok: false, message: `Video not found: ${variantId}` };
     }
     if (r.approved_at || r.rejected_at) {
       await client.query('ROLLBACK');
-      return { ok: false, message: `Bu video için zaten karar verilmiş (${r.approved_at ? 'onaylandı' : 'reddedildi'}).` };
+      return { ok: false, message: `This video was already decided (${r.approved_at ? 'approved' : 'rejected'}).` };
     }
 
     if (decision === 'red') {
@@ -58,7 +58,7 @@ export async function applyDecision(variantId: string, decision: Decision, by: s
       await client.query(`UPDATE variant SET rejected_at=now(), review_note=$2, approved_by=$3 WHERE id=$1`, [variantId, note ?? null, by]);
       await client.query(`UPDATE content SET state='rejected', updated_at=now() WHERE id=$1`, [r.content_id]);
       await client.query('COMMIT');
-      return { ok: true, message: `❌ Reddedildi: "${r.script.title}". Yayınlanmayacak.` };
+      return { ok: true, message: `❌ Rejected: "${r.script.title}". It will not be published.` };
     }
 
     assertTransition(r.state, 'approved');
@@ -66,19 +66,19 @@ export async function applyDecision(variantId: string, decision: Decision, by: s
     await client.query(`UPDATE content SET state='approved', updated_at=now() WHERE id=$1`, [r.content_id]);
 
     const blockers: string[] = [];
-    if (r.checks?.ok === false) blockers.push('otomatik kontrollerden geçmeyen madde var');
-    if (!r.script.voice) blockers.push('video seslendirilmemiş');
-    else if (!r.script.voice.publishable) blockers.push(`ses lisansı yayına uygun değil (${r.script.voice.license})`);
+    if (r.checks?.ok === false) blockers.push('some automatic checks failed');
+    if (!r.script.voice) blockers.push('the video has no voice track');
+    else if (!r.script.voice.publishable) blockers.push(`the voice license does not allow publishing (${r.script.voice.license})`);
     const { rows: acc } = await client.query<{ id: string; publish_paused: boolean }>(
       `SELECT id, publish_paused FROM account WHERE niche_id=$1 AND platform='instagram'`,
       [r.niche_id],
     );
-    if (!acc[0]) blockers.push('nişe bağlı Instagram hesabı yok');
-    else if (acc[0].publish_paused) blockers.push('hesap durdurulmuş (publish_paused)');
+    if (!acc[0]) blockers.push('no Instagram account is connected to this niche');
+    else if (acc[0].publish_paused) blockers.push('the account is paused (publish_paused)');
 
     if (blockers.length) {
       await client.query('COMMIT');
-      return { ok: true, message: `✅ Onaylandı: "${r.script.title}". Yayın planlanmadı: ${blockers.join('; ')}.` };
+      return { ok: true, message: `✅ Approved: "${r.script.title}". Not scheduled: ${blockers.join('; ')}.` };
     }
 
     // Sıradaki boş saat (günde postsPerDay yayın)
@@ -103,7 +103,7 @@ export async function applyDecision(variantId: string, decision: Decision, by: s
     await client.query('COMMIT');
     if (pub[0] && enqueue) await enqueue(pub[0].id, at);
     const when = at.toLocaleString('tr-TR', { timeZone: niche.timezone, dateStyle: 'medium', timeStyle: 'short' });
-    return { ok: true, message: `✅ Onaylandı ve ${when} için planlandı: "${r.script.title}".`, publication: pub[0] ? { id: pub[0].id, scheduledAt: at } : undefined };
+    return { ok: true, message: `✅ Approved and scheduled for ${when}: "${r.script.title}".`, publication: pub[0] ? { id: pub[0].id, scheduledAt: at } : undefined };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
     throw e;

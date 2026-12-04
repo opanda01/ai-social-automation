@@ -35,6 +35,6 @@ export function canTransition(from: ContentState, to: ContentState): boolean {
 
 export function assertTransition(from: ContentState, to: ContentState): void {
   if (!canTransition(from, to)) {
-    throw new Error(`Geçersiz durum geçişi: ${from} → ${to}`);
+    throw new Error(`Invalid state transition: ${from} → ${to}`);
   }
 }

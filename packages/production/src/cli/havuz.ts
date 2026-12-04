@@ -9,11 +9,13 @@ import { readyFormats } from '@ro/pipeline';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { loadNiches } from '@ro/core';
 import { parsePoolFile, scriptChecks, verifyClaims } from '@ro/pipeline';
 import { ROOT } from '@ro/tts';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     nis: { type: 'string', default: 'psikoloji' },
     ekle: { type: 'string', multiple: true },

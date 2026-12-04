@@ -30,7 +30,7 @@ export class PiperProvider implements TtsProvider {
 
   async synthesize(text: string, outWav: string, speed = 1): Promise<void> {
     const model = join(VOICES_DIR, `${this.voiceId}.onnx`);
-    if (!existsSync(PIPER_EXE) || !existsSync(model)) throw new Error('Piper ya da ses modeli yok. README → "Seslendirme" kurulumuna bak.');
+    if (!existsSync(PIPER_EXE) || !existsSync(model)) throw new Error('Piper or the voice model is missing. See the voice setup in README.tr.md.');
     const lengthScale = (1 / (this.baseSpeed * speed)).toFixed(3);
     await run(PIPER_EXE, ['--model', model, '--length_scale', lengthScale, '--sentence_silence', '0.15', '--output_file', outWav], text);
   }
@@ -42,8 +42,8 @@ export function providerFor(tts: string, voiceId: string | null): TtsProvider {
       return new PiperProvider(voiceId ?? undefined);
     case 'google':
     case 'elevenlabs':
-      throw new Error(`"${tts}" sağlayıcısı henüz eklenmedi (ücretli; kurulum ve maliyet onayı gerekiyor). Şimdilik --saglayici piper kullan.`);
+      throw new Error(`Provider "${tts}" is not implemented yet. Use --saglayici piper for testing.`);
     default:
-      throw new Error(`Bilinmeyen TTS sağlayıcısı: ${tts}`);
+      throw new Error(`Unknown TTS provider: ${tts}`);
   }
 }

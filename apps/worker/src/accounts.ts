@@ -29,7 +29,7 @@ export function toAccount(r: AccountRow): Account {
 
 export async function getAccount(id: string): Promise<Account> {
   const { rows } = await db().query<AccountRow>('SELECT * FROM account WHERE id = $1', [id]);
-  if (!rows[0]) throw new Error(`Hesap yok: ${id}`);
+  if (!rows[0]) throw new Error(`Account not found: ${id}`);
   return toAccount(rows[0]);
 }
 

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
 
-const Slot = z.string().regex(/^\d{2}:\d{2}$/, 'HH:MM biçiminde olmalı');
+const Slot = z.string().regex(/^\d{2}:\d{2}$/, 'must be HH:MM');
 const Score = z.number().int().min(1).max(5);
 
 export const NicheSchema = z.object({
@@ -75,7 +75,7 @@ export function loadNiches(dir: string): Niche[] {
     .filter((f) => f.endsWith('.yaml') && !f.startsWith('_'))
     .map((f) => {
       const res = NicheSchema.safeParse(parse(readFileSync(join(dir, f), 'utf8')));
-      if (!res.success) throw new Error(`${f} geçersiz:\n${z.prettifyError(res.error)}`);
+      if (!res.success) throw new Error(`${f} is invalid:\n${z.prettifyError(res.error)}`);
       return res.data;
     });
 }

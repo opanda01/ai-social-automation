@@ -8,7 +8,7 @@ import { registerMaintenanceJobs } from './jobs/bakim.js';
 import { REFRESH_TOKENS, registerTokenJobs } from './jobs/tokens.js';
 
 const boss = new PgBoss(process.env.DATABASE_URL!);
-boss.on('error', (e) => void alert(`pg-boss hatası: ${e.message}`));
+boss.on('error', (e) => void alert(`pg-boss error: ${e.message}`));
 await boss.start();
 
 for (const q of [PUBLISH, POLL_CONTAINER, MATCH_MANUAL, COLLECT_METRICS, REFRESH_TOKENS]) {
@@ -27,6 +27,6 @@ await boss.schedule(COLLECT_METRICS, '5 * * * *', {}, { tz }); // her saat :05
 await boss.schedule(REFRESH_TOKENS, '0 4 * * *', {}, { tz }); // her gün 04:00
 
 const requeued = await requeueHeld(boss);
-if (requeued) await alert(`▶️ Kill switch kapalı: bekletilen ${requeued} yayın yeniden kuyruğa alındı.`);
+if (requeued) await alert(`▶️ Kill switch is off: ${requeued} held publications queued again.`);
 
-console.log('Worker çalışıyor');
+console.log('Worker running');

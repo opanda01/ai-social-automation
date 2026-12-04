@@ -5,12 +5,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { loadNiches } from '@ro/core';
 import { db } from '@ro/db';
 import { ROOT } from '@ro/tts';
 import { repo } from '../index.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     nis: { type: 'string', default: 'psikoloji' },
     ekle: { type: 'string', multiple: true },

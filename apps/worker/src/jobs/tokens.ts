@@ -19,7 +19,7 @@ export function registerTokenJobs(boss: PgBoss) {
         const t = await ig.refreshAuth(a);
         await db().query('UPDATE account SET token_enc = $2, token_expires_at = $3 WHERE id = $1', [a.id, encryptToken(t.accessToken), t.expiresAt]);
       } catch (e) {
-        await alert(`@${a.handle} token yenilenemedi (${daysLeft.toFixed(1)} gün kaldı): ${(e as Error).message}`);
+        await alert(`@${a.handle} token refresh failed (${daysLeft.toFixed(1)} days left): ${(e as Error).message}`);
       }
     }
   });

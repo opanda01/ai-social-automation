@@ -19,7 +19,7 @@ async function verifyOne(c: Script['claims'][number], fetchFn: typeof fetch): Pr
   try {
     if (doi) {
       const res = await fetchFn(`https://api.crossref.org/works/${encodeURIComponent(doi)}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
-      if (res.status === 404) return { name, ok: false, detail: `DOI kayıtlı değil (uydurma olabilir): ${doi}` };
+      if (res.status === 404) return { name, ok: false, detail: `DOI is not registered (may be made up): ${doi}` };
       if (!res.ok) return { name, ok: false, detail: `Crossref ${res.status}; elle kontrol et` };
       const body = (await res.json()) as {
         message?: { title?: string[]; 'container-title'?: string[]; issued?: { 'date-parts'?: number[][] }; 'updated-by'?: { type?: string; DOI?: string }[] };
@@ -28,24 +28,24 @@ async function verifyOne(c: Script['claims'][number], fetchFn: typeof fetch): Pr
       const year = body.message?.issued?.['date-parts']?.[0]?.[0];
       // Geri çekilmiş / kaldırılmış / hakkında endişe bildirimi olan yayın kaynak olamaz (DOI "doğru" olsa bile)
       const flag = retractionNotice(title, body.message?.['updated-by']);
-      if (flag) return { name, ok: false, detail: `Yayın ${flag}: "${title}" (${year ?? '?'}). Başka bir kaynak seç.` };
+      if (flag) return { name, ok: false, detail: `Publication ${flag}: "${title}" (${year ?? '?'}). Pick another source.` };
       const overlap = titleOverlap(title, c.sourceTitle);
       const ok = overlap >= 0.6;
-      return { name, ok, detail: `${ok ? 'DOI doğru' : 'DOI var ama başlık tutmuyor'}: "${title}" (${year ?? '?'}) · örtüşme ${(overlap * 100).toFixed(0)}%` };
+      return { name, ok, detail: `${ok ? 'DOI correct' : 'DOI exists but the title does not match'}: "${title}" (${year ?? '?'}) · overlap ${(overlap * 100).toFixed(0)}%` };
     }
     const res = await fetchFn(c.sourceUrl, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
-    return { name, ok: res.ok, detail: res.ok ? `sayfa açılıyor (${res.status})` : `sayfa açılmıyor (${res.status})` };
+    return { name, ok: res.ok, detail: res.ok ? `page opens (${res.status})` : `page does not open (${res.status})` };
   } catch (e) {
-    return { name, ok: false, detail: `erişilemedi: ${(e as Error).message}` };
+    return { name, ok: false, detail: `unreachable: ${(e as Error).message}` };
   }
 }
 
 /** Crossref kaydı yayının geri çekildiğini ya da sorunlu olduğunu söylüyor mu? Sorun yoksa null. */
 export function retractionNotice(title: string, updatedBy: { type?: string }[] = []): string | null {
   const types = updatedBy.map((u) => (u.type ?? '').toLowerCase());
-  if (types.some((t) => t.includes('retraction')) || /^\s*retract(ed|ion)\b/i.test(title)) return 'geri çekilmiş (retraction)';
-  if (types.some((t) => t.includes('withdrawal') || t.includes('removal')) || /^\s*withdrawn\b/i.test(title)) return 'kaldırılmış (withdrawal)';
-  if (types.some((t) => t.includes('expression') && t.includes('concern')) || /^\s*expression of concern\b/i.test(title)) return 'hakkında endişe bildirimi var (expression of concern)';
+  if (types.some((t) => t.includes('retraction')) || /^\s*retract(ed|ion)\b/i.test(title)) return 'retracted';
+  if (types.some((t) => t.includes('withdrawal') || t.includes('removal')) || /^\s*withdrawn\b/i.test(title)) return 'withdrawn';
+  if (types.some((t) => t.includes('expression') && t.includes('concern')) || /^\s*expression of concern\b/i.test(title)) return 'under an expression of concern';
   return null;
 }
 

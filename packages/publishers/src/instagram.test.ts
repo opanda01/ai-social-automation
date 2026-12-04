@@ -21,7 +21,7 @@ test('AI etiketi: AI_ETIKETI_API kapalıyken API yolu reddedilir (elle akışa d
   delete process.env.AI_ETIKETI_API;
   const ig = new InstagramAdapter();
   assert.equal(ig.capabilities().aiLabelViaApi, false);
-  assert.match(ig.validate(variant).errors.join(), /AI etiketi/);
+  assert.match(ig.validate(variant).errors.join(), /AI label/);
 });
 
 test('AI etiketi: açıkken container isteğine is_ai_generated=true eklenir', async () => {

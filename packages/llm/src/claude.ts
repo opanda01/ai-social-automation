@@ -31,7 +31,7 @@ export class ClaudeProvider implements LLMProvider {
       throw new LLMRefusalError(`Model reddetti (${req.promptVersion})`);
     }
     if (response.stop_reason === 'max_tokens') {
-      throw new LLMSchemaError('Çıktı max_tokens sınırında kesildi');
+      throw new LLMSchemaError('Output was cut off at max_tokens');
     }
 
     const text = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');

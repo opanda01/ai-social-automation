@@ -9,25 +9,25 @@ const by = (r: ReturnType<typeof scriptChecks>, name: string) => r.find((c) => c
 
 test('kanca: 2,5 sn ve 6 kelimeyi aşarsa uyarı verir', () => {
   const ok = scriptChecks(mk([scene('k', 'story-cover', 0, 2.2, 'Yalvarsam da çözmeyin, dedi.')]));
-  assert.equal(by(ok, 'kanca süresi').ok, true);
-  assert.equal(by(ok, 'kanca kelime sayısı').ok, true);
+  assert.equal(by(ok, 'hook duration').ok, true);
+  assert.equal(by(ok, 'hook word count').ok, true);
   const bad = scriptChecks(mk([scene('k', 'story-cover', 0, 3.1, 'Bir iki üç dört beş altı yedi sekiz.')]));
-  assert.equal(by(bad, 'kanca süresi').ok, false);
-  assert.equal(by(bad, 'kanca kelime sayısı').ok, false);
+  assert.equal(by(bad, 'hook duration').ok, false);
+  assert.equal(by(bad, 'hook word count').ok, false);
 });
 
 test('değişimsiz sahne: 4 sn üstü planı olmayan sahne uyarı alır, planlar aralığı böler', () => {
   const long = scriptChecks(mk([scene('a', 'story-scene', 0, 5, 'x')]));
-  assert.equal(by(long, 'değişimsiz sahne').ok, false);
+  assert.equal(by(long, 'static scene').ok, false);
   const split = scriptChecks(mk([scene('a', 'story-scene', 0, 5.5, 'x', { sahne: { ogeler: [], planlar: [{ at: 2.2 }, { at: 4 }] } })]));
-  assert.equal(by(split, 'değişimsiz sahne').ok, true);
+  assert.equal(by(split, 'static scene').ok, true);
   const gap = scriptChecks(mk([scene('a', 'story-scene', 0, 6, 'x', { sahne: { ogeler: [], planlar: [{ at: 1 }] } })]));
-  assert.equal(by(gap, 'değişimsiz sahne').ok, false); // 1 → 6 arası 5 sn
+  assert.equal(by(gap, 'static scene').ok, false); // 1 → 6 arası 5 sn
 });
 
 test('ders sahnesi 6 sn üstüyse uyarı verir; story olmayan formatta değişimsiz kontrolü yok', () => {
   const r = scriptChecks(mk([scene('d', 'story-lesson', 0, 7.5, 'x')]));
-  assert.equal(by(r, 'ders süresi').ok, false);
+  assert.equal(by(r, 'lesson duration').ok, false);
   const other = scriptChecks(mk([scene('m', 'myth-claim', 0, 8, 'x')]));
-  assert.equal(other.some((c) => c.name === 'değişimsiz sahne'), false);
+  assert.equal(other.some((c) => c.name === 'static scene'), false);
 });

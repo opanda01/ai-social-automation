@@ -13,6 +13,6 @@ export function voicePlan(voice: Niche['voice'], day: string, override?: string)
   try {
     return { provider: providerFor(voice.tts, voice.voiceId) };
   } catch (e) {
-    return { provider: null, warning: `Seslendirme ${voice.from} tarihinde başlayacaktı ama hazır değil; video sessiz üretildi. ${(e as Error).message.split('. Şimdilik')[0]}` };
+    return { provider: null, warning: `Voice-over was due to start on ${voice.from} but is not ready; the video was produced silent. ${(e as Error).message.split('. Use')[0]}` };
   }
 }

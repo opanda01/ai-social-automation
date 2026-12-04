@@ -72,7 +72,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
       await voiceAll();
       if (cursor <= max - 0.5 || pass === 2) break;
       tempo = Math.min(MAX_TEMPO, (cursor / (max - 1)) * tempo);
-      log(`  → ${cursor.toFixed(1)} sn, ${max} sn sınırını aşıyor; tüm sahneler ×${tempo.toFixed(2)} tempoyla yeniden seslendiriliyor`);
+      log(` → ${cursor.toFixed(1)} s exceeds the ${max} s limit; re-voicing all scenes at ×${tempo.toFixed(2)}`);
     }
 
     // Müzik düzeyi: konuşmanın ~20 dB altı
@@ -113,7 +113,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
         await prepareVoice(raw, file, VOICE_LUFS);
         dur = wavDuration(file);
       }
-      if (isHook && dur + HOOK_GAP > HOOK_MAX) issues.push(`Kanca sesi ${dur.toFixed(2)} sn; 2,5 sn'ye sığmıyor, kanca metni kısaltılmalı`);
+      if (isHook && dur + HOOK_GAP > HOOK_MAX) issues.push(`Hook audio is ${dur.toFixed(2)} s and does not fit 2.5 s; shorten the hook text`);
 
       const wav16 = join(tmp, `${sc.id}.16k.wav`);
       await toWhisperWav(file, wav16);
@@ -132,7 +132,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
         words: aligned.map((w) => ({ word: w.word, startSec: round(startSec + w.start, 3), endSec: round(startSec + w.end, 3) })),
       });
       reports.push({ id: sc.id, audioSec: round(dur), speed: round(speed), heardWords: heard.length, matchedWords: matched, totalWords: display.length });
-      log(`  ${sc.id.padEnd(10)} ${dur.toFixed(2)} sn${speed !== 1 ? ` (hız ×${speed.toFixed(2)})` : ''} · ${matched}/${display.length} kelime sesle eşleşti`);
+      log(`  ${sc.id.padEnd(10)} ${dur.toFixed(2)} s${speed !== 1 ? ` (speed ×${speed.toFixed(2)})` : ''} · ${matched}/${display.length} words matched`);
       cursor += durationSec;
     }
   }

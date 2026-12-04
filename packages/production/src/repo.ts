@@ -77,12 +77,12 @@ export async function addPoolScript(nicheId: string, title: string, script: unkn
   );
   const row = rows[0];
   if (row) {
-    if (row.status !== 'new') return { status: 'reddedildi', reason: `konu zaten ${row.status === 'rejected_similar' ? 'benzer diye elenmiş' : 'kullanılmış'}` };
+    if (row.status !== 'new') return { status: 'reddedildi', reason: `topic already ${row.status === 'rejected_similar' ? 'rejected as too similar' : 'used'}` };
     await q.query(`UPDATE idea SET script=$2, script_note=$3, script_file=$4 WHERE id=$1`, [row.id, script, note, file]);
     return { status: row.script ? 'guncellendi' : 'konuya-eklendi' };
   }
   const r = await addIdea(nicheId, title, 'havuz', q);
-  if (r.status === 'rejected_similar') return { status: 'reddedildi', reason: `çok benzer: "${r.similarTo}" (${(r.score * 100).toFixed(0)}%)` };
+  if (r.status === 'rejected_similar') return { status: 'reddedildi', reason: `too similar to "${r.similarTo}" (${(r.score * 100).toFixed(0)}%)` };
   await q.query(`UPDATE idea SET script=$3, script_note=$4, script_file=$5 WHERE niche_id=$1 AND lower(title)=lower($2)`, [nicheId, title.trim(), script, note, file]);
   return { status: 'eklendi' };
 }

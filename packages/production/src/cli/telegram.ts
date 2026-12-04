@@ -2,9 +2,11 @@
 //   npm run telegram -- --chat-id   → bota son mesaj atan sohbetlerin id'lerini yazar
 //   npm run telegram -- --test      → TELEGRAM_CHAT_ID'ye deneme mesajı gönderir
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { notifierFromEnv } from '../notify.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     'chat-id': { type: 'boolean', default: false },
     test: { type: 'boolean', default: false },

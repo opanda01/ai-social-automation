@@ -29,12 +29,12 @@ export interface ManualPackage {
 /** Elle yayın paketinin kontrol listesi (Telegram ve konsolda aynı). */
 export function manualChecklist(m: ManualPackage): string {
   return [
-    `📲 @${m.handle} için yüklemeye hazır`,
-    '1) Yukarıdaki videoyu indir, Instagram → Reels olarak yükle',
-    '2) Açıklamayı (ayrı mesaj) olduğu gibi yapıştır',
-    ...(m.aiLabel ? ['3) Gelişmiş ayarlar → "AI etiketi" AÇ'] : []),
-    `${m.aiLabel ? 4 : 3}) Kapak karesini seç · Instagram müziği EKLEME (videoda kendi müziğimiz var)`,
-    'Yükleyince "Yükledim"e bas: gönderi bulunup ölçümlere bağlanır.',
+    `📲 Ready to upload for @${m.handle}`,
+    '1) Download the video above and upload it to Instagram as a Reel',
+    '2) Paste the caption (separate message) as it is',
+    ...(m.aiLabel ? ['3) Advanced settings → turn the "AI label" ON'] : []),
+    `${m.aiLabel ? 4 : 3}) Pick the cover frame · do NOT add Instagram music (the video has its own)`,
+    'After uploading, tap "Uploaded": the post is found and linked to metrics.',
   ].join('\n');
 }
 
@@ -62,11 +62,11 @@ export function notifierFromEnv(): Notifier {
 export class ConsoleNotifier implements Notifier {
   readonly kind = 'konsol' as const;
   async sendReview(m: ReviewMessage) {
-    console.log(`\n── ONAY BEKLİYOR ──\n${m.summary}\nVideo: ${m.videoPath}\nKarar: npm run onay -- --video ${m.variantId} --karar onayla|reddet\n`);
+    console.log(`\n── WAITING FOR APPROVAL ──\n${m.summary}\nVideo: ${m.videoPath}\nDecide: npm run onay -- --video ${m.variantId} --karar onayla|reddet\n`);
     return { messageId: null };
   }
   async send(text: string) {
-    console.warn(`[BİLDİRİM] ${text}`);
+    console.warn(`[NOTICE] ${text}`);
   }
   async markDecided() {}
   async sendManualPackage(m: ManualPackage) {
@@ -123,7 +123,7 @@ export class TelegramNotifier implements Notifier {
     const form = new FormData();
     form.set('chat_id', this.chatId);
     form.set('document', await openAsBlob(m.videoPath), `${m.handle}-${m.publicationId.slice(0, 8)}.mp4`);
-    form.set('caption', `🎬 @${m.handle} · elle yüklenecek video`);
+    form.set('caption', `🎬 @${m.handle} · video to upload by hand`);
     await this.call('sendDocument', form);
     // Açıklama tek başına bir mesaj: uzun basınca tek dokunuşla kopyalanır
     await this.call('sendMessage', { chat_id: this.chatId, text: m.caption.slice(0, 4000) });
@@ -131,7 +131,7 @@ export class TelegramNotifier implements Notifier {
       chat_id: this.chatId,
       text: manualChecklist(m),
       reply_markup: {
-        inline_keyboard: [[{ text: '✅ Yükledim', callback_data: `yukledim:${m.publicationId}` }, { text: '⏰ 1 saat ertele', callback_data: `ertele:${m.publicationId}` }]],
+        inline_keyboard: [[{ text: '✅ Uploaded', callback_data: `yukledim:${m.publicationId}` }, { text: '⏰ 1 saat ertele', callback_data: `ertele:${m.publicationId}` }]],
       },
     });
   }

@@ -28,18 +28,18 @@ export async function processTelegramDecisions(tg: TelegramNotifier, enqueue?: E
         await tg.answer(cb.id, 'Bu sohbetten karar verilemez.');
       } else if (parsed) {
         const by = `telegram:${cb.from.username ?? cb.from.id}`;
-        const res = await applyDecision(parsed.variantId, parsed.decision, by, undefined, enqueue).catch((e: Error) => ({ ok: false, message: `Hata: ${e.message}` }));
+        const res = await applyDecision(parsed.variantId, parsed.decision, by, undefined, enqueue).catch((e: Error) => ({ ok: false, message: `Error: ${e.message}` }));
         await tg.answer(cb.id, res.ok ? 'Kaydedildi' : res.message);
         if (cb.message) await tg.markDecided(cb.message.message_id, res.message);
         handled++;
       } else if (manualParsed && manual) {
-        const res = await manual(manualParsed.action, manualParsed.publicationId).catch((e: Error) => ({ ok: false, message: `Hata: ${e.message}` }));
+        const res = await manual(manualParsed.action, manualParsed.publicationId).catch((e: Error) => ({ ok: false, message: `Error: ${e.message}` }));
         await tg.answer(cb.id, res.message);
         // Butonlar yalnızca iş bitince kalkar (ör. "Yükledim" eşleşme beklerken tekrar basılabilsin)
         if (cb.message && 'done' in res && res.done) await tg.markDecided(cb.message.message_id, res.message);
         handled++;
       } else {
-        await tg.answer(cb.id, 'Tanınmayan buton.');
+        await tg.answer(cb.id, 'Unknown button.');
       }
     }
     // Her güncelleme işlendikten hemen sonra ilerlet: çökme olursa aynı tık ikinci kez işlenmez

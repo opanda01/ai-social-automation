@@ -43,8 +43,8 @@ test('kurallara uymayan taslak sorun listesiyle yeniden istenir', async () => {
   const llm = new FakeLLM({ 'psy-story@1': [badDraft(), fixture()] });
   const r = await generateStory(llm, { niche, topic: 'test' });
   assert.equal(r.attempts, 2);
-  assert.match(r.rejected[0]!.join(' '), /Kanca 10 kelime/);
-  assert.match(r.rejected[0]!.join(' '), /söz balonu/);
+  assert.match(r.rejected[0]!.join(' '), /Hook has 10 words/);
+  assert.match(r.rejected[0]!.join(' '), /quote in the bubble/);
   assert.match(llm.calls[1]!.user, /reddedildi/);
 });
 
@@ -84,8 +84,8 @@ test('uydurma DOI ve başlığı tutmayan künye yakalanır; doğru DOI geçer',
     { text: 'y', sourceUrl: 'https://doi.org/10.1037/a0037409', sourceTitle: 'Smith (2010). Power posing boosts confidence' },
   ];
   const bad = await verifyClaims(s, fetchFn);
-  assert.match(bad[0]!.detail, /kayıtlı değil/);
-  assert.match(bad[1]!.detail, /başlık tutmuyor/);
+  assert.match(bad[0]!.detail, /not registered/);
+  assert.match(bad[1]!.detail, /title does not match/);
   assert.ok(bad.every((c) => !c.ok));
 });
 
@@ -103,8 +103,8 @@ test('geri çekilmiş yayın DOI doğru olsa da reddedilir (Crossref updated-by 
     eoc0001: { status: 200, body: { message: { title: [title], 'updated-by': [{ type: 'expression_of_concern' }] } } },
   });
   const r = await verifyClaims(s, fetchFn);
-  assert.match(r[0]!.detail, /geri çekilmiş/);
-  assert.match(r[1]!.detail, /geri çekilmiş/);
-  assert.match(r[2]!.detail, /endişe/);
+  assert.match(r[0]!.detail, /retracted/);
+  assert.match(r[1]!.detail, /retracted/);
+  assert.match(r[2]!.detail, /expression of concern/);
   assert.ok(r.every((c) => !c.ok));
 });

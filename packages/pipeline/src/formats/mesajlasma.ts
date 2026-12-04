@@ -95,25 +95,25 @@ export function sohbetIssues(d: SohbetDraft): string[] {
   const issues: string[] = [];
   const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
   const first = d.scenes[0]!;
-  if (first.component !== 'chat-msg') issues.push('İlk sahne bir mesaj olmalı (kanca: kapak karesinde ekranda)');
-  if (words(spoken(first)) > 6) issues.push(`Kanca ${words(spoken(first))} kelime; en fazla 6 (2,5 sn)`);
-  if (!d.scenes.some((s) => s.component === 'chat-react')) issues.push('En az bir tepki karesi (chat-react) olmalı');
+  if (first.component !== 'chat-msg') issues.push('The first scene must be a message (the hook shown on the cover frame)');
+  if (words(spoken(first)) > 6) issues.push(`Hook has ${words(spoken(first))} words; at most 6 (2.5 s)`);
+  if (!d.scenes.some((s) => s.component === 'chat-react')) issues.push('At least one reaction frame (chat-react) is required');
   const senders = new Set(d.scenes.flatMap((s) => (s.component === 'chat-msg' ? [s.from] : [])));
-  if (senders.size < 2) issues.push('İki karakter de mesaj yazmalı');
+  if (senders.size < 2) issues.push('Both characters must send messages');
   // §4.4: eşit ağırlık — biri tüm sohbeti taşımasın
   const count = (k: string) => d.scenes.filter((s) => (s.component === 'chat-msg' ? s.from : s.who) === k).length;
-  if (Math.abs(count('ece') - count('mert')) > 3) issues.push('Ece ve Mert eşit ağırlıkta olmalı (§4.4)');
+  if (Math.abs(count('ece') - count('mert')) > 3) issues.push('Ece and Mert must have equal weight');
   if (/\p{Extended_Pictographic}/u.test(d.scenes.map((s) => (s.component === 'chat-msg' ? s.text : s.thought)).join(' '))) {
     issues.push('Mesajlarda emoji kullanma (render fontu desteklemeyebilir)');
   }
-  if (!/yapay zek[aâ]/i.test(d.caption)) issues.push('Açıklamanın son satırı: "Seslendirme yapay zekâ ile üretildi."');
+  if (!/yapay zek[aâ]/i.test(d.caption)) issues.push('The last caption line must be: "Seslendirme yapay zekâ ile üretildi."');
   return issues;
 }
 
 /** Render'a giren senaryo: ScriptSchema + format kuralları. */
 export const MesajlasmaScript = ScriptSchema.superRefine((s, ctx) => {
-  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId "${FORMAT_ID}" olmalı` });
+  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId must be "${FORMAT_ID}"` });
   const total = s.scenes.reduce((t, sc) => t + sc.durationSec, 0);
-  if (total < 18 || total > 32) ctx.addIssue({ code: 'custom', message: `Mesajlaşma 20-30 sn olmalı, tahmini ${total.toFixed(1)} sn` });
-  if (!s.scenes[0]?.props.perspective) ctx.addIssue({ code: 'custom', message: 'Kanca sahnesinde perspective yok' });
+  if (total < 18 || total > 32) ctx.addIssue({ code: 'custom', message: `Chat format must be 20-30 s, estimated ${total.toFixed(1)} s` });
+  if (!s.scenes[0]?.props.perspective) ctx.addIssue({ code: 'custom', message: 'The hook scene has no perspective' });
 });

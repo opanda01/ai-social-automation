@@ -23,9 +23,9 @@ test('havuzdaki tüm Mesajlaşma senaryoları kurallardan geçer (20-30 sn, kanc
 test('kural ihlalleri yakalanır: uzun kanca, tek taraflı sohbet, emoji, AI notu', () => {
   const base = SohbetDraft.parse(load(files[0]!).taslak);
   const longHook = { ...base, scenes: [{ ...base.scenes[0]!, text: 'Bu kanca altı kelimeden çok daha uzun bir mesaj', voiceover: undefined }, ...base.scenes.slice(1)] } as SohbetDraft;
-  assert.match(sohbetIssues(longHook).join(), /Kanca/);
+  assert.match(sohbetIssues(longHook).join(), /Hook/);
   const oneSided = { ...base, scenes: base.scenes.map((s) => (s.component === 'chat-msg' ? { ...s, from: 'ece' as const } : s)) };
-  assert.match(sohbetIssues(oneSided).join(), /İki karakter/);
+  assert.match(sohbetIssues(oneSided).join(), /Both characters/);
   const emoji = { ...base, scenes: [...base.scenes.slice(0, -1), { component: 'chat-msg' as const, id: 'son', from: 'ece' as const, text: 'Tamam 🙂' }] };
   assert.match(sohbetIssues(emoji).join(), /emoji/);
   assert.match(sohbetIssues({ ...base, caption: 'Açıklama' }).join(), /yapay zekâ/);
