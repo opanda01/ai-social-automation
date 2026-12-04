@@ -81,6 +81,15 @@ npm run approve -- --pending                    # list videos waiting for approv
 
 Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/hesap-baglama.md)
 
+## Themes
+Puzzle videos (countdown, liar) come in `classic`, `ocean`, `grape` and `forest`.
+
+```bash
+npm run puzzle -- countdown en 7 ocean
+```
+
+For daily production set `brand.theme` in the niche file. New themes go in `packages/pipeline/src/themes.ts`.
+
 ## Voices
 | Provider | Cost | Commercial use |
 |---|---|---|

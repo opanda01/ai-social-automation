@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ThemeNameSchema } from '@ro/pipeline/themes';
 
 /**
  * Kodla üretilen formatların (Geri Sayım, Kim Yalan Söylüyor) şablon girdisi: seslendirilmiş senaryonun yalnızca gereken kısmı.
@@ -8,6 +9,7 @@ import { z } from 'zod';
  */
 export const SesliGirdi = z.object({
   lang: z.enum(['tr', 'en']).optional(),
+  theme: ThemeNameSchema.optional(),
   formatId: z.string(),
   closing: z.string().optional(),
   scenes: z.array(

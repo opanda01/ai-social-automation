@@ -30,6 +30,8 @@ export const NicheSchema = z.object({
   brand: z.object({
     colors: z.array(z.string()).min(1),
     font: z.string(),
+    /** Puzzle video color theme; see packages/pipeline/src/themes.ts. */
+    theme: z.string().optional(),
     rules: z.array(z.string()),
   }),
   /** Kesin yasaklar (ör. tıbbi tavsiye). Senaryo kontrolü bunlara bakar. */

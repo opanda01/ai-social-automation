@@ -2,12 +2,11 @@ import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FPS, SAFE, W } from '../../layout';
-import { theme } from '../../themes/mantik-bulmacalari';
+import { theme, themeVars } from '../../themes/mantik-bulmacalari';
 import { type KimYalanProps, timeline } from './props';
 import { type Hal, Nesne, Supheli, Yuzler } from './Cizimler';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-const LIE = '#FF5A5A';
 type TL = ReturnType<typeof timeline>;
 
 /**
@@ -24,7 +23,7 @@ export const KimYalan: React.FC<KimYalanProps> = (p) => {
 
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
-    <AbsoluteFill style={{ background: theme.bg, fontFamily: theme.font, color: theme.text }}>
+    <AbsoluteFill style={{ ...themeVars(p.theme), background: theme.bg, fontFamily: theme.font, color: theme.text }}>
       <SoundTrack p={p} t={t} fps={fps} />
       <CountdownBar frame={frame} t={t} total={z.thinkSec} />
 
@@ -118,7 +117,7 @@ const CountdownBar: React.FC<{ frame: number; t: TL; total: number }> = ({ frame
   const color = done ? theme.correct : theme.accent;
   return (
     <div style={{ position: 'absolute', top: SAFE.top + 20, left: SAFE.left, width }}>
-      <div style={{ height: 22, borderRadius: 11, background: '#262626', overflow: 'hidden' }}>
+      <div style={{ height: 22, borderRadius: 11, background: theme.track, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${progress * 100}%`, background: color, borderRadius: 11 }} />
       </div>
       <div style={{ position: 'absolute', right: 0, top: 34, fontSize: 48, fontWeight: 700, color }}>{done ? '✓' : active ? Math.ceil(progress * total) : total}</div>
@@ -152,7 +151,7 @@ const Card: React.FC<{
   const r = revealed ? spring({ frame: frame - t.reveal.from, fps, config: { damping: 12 } }) : 0;
   const h = cardH(n);
   const hal: Hal = revealed ? (liar ? 'yalanci' : 'rahat') : talking ? 'konusuyor' : frame >= t.thinkIntro.from ? 'dusunuyor' : 'bekliyor';
-  const border = revealed ? (liar ? LIE : theme.correct) : talking ? theme.accent : '#2E2E2E';
+  const border = revealed ? (liar ? theme.wrong : theme.correct) : talking ? theme.accent : theme.line;
   const face = h - 20;
   return (
     <div style={{ position: 'absolute', top: CARD_TOP + i * (h + GAP), left: SAFE.left, right: SAFE.right, height: h, display: 'flex', alignItems: 'center', gap: 26 }}>
@@ -162,8 +161,8 @@ const Card: React.FC<{
           <div style={{ padding: '2px 18px', borderRadius: 999, fontSize: 30, fontWeight: 700, background: theme.accent, color: theme.bg }}>{name}</div>
         </div>
       </div>
-      <div style={{ position: 'relative', flex: 1, height: h - 36, borderRadius: 28, background: '#1A1A1A', border: `4px solid ${border}`, display: 'flex', alignItems: 'center', padding: '0 28px' }}>
-        <div style={{ position: 'absolute', left: -15, top: '50%', width: 24, height: 24, marginTop: -12, background: '#1A1A1A', borderLeft: `4px solid ${border}`, borderBottom: `4px solid ${border}`, transform: 'rotate(45deg)' }} />
+      <div style={{ position: 'relative', flex: 1, height: h - 36, borderRadius: 28, background: theme.card, border: `4px solid ${border}`, display: 'flex', alignItems: 'center', padding: '0 28px' }}>
+        <div style={{ position: 'absolute', left: -15, top: '50%', width: 24, height: 24, marginTop: -12, background: theme.card, borderLeft: `4px solid ${border}`, borderBottom: `4px solid ${border}`, transform: 'rotate(45deg)' }} />
         {said ? (
           <div style={{ fontSize: n === 4 ? 42 : 48, fontWeight: 500, lineHeight: 1.15, opacity: s, transform: `translateX(${(1 - s) * 30}px)` }}>“{text}”</div>
         ) : (
@@ -172,7 +171,7 @@ const Card: React.FC<{
         {revealed && (
           <div style={{ position: 'absolute', right: 22, top: -22, display: 'flex', gap: 10, transform: `scale(${r})` }}>
             {culprit && <Tag text={strings.culprit} bg={theme.accent} />}
-            <Tag text={liar ? strings.lie : strings.truth} bg={liar ? LIE : theme.correct} />
+            <Tag text={liar ? strings.lie : strings.truth} bg={liar ? theme.wrong : theme.correct} />
           </div>
         )}
         {revealed && culprit && (

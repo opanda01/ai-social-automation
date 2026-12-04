@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { sec } from '../../layout';
 
 /** Kim Yalan Söylüyor şablonu. Bulmaca pipeline'da üretilip çözücüyle (tek çözüm) doğrulanır. */
 export const KimYalanProps = z
   .object({
     lang: z.enum(['tr', 'en']).optional(),
+    theme: ThemeNameSchema.optional(),
     puzzle: z.object({
       question: z.string().max(40),
       names: z.array(z.string().max(12)).min(3).max(4),

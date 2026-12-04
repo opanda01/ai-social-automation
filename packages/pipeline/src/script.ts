@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ThemeNameSchema } from './themes.js';
 
 /**
  * Senaryo şeması (plan, adım 3): 20-40 sn, ilk 2 sn kanca, tek fikir, net kapanış.
@@ -51,6 +52,8 @@ export const ScriptSchema = z
     formatId: z.string(),
     /** Language of on-screen template labels (default: tr). */
     lang: z.enum(['tr', 'en']).optional(),
+    /** Color theme of the puzzle templates (default: classic). */
+    theme: ThemeNameSchema.optional(),
     title: z.string(),
     hookType: z.enum(['question', 'myth-bust', 'pov', 'stat', 'challenge', 'cliffhanger', 'contrast']),
     hookText: z.string().describe('İlk 2 saniyede söylenen/yazan cümle'),

@@ -5,6 +5,7 @@ import { db } from '@ro/db';
 import type { LLMProvider } from '@ro/llm';
 import { formatDefinition, generatePuzzleScript, generateStory, reviewStory, runChecks, scriptChecks, verifyClaims, type CheckResult, type GeneratedPuzzleScript } from '@ro/pipeline';
 import { ScriptSchema, type Script } from '@ro/pipeline/script';
+import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { ROOT, normalizeVideoLoudness, voiceScript } from '@ro/tts';
 import type { Notifier } from './notify.js';
 import { localDate, pickFormat } from './plan.js';
@@ -144,6 +145,8 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     const sources = o.verifySources === false ? [] : await verifyClaims(story.script);
     const llmCost = story.costUsd + review.costUsd;
     log(`  senaryo: "${story.script.title}" (${story.attempts}. deneme, ${llmCost.toFixed(4)} USD)`);
+
+    if (niche.brand.theme) story.script = { ...story.script, theme: ThemeNameSchema.parse(niche.brand.theme) };
 
     const fields = { formatId: format.formatId, hookType: story.script.hookType, promptVersion: story.promptVersion, script: story.script, costUsd: llmCost };
     if (contentId) await repo.resetContent(contentId, fields);

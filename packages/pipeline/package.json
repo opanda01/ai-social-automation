@@ -23,6 +23,10 @@
     "./formats/mit-gercek": {
       "types": "./src/formats/mit-gercek.ts",
       "default": "./dist/formats/mit-gercek.js"
+    },
+    "./themes": {
+      "types": "./src/themes.ts",
+      "default": "./dist/themes.js"
     }
   },
   "scripts": {
