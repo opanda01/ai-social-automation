@@ -9,7 +9,8 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 - [x] Calendar label in story art follows `lang` ([#3](https://github.com/opanda01/ai-social-automation/issues/3))
 
 ## v0.3: English everywhere
-- [ ] English CLI messages and puzzle generators ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
+- [x] English puzzle generators (`npm run puzzle`)
+- [ ] English CLI messages ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
 - [ ] Setup wizard, macOS and Linux checks
 
 ## v0.4: plugins
