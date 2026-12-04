@@ -63,6 +63,8 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   let tempo = 1;
   const max = o.maxSec ?? 40;
 
+  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover)));
+
   try {
     for (let pass = 1; pass <= 2; pass++) {
       issues = [];

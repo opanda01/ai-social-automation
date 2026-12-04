@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
+import { OwnVoiceProvider } from './own-voice.js';
 import { PIPER_EXE, VOICES_DIR } from './paths.js';
 
 /** Ses sağlayıcısı. Niş yaml'ındaki voice.tts alanı hangisinin kullanılacağını seçer. */
@@ -12,6 +13,8 @@ export interface TtsProvider {
   publishable: boolean;
   /** text → WAV dosyası. speed: 1 normal, 1.1 = %10 hızlı. */
   synthesize(text: string, outWav: string, speed?: number): Promise<void>;
+  /** Optional: called with every line before voicing starts, to fail early. */
+  prepare?(texts: readonly string[]): Promise<void>;
 }
 
 /**
@@ -36,14 +39,26 @@ export class PiperProvider implements TtsProvider {
   }
 }
 
+export type ProviderFactory = (voiceId: string | null) => TtsProvider;
+
+const notYet = (name: string): ProviderFactory => () => {
+  throw new Error(`Provider "${name}" is not implemented yet. Use --saglayici piper for testing.`);
+};
+
+const PROVIDERS = new Map<string, ProviderFactory>([
+  ['piper', (v) => new PiperProvider(v ?? undefined)],
+  ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
+  ['google', notYet('google')],
+  ['elevenlabs', notYet('elevenlabs')],
+]);
+
+/** Adds (or replaces) a voice provider. */
+export function registerProvider(name: string, factory: ProviderFactory): void {
+  PROVIDERS.set(name, factory);
+}
+
 export function providerFor(tts: string, voiceId: string | null): TtsProvider {
-  switch (tts) {
-    case 'piper':
-      return new PiperProvider(voiceId ?? undefined);
-    case 'google':
-    case 'elevenlabs':
-      throw new Error(`Provider "${tts}" is not implemented yet. Use --saglayici piper for testing.`);
-    default:
-      throw new Error(`Unknown TTS provider: ${tts}`);
-  }
+  const factory = PROVIDERS.get(tts);
+  if (!factory) throw new Error(`Unknown TTS provider: ${tts} (available: ${[...PROVIDERS.keys()].join(', ')})`);
+  return factory(voiceId);
 }
