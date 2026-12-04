@@ -28,25 +28,25 @@ const { values: a } = parseArgs({
   allowNegative: true,
 });
 
-if (a.format !== FORMAT_ID) fail(`Şimdilik yalnızca "${FORMAT_ID}" formatı üretilebiliyor.`);
-const niche = loadNiches(join(root, 'niches')).find((n) => n.slug === a.nis) ?? fail(`Niş bulunamadı: ${a.nis}`);
-const topic = a.konu ?? (a.sahte ? 'Diyojen ve İskender' : fail('--konu gerekli (ör. --konu "Diyojen ve İskender")'));
+if (a.format !== FORMAT_ID) fail(`Only the "${FORMAT_ID}" format can be generated for now.`);
+const niche = loadNiches(join(root, 'niches')).find((n) => n.slug === a.nis) ?? fail(`Unknown niche: ${a.nis}`);
+const topic = a.konu ?? (a.sahte ? 'Diyojen ve İskender' : fail('--konu (topic) is required, e.g. --konu "Diyojen ve İskender"'));
 
 let llm: LLMProvider;
 if (a.sahte) {
   const draft = JSON.parse(readFileSync(join(import.meta.dirname, '../generate/fixtures/diyojen-taslak.json'), 'utf8'));
   llm = new FakeLLM({ 'psy-story@1': [draft], 'psy-review@1': [{ issues: [] }] });
-  console.log('Sahte model: API çağrısı yok, maliyet 0.');
+  console.log('Fake model: no API calls, cost 0.');
 } else {
-  if (!process.env.ANTHROPIC_API_KEY) fail('ANTHROPIC_API_KEY tanımlı değil. Kök dizindeki .env dosyasına ekle (bkz. .env.example).');
+  if (!process.env.ANTHROPIC_API_KEY) fail('ANTHROPIC_API_KEY is not set. Add it to .env (see .env.example).');
   llm = new ClaudeProvider();
-  console.log('Claude API kullanılıyor (Sonnet 5.5 senaryo + Haiku 5.5 kontrol). Tahmini maliyet: 0,05-0,10 USD, yeniden denemeyle en çok ~0,20 USD.');
+  console.log('Using the Claude API (Sonnet 5.5 for the script, Haiku 5.5 for review). Estimated cost: 0.05-0.10 USD, at most ~0.20 USD with a retry.');
 }
 
-console.log(`Niş: ${niche.slug} · Format: ${FORMAT_ID} · Konu: ${topic}`);
+console.log(`Niche: ${niche.slug} · Format: ${FORMAT_ID} · Topic: ${topic}`);
 try {
   const story = await generateStory(llm, { niche, topic, notes: a.not });
-  console.log(`✓ Senaryo hazır (${story.attempts}. deneme, ${story.model})`);
+  console.log(`✓ Script ready (attempt ${story.attempts}, ${story.model})`);
 
   const review = await reviewStory(llm, niche, story.script);
   const sources = a['kaynak-kontrolu'] ? await verifyClaims(story.script) : [];
@@ -83,30 +83,30 @@ try {
   );
 
   const dur = story.script.scenes.reduce((t, s) => t + s.durationSec, 0);
-  console.log(`\n"${story.script.title}" · ${story.script.scenes.length} sahne · ~${dur.toFixed(1)} sn (tahmini) · kanca: ${story.script.hookType}`);
-  for (const s of story.script.scenes) console.log(`  [${s.startSec.toFixed(1).padStart(4)} sn] ${s.component.padEnd(14)} ${s.voiceover}`);
-  console.log('\nKaynaklar:');
+  console.log(`\n"${story.script.title}" · ${story.script.scenes.length} scenes · ~${dur.toFixed(1)} s (estimate) · hook: ${story.script.hookType}`);
+  for (const s of story.script.scenes) console.log(`  [${s.startSec.toFixed(1).padStart(4)} s] ${s.component.padEnd(14)} ${s.voiceover}`);
+  console.log('\nSources:');
   for (const s of sources) console.log(`  ${s.ok ? '✓' : '✗'} ${s.name} — ${s.detail}`);
-  console.log('\nKırmızı çizgi kontrolü (Haiku):');
-  if (!review.data.issues.length) console.log('  ✓ sorun bulunmadı');
+  console.log('\nRed-line review (Haiku):');
+  if (!review.data.issues.length) console.log('  ✓ no issues');
   for (const i of review.data.issues) console.log(`  ${i.severity === 'engel' ? '✗' : '!'} [${i.sceneId}] ${i.text}`);
-  console.log(`\nDurum: ${status} · maliyet: ${totalCost.toFixed(4)} USD`);
-  console.log(`Senaryo: ${scriptPath}\nRapor:   ${reportPath}`);
-  console.log(`Seslendir: npm run seslendir -- --senaryo "${scriptPath}" --nis ${niche.slug}`);
+  console.log(`\nStatus: ${status} · cost: ${totalCost.toFixed(4)} USD`);
+  console.log(`Script: ${scriptPath}\nReport: ${reportPath}`);
+  console.log(`Voice it: npm run seslendir -- --senaryo "${scriptPath}" --nis ${niche.slug}`);
 } catch (e) {
-  if (e instanceof StoryRejectedError) fail(`${e.message}\nHarcanan: ${e.costUsd.toFixed(4)} USD`);
+  if (e instanceof StoryRejectedError) fail(`${e.message}\nSpent: ${e.costUsd.toFixed(4)} USD`);
   // Anthropic SDK hataları: status + API mesajı yeterli, yığın izi gereksiz
   const apiErr = e as { status?: number; apiMessage?: string; requestID?: string };
   if (typeof apiErr.status === 'number') {
     const hint =
       apiErr.apiMessage && /credit balance/i.test(apiErr.apiMessage)
-        ? 'Anthropic hesabında kredi yok: console.anthropic.com → Plans & Billing bölümünden kredi yükle.'
+        ? 'No credit on the Anthropic account: add credit at console.anthropic.com → Plans & Billing.'
         : apiErr.status === 401
-          ? 'API anahtarı geçersiz; .env içindeki ANTHROPIC_API_KEY değerini kontrol et.'
+          ? 'Invalid API key; check ANTHROPIC_API_KEY in .env.'
           : apiErr.status === 429
-            ? 'Hız sınırına takıldı; biraz sonra yeniden dene.'
-            : 'Beklenmeyen API hatası.';
-    fail(`Claude API ${apiErr.status}: ${hint}\n  API mesajı: ${apiErr.apiMessage ?? '-'}\n  İstek: ${apiErr.requestID ?? '-'}`);
+            ? 'Rate limited; try again shortly.'
+            : 'Unexpected API error.';
+    fail(`Claude API ${apiErr.status}: ${hint}\n  API message: ${apiErr.apiMessage ?? '-'}\n  Request: ${apiErr.requestID ?? '-'}`);
   }
   throw e;
 }

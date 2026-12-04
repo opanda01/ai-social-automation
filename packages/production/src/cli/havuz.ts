@@ -25,7 +25,7 @@ const { values: a } = parseArgs({
 });
 
 const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === a.nis);
-if (!niche) throw new Error(`Niş yok: ${a.nis}`);
+if (!niche) throw new Error(`Unknown niche: ${a.nis}`);
 const ready = readyFormats(niche);
 
 if (a.listele) {
@@ -37,7 +37,7 @@ if (a.listele) {
     `SELECT title, status, script->>'formatId' f, script_file file FROM idea WHERE niche_id=$1 AND script IS NOT NULL ORDER BY status, created_at`,
     [nicheId],
   );
-  console.log(`${niche.name} havuzu: ${stock.total} kullanılmamış senaryo ${JSON.stringify(stock.byFormat)}`);
+  console.log(`${niche.name} pool: ${stock.total} unused scripts ${JSON.stringify(stock.byFormat)}`);
   for (const r of rows) console.log(`  ${r.status === 'new' ? '○' : '●'} [${r.f}] ${r.title}${r.file ? `  (${r.file})` : ''}`);
   await db().end();
   process.exit(0);
@@ -46,7 +46,7 @@ if (a.listele) {
 const inputs = a.ekle?.length ? a.ekle : [join('niches', 'senaryolar', niche.slug)];
 const files = inputs.flatMap((p) => {
   const abs = resolve(process.env.INIT_CWD ?? process.cwd(), p);
-  if (!existsSync(abs)) throw new Error(`Yok: ${abs}`);
+  if (!existsSync(abs)) throw new Error(`Not found: ${abs}`);
   return statSync(abs).isDirectory()
     ? readdirSync(abs)
         .filter((f) => f.endsWith('.json'))
@@ -54,7 +54,7 @@ const files = inputs.flatMap((p) => {
         .map((f) => join(abs, f))
     : [abs];
 });
-if (!files.length) throw new Error('Senaryo dosyası bulunamadı');
+if (!files.length) throw new Error('No script files found');
 
 const write = !a.dogrula;
 let repoMod: typeof import('../index.js')['repo'] | undefined;
@@ -71,13 +71,13 @@ for (const file of files) {
   try {
     json = JSON.parse(readFileSync(file, 'utf8'));
   } catch (e) {
-    console.log(`✗ ${rel}\n    JSON okunamadı: ${(e as Error).message}`);
+    console.log(`✗ ${rel}\n    Invalid JSON: ${(e as Error).message}`);
     continue;
   }
   const p = parsePoolFile(json, ready);
   const issues = [...p.issues];
   if (p.kontrol && p.kontrol.kirmiziCizgiler.length < niche.redLines.length) {
-    issues.push(`kontrol.kirmiziCizgiler ${p.kontrol.kirmiziCizgiler.length} madde; nişte ${niche.redLines.length} kırmızı çizgi var, her biri için bir satır yazılmalı`);
+    issues.push(`kontrol.kirmiziCizgiler has ${p.kontrol.kirmiziCizgiler.length} items; the niche has ${niche.redLines.length} red lines, write one line for each`);
   }
   if (p.script && a['kaynak-kontrolu']) {
     for (const c of await verifyClaims(p.script)) if (!c.ok) issues.push(`${c.name}: ${c.detail}`);
@@ -89,7 +89,7 @@ for (const file of files) {
   const dur = p.script.scenes.reduce((t, s) => t + s.durationSec, 0);
   const warn = scriptChecks(p.script).filter((c) => !c.ok);
   const summary =
-    `"${p.script.title}" · ${p.script.formatId} · ~${dur.toFixed(1)} sn · ${p.script.claims.length} kaynak` +
+    `"${p.script.title}" · ${p.script.formatId} · ~${dur.toFixed(1)} s · ${p.script.claims.length} sources` +
     warn.map((c) => `\n    ⚠ ${c.name}: ${c.detail}`).join('');
   if (!write) {
     console.log(`✓ ${rel}\n    ${summary}`);
@@ -105,6 +105,6 @@ for (const file of files) {
   }
 }
 
-console.log(`\n${okCount}/${files.length} senaryo ${write ? 'havuza eklendi' : 'kontrolden geçti'}.${a['kaynak-kontrolu'] ? '' : ' (kaynak kontrolü KAPALI)'}`);
+console.log(`\n${okCount}/${files.length} scripts ${write ? 'added to the pool' : 'passed checks'}.${a['kaynak-kontrolu'] ? '' : ' (source check OFF)'}`);
 if (write) await (await import('@ro/db')).db().end();
 process.exitCode = okCount === files.length ? 0 : 1;

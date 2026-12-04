@@ -72,7 +72,7 @@ npm run doctor               # what is ready, what is missing
 Also requires Docker.
 
 ```bash
-cp .env.example .env      # set TOKEN_ENC_KEY (command is in the file)
+npm run setup             # creates .env and an encryption key
 npm run db:up
 npm run db:migrate
 npm run uretim -- --nis mantik-bulmacalari   # produce one puzzle video

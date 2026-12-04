@@ -9,7 +9,7 @@ mkdirSync(CACHE, { recursive: true });
 process.chdir(CACHE); // indirilen zip geçici olarak buraya düşer
 
 const w = await installWhisperCpp({ to: WHISPER_DIR, version: WHISPER_VERSION, printOutput: false });
-console.log(`whisper.cpp ${WHISPER_VERSION}: ${w.alreadyExisted ? 'zaten kurulu' : 'kuruldu'}`);
+console.log(`whisper.cpp ${WHISPER_VERSION}: ${w.alreadyExisted ? 'already installed' : 'installed'}`);
 
 let last = -1;
 const m = await downloadWhisperModel({
@@ -18,9 +18,9 @@ const m = await downloadWhisperModel({
   printOutput: false,
   onProgress: (done, total) => {
     const pct = Math.floor((done / total) * 10) * 10;
-    if (pct !== last) process.stdout.write(`  model indiriliyor %${(last = pct)}\r`);
+    if (pct !== last) process.stdout.write(`  downloading model ${(last = pct)}%\r`);
   },
 });
-console.log(`whisper modeli "${WHISPER_MODEL}": ${m.alreadyExisted ? 'zaten var' : 'indirildi'}          `);
+console.log(`whisper model "${WHISPER_MODEL}": ${m.alreadyExisted ? 'present' : 'downloaded'}          `);
 
-console.log(`piper: ${existsSync(PIPER_EXE) ? 'var' : 'YOK'} · Türkçe ses: ${existsSync(`${VOICES_DIR}/tr_TR-dfki-medium.onnx`) ? 'var' : 'YOK'}`);
+console.log(`piper: ${existsSync(PIPER_EXE) ? 'found' : 'MISSING'} · Turkish voice: ${existsSync(`${VOICES_DIR}/tr_TR-dfki-medium.onnx`) ? 'found' : 'MISSING'}`);

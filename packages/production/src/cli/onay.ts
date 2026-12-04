@@ -22,14 +22,14 @@ if (a.bekleyen || !a.video) {
        FROM variant v JOIN content c ON c.id=v.content_id
       WHERE v.approved_at IS NULL AND v.rejected_at IS NULL ORDER BY v.created_at`,
   );
-  console.log(rows.length ? 'Onay bekleyen videolar:' : 'Onay bekleyen video yok.');
-  for (const r of rows) console.log(`  ${r.id}  ${r.ok ? '✓' : '⚠ düzeltilmeli'}  ${r.title}\n      ${r.local_path}`);
+  console.log(rows.length ? 'Videos waiting for approval:' : 'No videos waiting for approval.');
+  for (const r of rows) console.log(`  ${r.id}  ${r.ok ? '✓' : '⚠ needs fixes'}  ${r.title}\n      ${r.local_path}`);
   await db().end();
   process.exit(0);
 }
 
 const decision = a.karar === 'onayla' ? 'onay' : a.karar === 'reddet' ? 'red' : null;
-if (!decision) throw new Error('--karar onayla | reddet');
+if (!decision) throw new Error('Use: --karar onayla (approve) | reddet (reject)');
 
 // Onaylanan video yayına planlanırsa yayın işi kuyruğa eklenir (worker çalışınca yayınlar; durdurma anahtarına uyar)
 let boss: PgBoss | null = null;

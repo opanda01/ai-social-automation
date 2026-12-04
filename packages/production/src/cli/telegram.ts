@@ -13,17 +13,17 @@ const { values: a } = parseArgs({
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) {
-  console.error('TELEGRAM_BOT_TOKEN .env içinde yok. @BotFather → /newbot ile token alıp .env dosyasına kendiniz yazın.');
+  console.error('TELEGRAM_BOT_TOKEN is missing in .env. Get a token from @BotFather (/newbot) and add it to .env yourself.');
   process.exit(1);
 }
 
 if (a.test) {
   if (!process.env.TELEGRAM_CHAT_ID) {
-    console.error('TELEGRAM_CHAT_ID yok. Önce: npm run telegram -- --chat-id');
+    console.error('TELEGRAM_CHAT_ID is missing. First run: npm run telegram -- --chat-id');
     process.exit(1);
   }
-  await notifierFromEnv().send('✅ Reels otomasyonu: Telegram bağlantısı çalışıyor.');
-  console.log('Deneme mesajı gönderildi. Telefonunuza bakın.');
+  await notifierFromEnv().send('✅ Telegram connection works.');
+  console.log('Test message sent. Check your phone.');
   process.exit(0);
 }
 
@@ -35,7 +35,7 @@ const json = (await res.json()) as {
   result?: { message?: { chat: { id: number; type: string; first_name?: string; title?: string } } }[];
 };
 if (!json.ok) {
-  console.error(`Telegram hatası: ${json.description ?? res.status} (token doğru mu?)`);
+  console.error(`Telegram error: ${json.description ?? res.status} (is the token correct?)`);
   process.exit(1);
 }
 const chats = new Map<number, string>();
@@ -44,8 +44,8 @@ for (const u of json.result ?? []) {
   if (c) chats.set(c.id, `${c.type}: ${c.first_name ?? c.title ?? ''}`);
 }
 if (!chats.size) {
-  console.log('Henüz mesaj yok. Telegram\'da botunuzu açıp "merhaba" yazın, sonra bu komutu tekrar çalıştırın.');
+  console.log('No messages yet. Open your bot in Telegram, say hello, then run this again.');
 } else {
-  console.log('Bota yazan sohbetler (kendinizinkini .env → TELEGRAM_CHAT_ID olarak yazın):');
+  console.log('Chats that messaged the bot (put yours in .env as TELEGRAM_CHAT_ID):');
   for (const [id, who] of chats) console.log(`  ${id}   (${who})`);
 }

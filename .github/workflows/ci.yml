@@ -20,8 +20,12 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -43,7 +47,10 @@ jobs:
         run: npm run niches
 
       - name: Setup check
-        run: npm run doctor
+        run: npm run setup
+
+      - name: Render smoke test (one English puzzle)
+        run: npm run puzzle -- liar en 7
 
       - name: Testler
         run: npm test
@@ -54,6 +61,6 @@ jobs:
       - name: Üretilen senaryoları sakla
         uses: actions/upload-artifact@v4
         with:
-          name: sahte-senaryolar
+          name: sahte-senaryolar-${{ matrix.os }}
           path: out/
           retention-days: 7

@@ -23,10 +23,10 @@ if (a.sahte) process.env.LLM_MODU = 'sahte';
 if (a.havuz) process.env.LLM_MODU = 'havuz';
 
 const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === a.nis);
-if (!niche) throw new Error(`Niş yok: ${a.nis}`);
+if (!niche) throw new Error(`Unknown niche: ${a.nis}`);
 const llm = llmFromEnv();
 const notifier = notifierFromEnv();
-console.log(`Günlük üretim · ${niche.name} · senaryo: ${llm.label} · bildirim: ${notifier.kind}`);
+console.log(`Daily production · ${niche.name} · script: ${llm.label} · notify: ${notifier.kind}`);
 
 try {
   const res = await runDaily({
@@ -38,7 +38,7 @@ try {
     now: a.tarih ? new Date(`${a.tarih}T09:00:00+03:00`) : undefined,
     verifySources: a['kaynak-kontrolu'],
   });
-  console.log(`Sonuç: ${JSON.stringify(res)}`);
+  console.log(`Result: ${JSON.stringify(res)}`);
 } catch (e) {
   console.error(`✗ ${errorText(e)}`);
   process.exitCode = 1;

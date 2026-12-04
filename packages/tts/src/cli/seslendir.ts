@@ -22,12 +22,12 @@ const { values: a } = parseArgs({
     ses: { type: 'string' },
   },
 });
-if (!a.senaryo) fail('--senaryo gerekli (senaryo JSON dosyasının yolu)');
+if (!a.senaryo) fail('--senaryo is required (path to a script JSON file)');
 const input = resolve(process.env.INIT_CWD ?? process.cwd(), a.senaryo);
-if (!existsSync(input)) fail(`Dosya yok: ${input}`);
+if (!existsSync(input)) fail(`File not found: ${input}`);
 
 const parsed = ScriptSchema.safeParse(JSON.parse(readFileSync(input, 'utf8')));
-if (!parsed.success) fail(`Senaryo şemaya uymuyor:\n${parsed.error.issues.map((i) => `- ${i.path.join('.')} ${i.message}`).join('\n')}`);
+if (!parsed.success) fail(`Script does not match the schema:\n${parsed.error.issues.map((i) => `- ${i.path.join('.')} ${i.message}`).join('\n')}`);
 const script = parsed.data;
 
 // Çıktı klasörü: senaryo zaten out/<niş>/<video>/ içindeyse orası; değilse yeni klasör
@@ -38,8 +38,8 @@ mkdirSync(videoDir, { recursive: true });
 const slug = basename(videoDir);
 
 const provider = providerFor(a.saglayici, a.ses ?? null);
-console.log(`Seslendiriliyor: "${script.title}" · ${provider.id}/${provider.voiceId}`);
-if (!provider.publishable) console.log(`! Ses lisansı: ${provider.license} → bu video YAYINLANAMAZ (yalnızca deneme).`);
+console.log(`Voicing: "${script.title}" · ${provider.id}/${provider.voiceId}`);
+if (!provider.publishable) console.log(`! Voice license: ${provider.license} → this video is NOT PUBLISHABLE (testing only).`);
 
 const res = await voiceScript({ script, niche: a.nis, slug, provider, musicFile: 'sfx/psy-lir-dongu.wav', log: console.log });
 
@@ -52,9 +52,9 @@ writeFileSync(join(videoDir, 'ses-raporu.json'), JSON.stringify({ voice: res.scr
 const total = res.script.scenes.reduce((t, s) => t + s.durationSec, 0);
 const matched = res.scenes.reduce((t, s) => t + s.matchedWords, 0);
 const words = res.scenes.reduce((t, s) => t + s.totalWords, 0);
-console.log(`\nToplam süre: ${total.toFixed(1)} sn · kelime eşleşmesi: ${matched}/${words} (%${((matched / words) * 100).toFixed(0)}) · müzik düzeyi: ${res.script.voice!.musicVolume}`);
-console.log(res.issues.length ? `Sorunlar:\n${res.issues.map((i) => `  ✗ ${i}`).join('\n')}` : '✓ Format kurallarına uyuyor');
-console.log(`\nSesli senaryo: ${join(videoDir, 'sesli.json')}`);
+console.log(`\nTotal: ${total.toFixed(1)} s · words matched: ${matched}/${words} (${((matched / words) * 100).toFixed(0)}%) · music level: ${res.script.voice!.musicVolume}`);
+console.log(res.issues.length ? `Issues:\n${res.issues.map((i) => `  ✗ ${i}`).join('\n')}` : '✓ Meets the format rules');
+console.log(`\nVoiced script: ${join(videoDir, 'sesli.json')}`);
 console.log(`Render: cd packages/video && npx remotion render src/index.ts PsyStory "${join(videoDir, 'video.mp4')}" --props="${join(videoDir, 'sesli.json')}"`);
 
 function slugify(s: string) {

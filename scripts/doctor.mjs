@@ -1,6 +1,7 @@
 // Reports what is ready and what is missing: npm run doctor. Never prints secret values.
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { isSet } from './env.mjs';
 
 const path = (p) => new URL('../' + p, import.meta.url);
 const works = (cmd) => {
@@ -12,7 +13,7 @@ const works = (cmd) => {
   }
 };
 const env = existsSync(path('.env')) ? readFileSync(path('.env'), 'utf8') : '';
-const isSet = (key) => new RegExp(`^${key}=[ \t]*[^\s#]`, 'm').test(env);
+const set = (key) => isSet(env, key);
 
 let missing = 0;
 function section(title, checks, required = false) {
@@ -30,11 +31,11 @@ section('Demo (required)', [
 section('Full pipeline (optional)', [
   [works('docker info'), 'Docker is running', 'install or start Docker'],
   [env !== '', '.env file', 'copy .env.example to .env'],
-  [isSet('TOKEN_ENC_KEY'), 'TOKEN_ENC_KEY is set', 'see the command in .env.example'],
+  [set('TOKEN_ENC_KEY'), 'TOKEN_ENC_KEY is set', 'see the command in .env.example'],
 ]);
 section('Notifications and publishing (optional)', [
-  [isSet('TELEGRAM_BOT_TOKEN') && isSet('TELEGRAM_CHAT_ID'), 'Telegram approval', 'without it, use the terminal: npm run onay'],
-  [isSet('META_APP_ID') && isSet('META_APP_SECRET'), 'Instagram app', 'see docs/hesap-baglama.md'],
+  [set('TELEGRAM_BOT_TOKEN') && set('TELEGRAM_CHAT_ID'), 'Telegram approval', 'without it, use the terminal: npm run onay'],
+  [set('META_APP_ID') && set('META_APP_SECRET'), 'Instagram app', 'see docs/hesap-baglama.md'],
 ]);
 
 console.log(missing ? `\n${missing} required item(s) missing.` : '\nReady for the demo: npm run demo');

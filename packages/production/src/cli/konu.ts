@@ -20,27 +20,27 @@ const { values: a } = parseArgs({
 });
 
 const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === a.nis);
-if (!niche) throw new Error(`Niş yok: ${a.nis}`);
+if (!niche) throw new Error(`Unknown niche: ${a.nis}`);
 const nicheId = (await repo.syncNiches([niche])).get(niche.slug)!;
 
 const titles = [...(a.ekle ?? [])];
 if (a.dosya) {
   const p = resolve(process.env.INIT_CWD ?? process.cwd(), a.dosya);
-  if (!existsSync(p)) throw new Error(`Dosya yok: ${p}`);
+  if (!existsSync(p)) throw new Error(`File not found: ${p}`);
   titles.push(...readFileSync(p, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')));
 }
 
 for (const t of titles) {
   const r = await repo.addIdea(nicheId, t);
   const icon = r.status === 'new' ? '✓' : r.status === 'zaten-var' ? '·' : '✗';
-  const why = r.status === 'rejected_similar' ? ` (çok benzer: "${r.similarTo}", ${(r.score * 100).toFixed(0)}%)` : r.status === 'zaten-var' ? ' (zaten var)' : '';
+  const why = r.status === 'rejected_similar' ? ` (too similar to "${r.similarTo}", ${(r.score * 100).toFixed(0)}%)` : r.status === 'zaten-var' ? ' (already exists)' : '';
   console.log(`${icon} ${t}${why}`);
 }
 
 if (a.listele || !titles.length) {
   const rows = await repo.listIdeas(nicheId);
-  const label: Record<string, string> = { new: 'bekliyor', selected: 'kullanıldı', used: 'kullanıldı', rejected_similar: 'benzer (elendi)' };
-  console.log(`\n${niche.name} konuları (${rows.filter((r) => r.status === 'new').length} bekliyor):`);
+  const label: Record<string, string> = { new: 'waiting', selected: 'used', used: 'used', rejected_similar: 'too similar' };
+  console.log(`\n${niche.name} topics (${rows.filter((r) => r.status === 'new').length} waiting):`);
   for (const r of rows) console.log(`  [${(label[r.status] ?? r.status).padEnd(15)}] ${r.title}`);
 }
 await db().end();

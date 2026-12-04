@@ -27,28 +27,28 @@ if (a.listele || !a.nis) {
   const { rows } = await db().query<{ slug: string; handle: string; token_expires_at: Date; publish_paused: boolean }>(
     `SELECT n.slug, a.handle, a.token_expires_at, a.publish_paused FROM account a JOIN niche n ON n.id=a.niche_id ORDER BY n.slug`,
   );
-  console.log(rows.length ? 'Bağlı hesaplar:' : 'Bağlı hesap yok. Bağlamak için: npm run hesap -- --nis <niş>');
+  console.log(rows.length ? 'Connected accounts:' : 'No account connected. To connect: npm run hesap -- --nis <niche>');
   for (const r of rows) {
     const days = Math.floor((r.token_expires_at.getTime() - Date.now()) / 86_400_000);
-    console.log(`  ${r.slug.padEnd(20)} @${r.handle}  token: ${days} gün${r.publish_paused ? '  (yayın durduruldu)' : ''}`);
+    console.log(`  ${r.slug.padEnd(20)} @${r.handle}  token: ${days} days${r.publish_paused ? '  (publishing paused)' : ''}`);
   }
   await db().end();
   process.exit(0);
 }
 
 const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === a.nis);
-if (!niche) throw new Error(`Niş yok: ${a.nis}`);
+if (!niche) throw new Error(`Unknown niche: ${a.nis}`);
 
-const token = await askHidden(`@${niche.slug} için Instagram token'ını yapıştırın (ekranda görünmez): `);
-if (!token) throw new Error('Token boş.');
+const token = await askHidden(`Paste the Instagram token for ${niche.slug} (input is hidden): `);
+if (!token) throw new Error('Empty token.');
 
 // 1) Token geçerli mi, hangi hesaba ait?
 const me = await ig<{ user_id: string; username: string; account_type?: string }>('/me', token, { fields: 'user_id,username,account_type' });
 if (me.account_type && !['BUSINESS', 'MEDIA_CREATOR'].includes(me.account_type)) {
-  throw new Error(`@${me.username} profesyonel hesap değil (${me.account_type}). Instagram'da İşletme veya İçerik Üretici hesabına geçin.`);
+  throw new Error(`@${me.username} is not a professional account (${me.account_type}). Switch to a Business or Creator account in Instagram.`);
 }
 if (niche.account?.handle && niche.account.handle.replace(/^@/, '') !== me.username) {
-  throw new Error(`Bu token @${me.username} hesabına ait, ama niches/${niche.slug}.yaml içinde @${niche.account.handle} yazıyor.`);
+  throw new Error(`This token belongs to @${me.username}, but niches/${niche.slug}.yaml says @${niche.account.handle}.`);
 }
 
 // 2) Yayın izni var mı? (yayın yapmaz; yalnızca günlük kotayı okur)
@@ -57,7 +57,7 @@ const limit = await ig<{ data: { quota_usage: number; config?: { quota_total: nu
   token,
   { fields: 'quota_usage,config' },
 ).catch((e: Error) => {
-  throw new Error(`Yayın izni doğrulanamadı (instagram_business_content_publish izni ekli mi?): ${e.message}`);
+  throw new Error(`Could not verify publish permission (is instagram_business_content_publish added?): ${e.message}`);
 });
 const q = limit.data[0];
 
@@ -71,9 +71,9 @@ await db().query(
   [nicheId, me.user_id, me.username, encryptToken(token), TOKEN_DAYS],
 );
 
-console.log(`✓ @${me.username} → ${niche.slug} nişine bağlandı (${me.account_type ?? 'hesap türü okunamadı'}).`);
-console.log(`  Yayın izni: var. Bugünkü kota: ${q?.quota_usage ?? 0}/${q?.config?.quota_total ?? '?'}`);
-if (!niche.account?.handle) console.log(`  Not: niches/${niche.slug}.yaml içinde account.handle: "${me.username}" yazabilirsiniz.`);
+console.log(`✓ @${me.username} connected to niche ${niche.slug} (${me.account_type ?? 'account type unknown'}).`);
+console.log(`  Publish permission: OK. Quota used today: ${q?.quota_usage ?? 0}/${q?.config?.quota_total ?? '?'}`);
+if (!niche.account?.handle) console.log(`  Tip: set account.handle: "${me.username}" in niches/${niche.slug}.yaml.`);
 await db().end();
 
 async function ig<T>(path: string, token: string, params: Record<string, string>): Promise<T> {
