@@ -62,7 +62,9 @@ Requires Node 22+.
 
 ```bash
 npm install
-npm run render:psy-story -w @ro/video   # → renders/psy-story-iskender-diyojen.mp4
+npm run demo                 # → renders/demo-story.mp4
+npm run demo -- countdown    # also: myth, liar, chat
+npm run doctor               # what is ready, what is missing
 ```
 
 ## Full pipeline

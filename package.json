@@ -9,6 +9,8 @@
   "scripts": {
     "typecheck": "tsc -b",
     "previews": "node scripts/previews.mjs",
+    "demo": "node scripts/demo.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "db:up": "docker compose up -d postgres",
     "db:migrate": "npm run migrate -w @ro/db",
     "worker": "npm run dev -w @ro/worker",
