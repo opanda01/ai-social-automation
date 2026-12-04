@@ -36,7 +36,8 @@
     "approve": "npm run onay --",
     "pool": "npm run havuz --",
     "topics": "npm run konu --",
-    "account": "npm run hesap --"
+    "account": "npm run hesap --",
+    "new-format": "node scripts/new-format.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
