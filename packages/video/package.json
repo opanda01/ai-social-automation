@@ -16,7 +16,7 @@
     "@remotion/cli": "4.0.540",
     "@ro/pipeline": "*",
     "@remotion/google-fonts": "4.0.540",
-    "remotion": "4.0.540",
+    "remotion": "4.0.548",
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
     "zod": "^4.1.0"
