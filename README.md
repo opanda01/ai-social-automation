@@ -81,6 +81,16 @@ npm run approve -- --pending                    # list videos waiting for approv
 
 Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/hesap-baglama.md)
 
+## Voices
+| Provider | Cost | Commercial use |
+|---|---|---|
+| `none` (silent, default) | free | yes |
+| `own-voice` (your WAV recordings) | free | yes |
+| `piper` (local, Turkish) | free | **no**, testing only |
+
+For your own voice set `voice.tts: own-voice` in the niche file. The first run writes the lines to record to `recordings/default/to-record.txt`.
+Word timing uses whisper.cpp: run `npm run tts:kurulum` once. Other providers can be added with `registerProvider`.
+
 ## Safety
 - Nothing is published without your approval.
 - `GLOBAL_PUBLISH_KILL_SWITCH=true` is the default and stops automatic publishing.
