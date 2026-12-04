@@ -25,7 +25,7 @@ const TIPLER: Record<string, Tip> = {
 };
 
 // English sample names share the same faces
-Object.assign(TIPLER, { Alex: TIPLER.Ali, Emma: TIPLER.Ayşe, Sam: TIPLER.Can });
+Object.assign(TIPLER, { Alex: TIPLER.Ali, Emma: TIPLER.Ayşe, Sam: TIPLER.Can, Max: TIPLER.Deniz, Zoe: TIPLER.Zeynep, Leo: TIPLER.Emre, Mia: TIPLER.Selin, Ben: TIPLER.Burak });
 
 export type Hal = 'bekliyor' | 'konusuyor' | 'dusunuyor' | 'yalanci' | 'rahat';
 
@@ -93,14 +93,14 @@ export const Supheli: React.FC<{ ad: string; hal: Hal; kare: number; sira: numbe
 export const Nesne: React.FC<{ soru: string; boy: number }> = ({ soru, boy }) => {
   const c = { stroke: '#FFFFFF', strokeWidth: 6, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   let govde: React.ReactNode;
-  if (soru.includes('Vazo') || soru.includes('vase')) {
+  if (/Vazo|vase/.test(soru)) {
     govde = (
       <>
         <path d="M58 20 L102 20 L94 46 C 130 70 124 124 102 142 L58 142 C 36 124 30 70 66 46 Z" fill="#4F8CFF" {...c} />
         <path d="M80 46 L68 76 L90 92 L74 120 L82 142" fill="none" stroke="#0E0E0E" strokeWidth={7} />
       </>
     );
-  } else if (soru.includes('Pasta')) {
+  } else if (/Pasta|cake/.test(soru)) {
     govde = (
       <>
         <path d="M24 82 L136 82 L136 138 L24 138 Z" fill="#FF7AA2" {...c} />
@@ -109,7 +109,7 @@ export const Nesne: React.FC<{ soru: string; boy: number }> = ({ soru, boy }) =>
         <path d="M80 18 q 16 18 0 28 q -16 -10 0 -28 Z" fill="#FFD23F" />
       </>
     );
-  } else if (soru.includes('Anahtar')) {
+  } else if (/Anahtar|key/.test(soru)) {
     govde = (
       <>
         <circle cx={48} cy={80} r={30} fill="#FFD23F" {...c} />
@@ -117,7 +117,7 @@ export const Nesne: React.FC<{ soru: string; boy: number }> = ({ soru, boy }) =>
         <path d="M78 72 L144 72 L144 106 L128 106 L128 90 L114 90 L114 102 L100 102 L100 90 L78 90 Z" fill="#FFD23F" {...c} />
       </>
     );
-  } else if (soru.includes('Kurabiye')) {
+  } else if (/Kurabiye|cookies/.test(soru)) {
     govde = (
       <>
         <path d="M80 20 C 112 20 140 46 140 80 C 112 84 112 56 100 52 C 84 50 88 30 80 20 C 46 20 20 46 20 80 C 20 114 46 140 80 140 C 114 140 140 114 140 80" fill="#C98B4E" {...c} />

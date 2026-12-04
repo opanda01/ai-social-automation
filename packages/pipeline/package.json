@@ -27,6 +27,7 @@
   },
   "scripts": {
     "build": "tsc -b",
+    "puzzle": "tsx src/cli/puzzle.ts",
     "senaryo": "tsx --env-file-if-exists=../../.env src/cli/senaryo.ts"
   },
   "dependencies": {

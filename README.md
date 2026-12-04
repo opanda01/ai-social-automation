@@ -64,6 +64,7 @@ Requires Node 22+.
 npm install
 npm run demo                 # → renders/demo-story.mp4
 npm run demo -- countdown    # also: myth, liar, chat
+npm run puzzle -- liar en    # a brand new puzzle each run (countdown | liar, en | tr)
 npm run doctor               # what is ready, what is missing
 ```
 

@@ -1,5 +1,6 @@
 import type { Script } from '../script.js';
 import type { LiarPuzzle } from '../puzzles/liar.js';
+import type { PuzzleLang } from '../puzzles/sequence-gen.js';
 
 /**
  * Kim Yalan Söylüyor (mantık bulmacaları, şablon puzzle-detective). Yol haritası Faz 6.5.
@@ -22,19 +23,28 @@ const THINK = ['Düşün bakalım. Süren başladı!', 'Kim yalan söylüyor? S�
 const CLOSINGS = ['Sen bildin mi? Yorumlara yaz!', 'İlk seferde buldun mu? Yaz bakalım!', 'Bunu kaç saniyede çözdün? Yorumlara yaz!'] as const;
 const HASHTAGS = ['#bulmaca', '#mantık', '#kimyalansöylüyor', '#dedektif', '#beyinjimnastiği'];
 
+const EN = {
+  hooks: { 3: ['One of these three is lying.', 'Someone is lying. Who?'], 4: ['One of these four is lying.', 'Someone is lying. Who?'] },
+  think: ['Think. Your time starts now!', 'Who is lying? Go!'],
+  closings: ['Did you get it? Comment below!', 'Solved it first try? Tell us!'],
+  hashtags: ['#puzzle', '#logic', '#whoislying', '#detective', '#brainteaser'],
+} as const;
+
 const pick = <T>(r: () => number, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!;
 
-export function buildKimYalanScript(p: LiarPuzzle, r: () => number): Script {
+export function buildKimYalanScript(p: LiarPuzzle, r: () => number, lang: PuzzleLang = 'tr'): Script {
+  const en = lang === 'en';
   const n = p.names.length as 3 | 4;
-  const hook = pick(r, HOOKS[n]);
-  const think = pick(r, THINK);
-  const closing = pick(r, CLOSINGS);
+  const hook = pick<string>(r, (en ? EN.hooks : HOOKS)[n]);
+  const think = pick<string>(r, en ? EN.think : THINK);
+  const closing = pick<string>(r, en ? EN.closings : CLOSINGS);
   const thinkSec = THINK_SEC[n];
   const culprit = p.names[p.culprit]!;
   const liar = p.names[p.liar]!;
   // Ses: yalancıyı ve suçluyu söyle, doğru varsayımı açıkla (diğerleri ekranda "çelişki" satırı olarak görünür)
-  const solutionVoice =
-    p.liar === p.culprit
+  const solutionVoice = en
+    ? `${liar} is lying. Only then does everything add up. The culprit is ${culprit}.`
+    : p.liar === p.culprit
       ? `Yalancı ${liar}. ${liar} yalan söylüyorsa her şey tutarlı. Yani suçlu da ${culprit}.`
       : `Yalancı ${liar}. ${liar} yalan söylüyorsa her şey tutarlı. Suçlu ise ${culprit}.`;
 
@@ -64,10 +74,11 @@ export function buildKimYalanScript(p: LiarPuzzle, r: () => number): Script {
 
   return {
     formatId: FORMAT_ID,
-    title: `Kim Yalan Söylüyor: ${p.scenario.question} ${p.names.map((nm, i) => `${nm} "${p.statements[i]}"`).join(' ')}`,
+    ...(en ? { lang } : {}),
+    title: `${en ? 'Who is lying' : 'Kim Yalan Söylüyor'}: ${p.scenario.question} ${p.names.map((nm, i) => `${nm} "${p.statements[i]}"`).join(' ')}`,
     hookType: 'challenge',
     hookText: hook,
-    singleIdea: `Yalancı ${liar}, suçlu ${culprit}`,
+    singleIdea: en ? `Liar ${liar}, culprit ${culprit}` : `Yalancı ${liar}, suçlu ${culprit}`,
     scenes,
     closing,
     claims: [],
@@ -76,10 +87,10 @@ export function buildKimYalanScript(p: LiarPuzzle, r: () => number): Script {
       '',
       p.names.map((nm, i) => `${nm}: "${p.statements[i]}"`).join('\n'),
       '',
-      'Yalnızca bir kişi yalan söylüyor. Çözüm videoda; sen kaç saniyede buldun?',
-      'Bulmaca bize ait; tek çözümü olduğu bilgisayarla kontrol edildi.',
-      'Seslendirme yapay zekâ ile üretildi.',
+      ...(en
+        ? ['Only one person is lying. The solution is in the video. How fast did you get it?', 'Our own puzzle, computer-checked to have a single solution.']
+        : ['Yalnızca bir kişi yalan söylüyor. Çözüm videoda; sen kaç saniyede buldun?', 'Bulmaca bize ait; tek çözümü olduğu bilgisayarla kontrol edildi.', 'Seslendirme yapay zekâ ile üretildi.']),
     ].join('\n'),
-    hashtags: HASHTAGS,
+    hashtags: en ? [...EN.hashtags] : HASHTAGS,
   };
 }

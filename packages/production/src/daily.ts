@@ -68,7 +68,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
   // Kodla üretilen format (bulmacalar): LLM ve havuz yok. Tohum günün anahtarından → yeniden denemede aynı bulmacalar.
   let generated: GeneratedPuzzleScript | null = null;
   if (formatDefinition(preferred.formatId).code) {
-    generated = generatePuzzleScript(preferred.formatId, seedOf(runKey), await repo.seenPuzzles(nicheId, existing?.id ?? null));
+    generated = generatePuzzleScript(preferred.formatId, seedOf(runKey), await repo.seenPuzzles(nicheId, existing?.id ?? null), niche.language);
   }
   const llmLabel = generated ? 'kod (bulmaca üreteci)' : o.llmLabel;
 

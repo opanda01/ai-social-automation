@@ -1,3 +1,4 @@
+import type { PuzzleLang } from './sequence-gen.js';
 /**
  * "Kim Yalan Söylüyor" (yol haritası Faz 6.2). Bir olay, n kişi (3-4), her biri tek ifade, tam 1 kişi yalan söylüyor.
  * İfadeler mantık formülü olarak tutulur; çözücü tüm (suçlu × doğru/yalan) atamalarını dener.
@@ -29,6 +30,16 @@ export const SCENARIOS: Scenario[] = [
   { question: 'Kurabiyeleri kim aldı?', did: '{X} aldı.', didNot: '{X} almadı.', notMe: 'Ben almadım.' },
   { question: 'Bitkiyi kim sulamadı?', did: '{X} unuttu.', didNot: '{X} unutmadı.', notMe: 'Ben unutmadım.' },
 ];
+
+const SCENARIOS_EN: Scenario[] = [
+  { question: 'Who broke the vase?', did: '{X} broke it.', didNot: "{X} didn't break it.", notMe: "I didn't break it." },
+  { question: 'Who ate the cake?', did: '{X} ate it.', didNot: "{X} didn't eat it.", notMe: "I didn't eat it." },
+  { question: 'Who hid the key?', did: '{X} hid it.', didNot: "{X} didn't hide it.", notMe: "I didn't hide it." },
+  { question: 'Who took the cookies?', did: '{X} took them.', didNot: "{X} didn't take them.", notMe: "I didn't take them." },
+  { question: 'Who forgot the plant?', did: '{X} forgot.', didNot: "{X} didn't forget.", notMe: "I didn't forget." },
+];
+/** Same order as NAMES: each English name shares the face of its Turkish counterpart. */
+export const NAMES_EN = ['Alex', 'Emma', 'Sam', 'Max', 'Zoe', 'Leo', 'Mia', 'Ben'] as const;
 
 /** ai-cift karakterleri (Ece, Mert) bilerek yok: nişler karışmasın. */
 export const NAMES = ['Ali', 'Ayşe', 'Can', 'Deniz', 'Zeynep', 'Emre', 'Selin', 'Burak'] as const;
@@ -83,7 +94,7 @@ export function solve(claims: Claim[], liarCount = 1): Solution[] {
   return out;
 }
 
-export function claimText(c: Claim, s: Scenario, names: readonly string[]): string {
+export function claimText(c: Claim, s: Scenario, names: readonly string[], lang: PuzzleLang = 'tr'): string {
   switch (c.type) {
     case 'ben-degil':
       return s.notMe;
@@ -92,19 +103,21 @@ export function claimText(c: Claim, s: Scenario, names: readonly string[]): stri
     case 'yapmadi':
       return s.didNot.replace('{X}', names[c.who]!);
     case 'yalanci':
-      return `${names[c.who]} yalan söylüyor.`;
+      return lang === 'en' ? `${names[c.who]} is lying.` : `${names[c.who]} yalan söylüyor.`;
     case 'durust':
-      return `${names[c.who]} doğru söylüyor.`;
+      return lang === 'en' ? `${names[c.who]} is telling the truth.` : `${names[c.who]} doğru söylüyor.`;
   }
 }
 
 /** "X yalancıysa" varsayımlarıyla çözüm yolu: yanlış varsayımlar çelişki verir, doğrusu suçluyu gösterir. */
-function reasoningFor(claims: Claim[], names: readonly string[], sol: Solution): string[] {
+function reasoningFor(claims: Claim[], names: readonly string[], sol: Solution, lang: PuzzleLang): string[] {
+  const en = lang === 'en';
   const lines: string[] = [];
   for (let liar = 0; liar < claims.length; liar++) {
     const honest = claims.map((_, i) => i !== liar);
     const culprits = claims.map((_, c) => c).filter((c) => claims.every((cl, i) => evalClaim(cl, i, c, honest) === honest[i]));
-    if (liar === sol.liars[0]) lines.push(`${names[liar]} yalancıysa → suçlu ${names[sol.culprit]}. Tutarlı!`);
+    if (liar === sol.liars[0]) lines.push(en ? `If ${names[liar]} lies → ${names[sol.culprit]} did it. Consistent!` : `${names[liar]} yalancıysa → suçlu ${names[sol.culprit]}. Tutarlı!`);
+    else if (en) lines.push(`If ${names[liar]} lies → ${culprits.length ? 'several culprits' : 'contradiction'}.`);
     else lines.push(`${names[liar]} yalancıysa → ${culprits.length ? 'birden çok suçlu çıkar' : 'çelişki'}.`);
   }
   return lines;
@@ -123,7 +136,7 @@ function randomClaim(r: () => number, speaker: number, n: number): Claim {
 }
 
 /** Tek çözümlü bulmaca üretir (n = 3 ya da 4). seen: kullanılmış hash'ler. */
-export function generateLiar(r: () => number, n: 3 | 4 = 3, seen: ReadonlySet<string> = new Set()): LiarPuzzle {
+export function generateLiar(r: () => number, n: 3 | 4 = 3, seen: ReadonlySet<string> = new Set(), lang: PuzzleLang = 'tr'): LiarPuzzle {
   // Çeşitlilik: kendiliğinden çoğunlukla "yalancı = suçlu" çıkıyor (3 kişide ~%70). Yarısında farklı kişi hedeflenir.
   const wantDifferent = r() < 0.5;
   for (let attempt = 0; attempt < 5000; attempt++) {
@@ -139,10 +152,11 @@ export function generateLiar(r: () => number, n: 3 | 4 = 3, seen: ReadonlySet<st
     if (sols.length !== 1) continue;
     const sol = sols[0]!;
     if (wantDifferent && sol.liars[0] === sol.culprit && attempt < 4000) continue;
-    const pool = [...NAMES];
+    const pool: string[] = [...(lang === 'en' ? NAMES_EN : NAMES)];
     const names: string[] = [];
     for (let i = 0; i < n; i++) names.push(pool.splice(Math.floor(r() * pool.length), 1)[0]!);
-    const scenario = SCENARIOS[Math.floor(r() * SCENARIOS.length)]!;
+    const scenarios = lang === 'en' ? SCENARIOS_EN : SCENARIOS;
+    const scenario = scenarios[Math.floor(r() * scenarios.length)]!;
     const hash = `liar:${n}:${claims.map((c) => ('who' in c ? `${c.type}${c.who}` : c.type)).join('|')}`;
     if (seen.has(hash)) continue;
     return {
@@ -150,10 +164,10 @@ export function generateLiar(r: () => number, n: 3 | 4 = 3, seen: ReadonlySet<st
       scenario,
       names,
       claims,
-      statements: claims.map((c) => claimText(c, scenario, names)),
+      statements: claims.map((c) => claimText(c, scenario, names, lang)),
       culprit: sol.culprit,
       liar: sol.liars[0]!,
-      reasoning: reasoningFor(claims, names, sol),
+      reasoning: reasoningFor(claims, names, sol, lang),
       hash,
     };
   }
