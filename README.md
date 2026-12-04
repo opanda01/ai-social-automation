@@ -47,7 +47,7 @@ flowchart LR
   E -->|rejected| G[Not published]
 ```
 
-> **Status: early.** The code, CLI messages and sample content are mostly in Turkish. English interfaces are planned.
+> **Status: early.** Messages and options are in English; code comments, docs details and sample content are still mostly Turkish.
 
 ## What it does
 - 5 video formats: story, myth vs. fact, number-sequence countdown, "who is lying" puzzle, chat skit.
@@ -75,8 +75,8 @@ Also requires Docker.
 npm run setup             # creates .env and an encryption key
 npm run db:up
 npm run db:migrate
-npm run uretim -- --nis mantik-bulmacalari   # produce one puzzle video
-npm run onay -- --bekleyen                   # list videos waiting for approval
+npm run produce -- --niche mantik-bulmacalari  # produce one puzzle video
+npm run approve -- --pending                    # list videos waiting for approval
 ```
 
 Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/hesap-baglama.md)

@@ -7,10 +7,10 @@ import { readyFormats } from '@ro/pipeline';
  */
 export function pickFormat(niche: Niche, lastFormatId: string | null): { formatId: string; note?: string } {
   const ready = readyFormats(niche);
-  if (!ready.length) throw new Error(`${niche.slug} nişinde üretimi hazır format yok`);
+  if (!ready.length) throw new Error(`Niche ${niche.slug} has no producible format`);
   const fresh = ready.filter((id) => id !== lastFormatId);
   if (fresh.length) return { formatId: fresh[0]! };
-  return { formatId: ready[0]!, note: `Yalnızca "${ready[0]}" formatı hazır; dünkü formatla aynı (format dönüşümü için yeni şablon gerekli)` };
+  return { formatId: ready[0]!, note: `Only "${ready[0]}" is ready, so it repeats yesterday's format (add another format to rotate)` };
 }
 
 /** Niş saat diliminde "YYYY-MM-DD". Günlük işin anahtarı ve "günde kaç yayın" sayımı bununla yapılır. */
@@ -59,5 +59,5 @@ export function nextSlot(
       if (t.getTime() >= earliest) return t;
     }
   }
-  throw new Error('14 gün içinde boş yayın saati bulunamadı');
+  throw new Error('No free publishing slot within 14 days');
 }

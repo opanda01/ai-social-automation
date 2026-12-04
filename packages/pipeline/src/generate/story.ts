@@ -9,7 +9,7 @@ export const STORY_PROMPT_VERSION = 'psy-story@1';
 
 export function storySystemPrompt(niche: Niche): string {
   const format = niche.formats.find((f) => f.id === FORMAT_ID);
-  if (!format) throw new Error(`${niche.slug} nişinde "${FORMAT_ID}" formatı yok`);
+  if (!format) throw new Error(`Niche ${niche.slug} has no "${FORMAT_ID}" format`);
   const [minSec, maxSec] = format.durationSec;
   return `Sen "${niche.name}" Instagram hesabı için Türkçe Reels senaryosu yazan bir editörsün.
 
@@ -116,7 +116,7 @@ export class StoryRejectedError extends Error {
     readonly rejected: string[][],
     readonly costUsd: number,
   ) {
-    super(`Senaryo ${rejected.length} denemede kurallara uymadı:\n${rejected.map((r, i) => `${i + 1}. ${r.join(' | ')}`).join('\n')}`);
+    super(`The script broke the rules in ${rejected.length} attempts:\n${rejected.map((r, i) => `${i + 1}. ${r.join(' | ')}`).join('\n')}`);
   }
 }
 

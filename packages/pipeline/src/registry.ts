@@ -21,7 +21,7 @@ export const FORMATS: Readonly<Record<string, FormatDefinition>> = {
 
 export function formatDefinition(id: string): FormatDefinition {
   const def = Object.hasOwn(FORMATS, id) ? FORMATS[id] : undefined;
-  if (!def) throw new Error(`"${id}" formatı kayıtlı değil (packages/pipeline/src/registry.ts)`);
+  if (!def) throw new Error(`Format "${id}" is not registered (packages/pipeline/src/registry.ts)`);
   return def;
 }
 

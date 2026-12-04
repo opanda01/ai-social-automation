@@ -30,7 +30,7 @@ test('format: dün kullanılan tekrar edilmez; tek hazır format varsa not düş
   const cift = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === 'ai-cift')!;
   const again = pickFormat(cift, 'mesajlasma');
   assert.equal(again.formatId, 'mesajlasma');
-  assert.match(again.note!, /Yalnızca/);
+  assert.match(again.note!, /Only /);
 });
 
 test('saat dilimi: İstanbul 12:30 = 09:30 UTC; yerel gün doğru', () => {
@@ -70,7 +70,7 @@ test('Telegram buton verisi: yalnızca beklenen biçim kabul edilir', () => {
 
 test('elle yayın kontrol listesi: AI etiketi adımı yalnızca gerekince var', () => {
   const m = { publicationId: 'p', handle: 'example_account', videoPath: 'v.mp4', caption: 'c', aiLabel: true };
-  assert.match(manualChecklist(m), /AI etiketi" AÇ/);
+  assert.match(manualChecklist(m), /"AI label" ON/);
   assert.doesNotMatch(manualChecklist({ ...m, aiLabel: false }), /AI etiketi/);
   assert.match(manualChecklist(m), /@example_account/);
 });
@@ -118,6 +118,6 @@ test('PNG çözücü 5 filtre türünü de doğru çözer; art arda PNG\'ler bö
 
 test('mesajsız hata metni boş kalmaz: doğrulama maddeleri yazılır', async () => {
   const { errorText } = await import('./errors.js');
-  const e = Object.assign(new Error(''), { name: 'ZodError', issues: [{ path: [], message: 'Toplam süre 20-40 sn olmalı, 19.7 sn' }] });
-  assert.equal(errorText(e), 'ZodError: girdi: Toplam süre 20-40 sn olmalı, 19.7 sn');
+  const e = Object.assign(new Error(''), { name: 'ZodError', issues: [{ path: [], message: 'Total length must be 20-40 s, got 19.7 s' }] });
+  assert.equal(errorText(e), 'ZodError: girdi: Total length must be 20-40 s, got 19.7 s');
 });

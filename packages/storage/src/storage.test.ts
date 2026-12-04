@@ -26,7 +26,7 @@ test('VIDEO_HOST: varsayılan tünel; s3 eksik ayarı adıyla söyler; bilinmeye
   assert.equal(hostFromEnv({}).kind, 'tunel');
   assert.throws(() => hostFromEnv({ VIDEO_HOST: 's3', S3_BUCKET: 'b' }), /S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY/);
   assert.equal(hostFromEnv({ VIDEO_HOST: 's3', S3_ENDPOINT: 'https://x', S3_BUCKET: 'b', S3_ACCESS_KEY_ID: 'a', S3_SECRET_ACCESS_KEY: 's' }).kind, 's3');
-  assert.throws(() => hostFromEnv({ VIDEO_HOST: 'ftp' }), /bilinmiyor/);
+  assert.throws(() => hostFromEnv({ VIDEO_HOST: 'ftp' }), /Unknown/);
 });
 
 test('açık adres bir kez kapatılır; ikinci release bir şey yapmaz', async () => {

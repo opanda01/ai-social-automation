@@ -83,13 +83,13 @@ export class InstagramAdapter implements PlatformAdapter {
   validate(v: Variant): ValidationResult {
     const errors: string[] = [];
     const warnings: string[] = [];
-    if (!v.approved) errors.push('İnsan onayı yok');
-    if (v.durationSec < 3 || v.durationSec > this.capabilities().maxDurationSec) errors.push(`Süre uygun değil: ${v.durationSec}s`);
-    if (v.width * 16 !== v.height * 9) warnings.push(`9:16 değil: ${v.width}x${v.height}`);
-    if (v.caption.length > 2200) errors.push('Açıklama 2200 karakteri aşıyor');
+    if (!v.approved) errors.push('No human approval');
+    if (v.durationSec < 3 || v.durationSec > this.capabilities().maxDurationSec) errors.push(`Invalid duration: ${v.durationSec}s`);
+    if (v.width * 16 !== v.height * 9) warnings.push(`Not 9:16: ${v.width}x${v.height}`);
+    if (v.caption.length > 2200) errors.push('Caption is longer than 2200 characters');
     if ((v.caption.match(/#/g) ?? []).length > 30) errors.push('30+ hashtag');
-    if (v.aiLabel && !this.capabilities().aiLabelViaApi) errors.push('AI etiketi API ile ayarlanamıyor → elle yayınla');
-    if (!v.videoUrl.startsWith('https://')) errors.push('video_url herkese açık https olmalı');
+    if (v.aiLabel && !this.capabilities().aiLabelViaApi) errors.push('The AI label cannot be set through the API → publish by hand');
+    if (!v.videoUrl.startsWith('https://')) errors.push('video_url must be a public https address');
     return { ok: errors.length === 0, errors, warnings };
   }
 
@@ -98,7 +98,7 @@ export class InstagramAdapter implements PlatformAdapter {
     // Idempotency DB'de garanti edilir (publication.idempotency_key UNIQUE);
     // worker aynı anahtar için container_id varsa yeni container açmaz.
     const check = this.validate(v);
-    if (!check.ok) throw new Error(`Doğrulama hatası: ${check.errors.join('; ')}`);
+    if (!check.ok) throw new Error(`Validation failed: ${check.errors.join('; ')}`);
 
     const params: Record<string, string> = {
       media_type: 'REELS',
@@ -115,7 +115,7 @@ export class InstagramAdapter implements PlatformAdapter {
 
   async getStatus(ref: PublishRef, a: Account): Promise<PublishStatus> {
     if (ref.postId) return { state: 'published', postId: ref.postId };
-    if (!ref.containerId) return { state: 'failed', reason: 'containerId yok' };
+    if (!ref.containerId) return { state: 'failed', reason: 'containerId is missing' };
     const r = await call<{ status_code: string; status?: string }>('GET', `/${ref.containerId}`, a.accessToken, {
       fields: 'status_code,status',
     });
@@ -149,7 +149,7 @@ export class InstagramAdapter implements PlatformAdapter {
   }
 
   async fetchMetrics(ref: PublishRef, a: Account) {
-    if (!ref.postId) throw new Error('postId yok');
+    if (!ref.postId) throw new Error('postId is missing');
     const raw = await call<{ data: { name: string; values?: { value: number }[]; total_value?: { value: number } }[] }>(
       'GET',
       `/${ref.postId}/insights`,

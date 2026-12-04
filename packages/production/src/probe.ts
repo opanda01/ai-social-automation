@@ -20,7 +20,7 @@ export async function probeVideo(path: string): Promise<MediaProbe> {
   const info = await capture(ffmpeg(), ['-hide_banner', '-i', path], true);
   const dur = info.match(/Duration: (\d+):(\d+):([\d.]+)/);
   const size = info.match(/Video:.*?(\d{2,5})x(\d{2,5})/);
-  if (!dur || !size) throw new Error(`Video bilgisi okunamadı: ${path}`);
+  if (!dur || !size) throw new Error(`Could not read video info: ${path}`);
   const durationSec = Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]);
 
   const lumas = await frameMaxLumas(path);
@@ -102,7 +102,7 @@ export function decodeGrayPng(png: Buffer): Uint8Array {
           r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
           break;
         }
-        default: throw new Error(`PNG filtre türü bilinmiyor: ${filter}`);
+        default: throw new Error(`Unknown PNG filter type: ${filter}`);
       }
       px[y * width + x] = r & 0xff;
     }

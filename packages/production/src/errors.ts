@@ -8,7 +8,7 @@ export function errorText(e: unknown): string {
   const code = (e as { code?: string }).code;
   const parts = [e.message, ...new Set(inner), code && !e.message.includes(code) ? `(${code})` : ''].filter(Boolean);
   const text = parts.join(' · ');
-  if (/ECONNREFUSED/.test(text) && /5432/.test(text)) return `${text} → veritabanına bağlanılamadı; Docker Desktop açık mı? (npm run db:up)`;
+  if (/ECONNREFUSED/.test(text) && /5432/.test(text)) return `${text} → cannot reach the database; is Docker running? (npm run db:up)`;
   if (text) return text;
   // Mesajsız hata (ör. Remotion'dan gelen ZodError): doğrulama maddeleri ya da yığının ilk satırları
   const issues = (e as { issues?: { path?: unknown[]; message?: string }[] }).issues;

@@ -18,8 +18,8 @@ export class TunnelHost implements VideoHost {
   constructor(private readonly exe = CLOUDFLARED_EXE) {}
 
   async open(localPath: string, key: string): Promise<OpenVideo> {
-    if (!existsSync(localPath)) throw new Error(`Video dosyası yok: ${localPath}`);
-    if (!existsSync(this.exe)) throw new Error('cloudflared kurulu değil. Çalıştır: npm run video-adresi:kurulum');
+    if (!existsSync(localPath)) throw new Error(`Video file not found: ${localPath}`);
+    if (!existsSync(this.exe)) throw new Error('cloudflared is not installed. Run: npm run video-adresi:kurulum');
 
     const secretPath = `/${randomBytes(16).toString('hex')}/${encodeURIComponent(key.split('/').pop() ?? 'video.mp4')}`;
     const server = await serveOneFile(localPath, secretPath);
@@ -80,7 +80,7 @@ function serveOneFile(file: string, secretPath: string): Promise<Server> {
 /** Adres + "Registered tunnel connection" satırı gelene kadar bekler (öncesinde adres henüz çalışmaz). */
 function waitForUrl(proc: ChildProcess, ms: number): Promise<string> {
   return new Promise((resolveUrl, reject) => {
-    const timer = setTimeout(() => reject(new Error('Tünel adresi alınamadı (zaman aşımı)')), ms);
+    const timer = setTimeout(() => reject(new Error('Could not get a tunnel address (timeout)')), ms);
     let url: string | undefined;
     let registered = false;
     const onData = (b: Buffer) => {
@@ -96,7 +96,7 @@ function waitForUrl(proc: ChildProcess, ms: number): Promise<string> {
     proc.stderr?.on('data', onData);
     proc.on('exit', (code) => {
       clearTimeout(timer);
-      reject(new Error(`cloudflared kapandı (kod ${code})`));
+      reject(new Error(`cloudflared exited (code ${code})`));
     });
   });
 }
@@ -125,5 +125,5 @@ async function waitReachable(url: string, ms: number) {
     }
     await new Promise((r) => setTimeout(r, 2000));
   }
-  throw new Error(`Tünel adresine ulaşılamadı: ${last}`);
+  throw new Error(`Tunnel address unreachable: ${last}`);
 }

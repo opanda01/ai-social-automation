@@ -11,7 +11,7 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 ## v0.3: English everywhere
 - [x] English puzzle generators (`npm run puzzle`)
 - [x] English command messages
-- [ ] English pipeline, report and notification messages ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
+- [x] English pipeline, report and notification messages; English command options
 - [x] `npm run setup`; CI on Linux, Windows and macOS
 
 ## v0.4: plugins

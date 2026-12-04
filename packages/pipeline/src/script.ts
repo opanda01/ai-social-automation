@@ -65,9 +65,9 @@ export const ScriptSchema = z
   })
   .superRefine((s, ctx) => {
     const total = s.scenes.reduce((t, sc) => t + sc.durationSec, 0);
-    if (total < 20 || total > 40) ctx.addIssue({ code: 'custom', message: `Toplam süre 20-40 sn olmalı, ${total.toFixed(1)} sn` });
+    if (total < 20 || total > 40) ctx.addIssue({ code: 'custom', message: `Total length must be 20-40 s, got ${total.toFixed(1)} s` });
     const first = s.scenes[0];
-    if (first && first.durationSec > 2.5) ctx.addIssue({ code: 'custom', message: 'Kanca sahnesi 2,5 sn’den uzun' });
+    if (first && first.durationSec > 2.5) ctx.addIssue({ code: 'custom', message: 'The hook scene is longer than 2.5 s' });
   });
 
 export type Script = z.infer<typeof ScriptSchema>;

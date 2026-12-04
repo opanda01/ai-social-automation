@@ -6,12 +6,14 @@
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { loadNiches } from '@ro/core';
 import { db, encryptToken } from '@ro/db';
 import { ROOT } from '@ro/tts';
 import { repo } from '../index.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     nis: { type: 'string' },
     listele: { type: 'boolean', default: false },

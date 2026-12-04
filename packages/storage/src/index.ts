@@ -24,7 +24,7 @@ export function hostFromEnv(env: NodeJS.ProcessEnv = process.env): VideoHost {
   const kind = env.VIDEO_HOST || 'tunel';
   if (kind === 'tunel') return new TunnelHost();
   if (kind === 's3') return S3Host.fromEnv(env);
-  throw new Error(`VIDEO_HOST bilinmiyor: ${kind} (tunel | s3)`);
+  throw new Error(`Unknown VIDEO_HOST: ${kind} (tunel | s3)`);
 }
 
 export { TunnelHost } from './tunnel.js';

@@ -46,7 +46,7 @@ export async function yedekAl(): Promise<string> {
     p.on('error', hata);
     p.on('close', (kod) => (kod === 0 ? ok() : hata(new Error(`pg_dump kod ${kod}: ${err.slice(0, 300)}`))));
   });
-  if (statSync(dosya).size < 1000) throw new Error('Yedek dosyası boş görünüyor');
+  if (statSync(dosya).size < 1000) throw new Error('The backup file looks empty');
   } catch (e) {
     rmSync(dosya, { force: true }); // yarım/boş yedek kalmasın
     throw e;
@@ -68,19 +68,19 @@ export async function registerMaintenanceJobs(boss: PgBoss) {
     try {
       await yedekAl();
     } catch (e) {
-      notlar.push(`yedek alınamadı: ${e instanceof Error ? e.message : String(e)}`);
+      notlar.push(`backup failed: ${e instanceof Error ? e.message : String(e)}`);
     }
     try {
       const n = temizle(join(ROOT, 'out')) + temizle(join(ROOT, 'packages', 'video', 'public', 'tts'));
       if (n) console.log(`Temizlik: ${n} ara dosya silindi`);
     } catch (e) {
-      notlar.push(`temizlik hatası: ${e instanceof Error ? e.message : String(e)}`);
+      notlar.push(`cleanup error: ${e instanceof Error ? e.message : String(e)}`);
     }
-    if (notlar.length) await alert(`🧹 Gece bakımı: ${notlar.join(' · ')}`);
+    if (notlar.length) await alert(`🧹 Nightly maintenance: ${notlar.join(' · ')}`);
   });
 
   boss.work(SABAH, async () => {
-    await alert('✅ Worker çalışıyor.');
+    await alert('✅ Worker is running.');
   });
 
   await boss.schedule(BAKIM, '30 3 * * *', {}, { tz, retryLimit: 0 });

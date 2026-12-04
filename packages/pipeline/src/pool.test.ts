@@ -23,16 +23,16 @@ test('havuz: kontrol notu, hazır format ve tek içerik alanı zorunlu', () => {
   delete noKontrol.kontrol;
   assert.match(parsePoolFile(noKontrol, READY).issues.join(), /kontrol/);
 
-  assert.match(parsePoolFile(sample(), ['geri-sayim']).issues.join(), /hazır bir format değil/);
+  assert.match(parsePoolFile(sample(), ['geri-sayim']).issues.join(), /not a producible format/);
 
   const both = { ...sample(), senaryo: {} };
-  assert.match(parsePoolFile(both, READY).issues.join(), /tam olarak biri/);
+  assert.match(parsePoolFile(both, READY).issues.join(), /Exactly one/);
 });
 
 test('havuz: format kuralı bozuk taslak sorunlarıyla reddedilir', () => {
   const longHook = sample();
   longHook.taslak.scenes[0].voiceover = 'Bu kanca cümlesi altı kelimeden çok daha uzun oldu';
-  assert.match(parsePoolFile(longHook, READY).issues.join(), /Kanca \d+ kelime/);
+  assert.match(parsePoolFile(longHook, READY).issues.join(), /Hook has \d+ words/);
 
   const noDoi = sample();
   noDoi.taslak.claims[1].kind = 'rivayet';

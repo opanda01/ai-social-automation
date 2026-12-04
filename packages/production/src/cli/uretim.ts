@@ -4,12 +4,14 @@
 //   npm run uretim -- --nis psikoloji --sahte --tarih 2026-12-01     # başka bir gün gibi
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { cliArgs } from '@ro/core';
 import { loadNiches } from '@ro/core';
 import { db } from '@ro/db';
 import { ROOT } from '@ro/tts';
 import { errorText, llmFromEnv, notifierFromEnv, runDaily } from '../index.js';
 
 const { values: a } = parseArgs({
+  args: cliArgs(),
   options: {
     nis: { type: 'string', default: 'psikoloji' },
     sahte: { type: 'boolean', default: false },

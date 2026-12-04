@@ -22,10 +22,10 @@ export interface CheckResult {
 
 export function runChecks(p: MediaProbe, maxSimilarityToLast30: number): CheckResult[] {
   return [
-    { name: 'süre', ok: p.durationSec >= 20 && p.durationSec <= 40, detail: `${p.durationSec.toFixed(1)} sn` },
-    { name: 'çözünürlük', ok: p.width === 1080 && p.height === 1920, detail: `${p.width}x${p.height}` },
+    { name: 'duration', ok: p.durationSec >= 20 && p.durationSec <= 40, detail: `${p.durationSec.toFixed(1)} s` },
+    { name: 'resolution', ok: p.width === 1080 && p.height === 1920, detail: `${p.width}x${p.height}` },
     { name: 'ses seviyesi', ok: p.loudnessLufs >= -16 && p.loudnessLufs <= -12, detail: `${p.loudnessLufs} LUFS (hedef -14)` },
-    { name: 'siyah kare', ok: p.blackSec < 0.3, detail: `${p.blackSec.toFixed(2)} sn` },
+    { name: 'siyah kare', ok: p.blackSec < 0.3, detail: `${p.blackSec.toFixed(2)} s` },
     // Plan, fikir eleme eşiği 0,85; video için de başlangıçta aynı eşik
     { name: 'son 30 videoya benzerlik', ok: maxSimilarityToLast30 < 0.85, detail: maxSimilarityToLast30.toFixed(2) },
   ];
@@ -53,9 +53,9 @@ export function scriptChecks(s: Script): CheckResult[] {
   const out: CheckResult[] = [];
   const first = s.scenes[0];
   if (first) {
-    out.push({ name: 'kanca süresi', ok: first.durationSec <= KANCA_MAX_SN + 0.001, detail: `${first.durationSec.toFixed(1)} sn (en çok ${KANCA_MAX_SN})` });
+    out.push({ name: 'hook duration', ok: first.durationSec <= KANCA_MAX_SN + 0.001, detail: `${first.durationSec.toFixed(1)} s (max ${KANCA_MAX_SN})` });
     const n = wordCount(first.voiceover);
-    out.push({ name: 'kanca kelime sayısı', ok: n <= KANCA_MAX_KELIME, detail: `${n} kelime (en çok ${KANCA_MAX_KELIME})` });
+    out.push({ name: 'hook word count', ok: n <= KANCA_MAX_KELIME, detail: `${n} words (max ${KANCA_MAX_KELIME})` });
   }
 
   const still: string[] = [];
@@ -64,13 +64,13 @@ export function scriptChecks(s: Script): CheckResult[] {
     const props = sc.props as { sahne?: { planlar?: { at: number }[] } };
     const cuts = [0, ...(props.sahne?.planlar ?? []).map((p) => p.at).filter((at) => at > 0 && at < sc.durationSec)].sort((a, b) => a - b);
     const gap = Math.max(...cuts.map((c, i) => (cuts[i + 1] ?? sc.durationSec) - c));
-    if (gap > DEGISIMSIZ_MAX_SN) still.push(`${sc.id} ${gap.toFixed(1)} sn`);
+    if (gap > DEGISIMSIZ_MAX_SN) still.push(`${sc.id} ${gap.toFixed(1)} s`);
   }
   if (s.scenes.some((sc) => sc.component.startsWith('story-'))) {
-    out.push({ name: 'değişimsiz sahne', ok: still.length === 0, detail: still.length ? `${still.join(', ')} (en çok ${DEGISIMSIZ_MAX_SN} sn)` : `hepsi ≤ ${DEGISIMSIZ_MAX_SN} sn` });
+    out.push({ name: 'static scene', ok: still.length === 0, detail: still.length ? `${still.join(', ')} (max ${DEGISIMSIZ_MAX_SN} s)` : `all ≤ ${DEGISIMSIZ_MAX_SN} s` });
   }
 
   const lesson = s.scenes.find((sc) => sc.component === 'story-lesson');
-  if (lesson) out.push({ name: 'ders süresi', ok: lesson.durationSec <= DERS_MAX_SN + 0.001, detail: `${lesson.durationSec.toFixed(1)} sn (en çok ${DERS_MAX_SN})` });
+  if (lesson) out.push({ name: 'lesson duration', ok: lesson.durationSec <= DERS_MAX_SN + 0.001, detail: `${lesson.durationSec.toFixed(1)} s (max ${DERS_MAX_SN})` });
   return out;
 }

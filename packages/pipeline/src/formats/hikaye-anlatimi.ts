@@ -131,27 +131,27 @@ export function sceneProps(c: StoryComponent) {
 
 /** Render'a giren senaryo: ScriptSchema + bu formatın kuralları. */
 export const HikayeScript = ScriptSchema.superRefine((s, ctx) => {
-  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId "${FORMAT_ID}" olmalı, "${s.formatId}"` });
+  if (s.formatId !== FORMAT_ID) ctx.addIssue({ code: 'custom', message: `formatId must be "${FORMAT_ID}", got "${s.formatId}"` });
   const total = s.scenes.reduce((t, sc) => t + sc.durationSec, 0);
-  if (total < 30 || total > 40) ctx.addIssue({ code: 'custom', message: `Hikâye Anlatımı 30-40 sn olmalı, ${total.toFixed(1)} sn` });
+  if (total < 30 || total > 40) ctx.addIssue({ code: 'custom', message: `Story format must be 30-40 s, got ${total.toFixed(1)} s` });
 
   let cursor = 0;
   s.scenes.forEach((sc, i) => {
-    if (Math.abs(sc.startSec - cursor) > 0.05) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'startSec'], message: `${sc.id}: startSec ${cursor.toFixed(2)} olmalı` });
+    if (Math.abs(sc.startSec - cursor) > 0.05) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'startSec'], message: `${sc.id}: startSec must be ${cursor.toFixed(2)}` });
     cursor += sc.durationSec;
     if (!(STORY_COMPONENTS as readonly string[]).includes(sc.component)) {
-      ctx.addIssue({ code: 'custom', path: ['scenes', i, 'component'], message: `${sc.id}: bilinmeyen bileşen "${sc.component}"` });
+      ctx.addIssue({ code: 'custom', path: ['scenes', i, 'component'], message: `${sc.id}: unknown component "${sc.component}"` });
       return;
     }
     const r = sceneProps(sc.component as StoryComponent).safeParse(sc.props);
     if (!r.success) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'props'], message: `${sc.id}: ${r.error.issues.map((x) => `${x.path.join('.')} ${x.message}`).join('; ')}` });
-    if (sc.onScreenText && sc.onScreenText.split(/\s+/).length > 7) ctx.addIssue({ code: 'custom', message: `${sc.id}: ekran metni 7 kelimeyi geçiyor` });
+    if (sc.onScreenText && sc.onScreenText.split(/\s+/).length > 7) ctx.addIssue({ code: 'custom', message: `${sc.id}: on-screen text is longer than 7 words` });
   });
 
-  if (s.scenes[0]?.component !== 'story-cover') ctx.addIssue({ code: 'custom', message: 'İlk sahne story-cover olmalı (kapak karesi)' });
-  if (s.scenes.at(-1)?.component !== 'story-question') ctx.addIssue({ code: 'custom', message: 'Son sahne story-question olmalı (izleyiciye soru)' });
-  if (!s.scenes.some((sc) => sc.component === 'story-lesson')) ctx.addIssue({ code: 'custom', message: 'Psikoloji bağlantısı (story-lesson) sahnesi yok' });
-  if (!s.claims.some((c) => /doi\.org\//.test(c.sourceUrl))) ctx.addIssue({ code: 'custom', message: 'Psikoloji iddiası için en az bir DOI kaynağı gerekli (§3.3)' });
+  if (s.scenes[0]?.component !== 'story-cover') ctx.addIssue({ code: 'custom', message: 'The first scene must be story-cover (cover frame)' });
+  if (s.scenes.at(-1)?.component !== 'story-question') ctx.addIssue({ code: 'custom', message: 'The last scene must be story-question (question to the viewer)' });
+  if (!s.scenes.some((sc) => sc.component === 'story-lesson')) ctx.addIssue({ code: 'custom', message: 'The psychology link scene (story-lesson) is missing' });
+  if (!s.claims.some((c) => /doi\.org\//.test(c.sourceUrl))) ctx.addIssue({ code: 'custom', message: 'A psychology claim needs at least one DOI source' });
 });
 
 /* ------------------------------ Claude taslağı ------------------------------ */
@@ -269,12 +269,12 @@ export function draftIssues(d: HikayeDraft): string[] {
   const issues: string[] = [];
   const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
   const hook = d.scenes[0];
-  if (hook && words(hook.voiceover) > 6) issues.push(`Kanca ${words(hook.voiceover)} kelime; en fazla 6 olmalı (2,5 sn)`);
+  if (hook && words(hook.voiceover) > 6) issues.push(`Hook has ${words(hook.voiceover)} words; at most 6 (2.5 s)`);
   for (const sc of d.scenes) {
     if (sc.component === 'story-scene' && sc.quote && !sc.voiceover.includes(sc.quote.replace(/[.!?]+$/, ''))) {
-      issues.push(`${sc.id}: söz balonundaki metin seslendirmede birebir geçmiyor`);
+      issues.push(`${sc.id}: the quote in the bubble is not spoken verbatim in the voice-over`);
     }
   }
-  if (!d.claims.some((c) => c.kind === 'hakemli' && /doi\.org\//.test(c.sourceUrl))) issues.push('Hakemli kaynak doi.org bağlantısı olarak verilmeli');
+  if (!d.claims.some((c) => c.kind === 'hakemli' && /doi\.org\//.test(c.sourceUrl))) issues.push('A peer-reviewed source must be a doi.org link');
   return issues;
 }

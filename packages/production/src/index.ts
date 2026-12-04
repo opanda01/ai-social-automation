@@ -17,8 +17,8 @@ export * as repo from './repo.js';
  */
 export function llmFromEnv(): { make: () => LLMProvider | undefined; label: string; pool: boolean } {
   if (process.env.LLM_MODU === 'havuz') return { make: () => undefined, label: 'havuz (Claude Code)', pool: true };
-  if (process.env.LLM_MODU === 'sahte') return { make: sampleFakeLLM, label: 'sahte (API yok)', pool: false };
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY yok. API olmadan denemek için LLM_MODU=sahte ayarla.');
+  if (process.env.LLM_MODU === 'sahte') return { make: sampleFakeLLM, label: 'fake (no API)', pool: false };
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set. To try without an API set LLM_MODU=sahte.');
   return { make: () => new ClaudeProvider(), label: 'Claude', pool: false };
 }
 

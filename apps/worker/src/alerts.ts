@@ -8,5 +8,5 @@ export async function alert(text: string): Promise<void> {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ chat_id: chat, text }),
-  }).catch((e) => console.error('Telegram gönderilemedi', e));
+  }).catch((e) => console.error('Could not send to Telegram', e));
 }
