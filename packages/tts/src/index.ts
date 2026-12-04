@@ -1,4 +1,5 @@
 export * from './providers.js';
+export { OwnVoiceProvider, recordingName } from './own-voice.js';
 export * from './voice-script.js';
 export { measureLufs, normalizeVideoLoudness } from './audio.js';
 export { alignWords, type Timed } from './align.js';

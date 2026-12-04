@@ -15,7 +15,8 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 - [x] `npm run setup`; CI on Linux, Windows and macOS
 
 ## v0.4: plugins
-- [ ] Voice providers, starting with a commercially usable one ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
+- [x] Voice provider registry and `own-voice` (your recordings)
+- [ ] A commercially usable text-to-speech service ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
 - [ ] Themes, script providers, publishers
 - [ ] Format scaffolding command
 
