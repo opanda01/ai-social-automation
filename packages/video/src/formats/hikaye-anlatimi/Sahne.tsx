@@ -1,3 +1,4 @@
+import { useStrings } from '../../strings';
 import React from 'react';
 import { interpolate } from 'remotion';
 import { storyTheme as T } from '../../themes/psikoloji';
@@ -774,6 +775,7 @@ const El: React.FC<ParcaProps> = ({ o, d, t }) => {
 
 /** Takvim yaprağı: sayi gün; her değişimde yaprak hafifçe zıplar. */
 const Takvim: React.FC<ParcaProps> = ({ o, d, t }) => {
+  const strings = useStrings();
   const { x, y, s, f } = place(o, 400);
   return (
     <g transform={`translate(${x} ${y + Math.sin(t * 2) * 5}) rotate(${(o.egim ?? 0) * f}) scale(${s})`}>
@@ -784,7 +786,7 @@ const Takvim: React.FC<ParcaProps> = ({ o, d, t }) => {
         {o.sayi ?? ''}
       </text>
       <text x={0} y={102} textAnchor="middle" fontSize={34} fontFamily={T.body} fill={T.inkSoft} opacity={d}>
-        gün
+        {strings.day}
       </text>
     </g>
   );

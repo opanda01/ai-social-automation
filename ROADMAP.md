@@ -5,8 +5,8 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 ## v0.2: easy start, first plugin point
 - [x] English template labels and previews
 - [x] `npm run demo` and `npm run doctor`
-- [ ] Format registry: one list for formats instead of hand-written lists ([#4](https://github.com/opanda01/ai-social-automation/issues/4))
-- [ ] Calendar label in story art follows `lang` ([#3](https://github.com/opanda01/ai-social-automation/issues/3))
+- [x] Format registry: one list for formats instead of hand-written lists ([#4](https://github.com/opanda01/ai-social-automation/issues/4))
+- [x] Calendar label in story art follows `lang` ([#3](https://github.com/opanda01/ai-social-automation/issues/3))
 
 ## v0.3: English everywhere
 - [ ] English CLI messages and puzzle generators ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
