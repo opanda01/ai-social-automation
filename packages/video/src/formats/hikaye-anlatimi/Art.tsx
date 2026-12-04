@@ -158,7 +158,7 @@ const Scroll: React.FC<{ draw: number; f: number; fps: number }> = ({ draw, f, f
         </g>
       ))}
       {/* Parşömen */}
-      <Ink d="M300 250 L 660 250 L 660 610 L 300 610 Z" draw={draw} fill="#F7EED8" />
+      <Ink d="M300 250 L 660 250 L 660 610 L 300 610 Z" draw={draw} fill={T.card} />
       <Ink d="M282 236 C 282 210, 318 210, 318 236 L 318 262 L 282 262 Z M642 236 C 642 210, 678 210, 678 236 L 678 262 L 642 262 Z" draw={draw} w={5} fill={T.paperDark} />
       <Ink d="M282 598 C 282 572, 318 572, 318 598 L 318 624 L 282 624 Z M642 598 C 642 572, 678 572, 678 598 L 678 624 L 642 624 Z" draw={draw} w={5} fill={T.paperDark} />
       {[310, 360, 410, 460, 510].map((y, i) => (

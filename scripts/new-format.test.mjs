@@ -10,10 +10,10 @@ test('new-format registers the format and refuses duplicates and bad ids', () =>
   const repo = resolve(import.meta.dirname, '..');
   try {
     for (const f of ['packages/pipeline/src/registry.ts', 'packages/video/src/Root.tsx']) cpSync(join(repo, f), join(root, f));
-    newFormat(root, 'quote-card');
-    assert.match(readFileSync(join(root, 'packages/pipeline/src/registry.ts'), 'utf8'), /'quote-card': \{ composition: 'QuoteCard'/);
-    assert.match(readFileSync(join(root, 'packages/video/src/Root.tsx'), 'utf8'), /id="QuoteCard"/);
-    assert.throws(() => newFormat(root, 'quote-card'), /already/);
+    newFormat(root, 'scaffold-probe');
+    assert.match(readFileSync(join(root, 'packages/pipeline/src/registry.ts'), 'utf8'), /'scaffold-probe': \{ composition: 'ScaffoldProbe'/);
+    assert.match(readFileSync(join(root, 'packages/video/src/Root.tsx'), 'utf8'), /id="ScaffoldProbe"/);
+    assert.throws(() => newFormat(root, 'scaffold-probe'), /already/);
     assert.throws(() => newFormat(root, 'mesajlasma'), /already/);
     assert.throws(() => newFormat(root, '../x'), /lowercase/);
   } finally {

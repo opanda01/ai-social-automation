@@ -18,7 +18,7 @@ Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/iss
 - [x] Voice provider registry and `own-voice` (your recordings)
 - [ ] A commercially usable text-to-speech service ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
 - [x] Color themes for puzzle videos
-- [ ] Themes for story, myth and chat videos
+- [x] Themes for story, myth and chat videos
 - [x] Script model registry, including OpenAI-compatible servers
 - [x] Publisher adapter registry
 - [ ] Worker publishes through the registry (a second platform)

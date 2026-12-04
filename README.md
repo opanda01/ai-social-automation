@@ -82,7 +82,13 @@ npm run approve -- --pending                    # list videos waiting for approv
 Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/hesap-baglama.md)
 
 ## Themes
-Puzzle videos (countdown, liar) come in `classic`, `ocean`, `grape` and `forest`.
+| Videos | Themes (first is the default) |
+|---|---|
+| countdown, liar | `classic`, `ocean`, `grape`, `forest` |
+| story, illustrated myth | `parchment`, `ivory`, `sage` |
+| chat | `peach`, `mint`, `lavender` |
+
+Other templates take the theme from the `"theme"` field of the script. For puzzles:
 
 ```bash
 npm run puzzle -- countdown en 7 ocean

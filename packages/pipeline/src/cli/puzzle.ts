@@ -4,13 +4,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { generatePuzzleScript } from '../puzzles/generate.js';
 import { formatDefinition } from '../registry.js';
-import { ThemeNameSchema } from '../themes.js';
+import { PUZZLE_THEMES } from '../themes.js';
 
 const IDS: Record<string, string> = { countdown: 'geri-sayim', liar: 'kim-yalan-soyluyor' };
 const [kind = 'countdown', lang = 'en', seedArg, theme = 'classic'] = process.argv.slice(2);
 const seed = seedArg === undefined ? Math.floor(Math.random() * 1_000_000) : Number(seedArg);
-if (!Object.hasOwn(IDS, kind) || (lang !== 'en' && lang !== 'tr') || !Number.isInteger(seed) || !ThemeNameSchema.safeParse(theme).success) {
-  console.error('Usage: npm run puzzle -- [countdown|liar] [en|tr] [seed] [' + ThemeNameSchema.options.join('|') + ']');
+if (!Object.hasOwn(IDS, kind) || (lang !== 'en' && lang !== 'tr') || !Number.isInteger(seed) || !Object.hasOwn(PUZZLE_THEMES, theme)) {
+  console.error('Usage: npm run puzzle -- [countdown|liar] [en|tr] [seed] [' + Object.keys(PUZZLE_THEMES).join('|') + ']');
   process.exit(1);
 }
 const root = new URL('../../../../', import.meta.url);

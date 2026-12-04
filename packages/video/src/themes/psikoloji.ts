@@ -1,3 +1,4 @@
+import { STORY_THEMES, cssColors } from '@ro/pipeline/themes';
 import { loadFont as loadInter } from '@remotion/google-fonts/InterTight';
 import { loadFont as loadFraunces } from '@remotion/google-fonts/Fraunces';
 import { loadFont as loadLora } from '@remotion/google-fonts/Lora';
@@ -21,13 +22,10 @@ const lora = loadLora('normal', { weights: ['500', '700'], subsets: ['latin', 'l
  * Hikâye Anlatımı formatının istisna teması (§10.1, yaml brand.rules):
  * eski kâğıt zemin, koyu kahve çizgi, tek vurgu bordo.
  */
+const story = cssColors('s', STORY_THEMES);
+export const storyThemeVars = story.vars;
 export const storyTheme = {
-  paper: '#EFE3C8',
-  paperDark: '#D9C9A3',
-  ink: '#3B2A1E',
-  inkSoft: '#6B5744',
-  accent: '#8B1E1E',
-  sun: '#C98A2B',
+  ...story.colors,
   display: `${fraunces.fontFamily}, Georgia, serif`,
   body: `${lora.fontFamily}, Georgia, serif`,
-} as const;
+};
