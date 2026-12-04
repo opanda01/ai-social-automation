@@ -5,13 +5,13 @@
 //   npm run havuz -- --nis psikoloji --listele
 // Kontroller: şema + format kuralları, kaynaklar (DOI Crossref'te mi, bağlantı açılıyor mu), kırmızı çizgi notu,
 // benzerlik (son içerikler ve konulara karşı, eşik 0,85; yalnızca --ekle).
+import { readyFormats } from '@ro/pipeline';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadNiches } from '@ro/core';
 import { parsePoolFile, scriptChecks, verifyClaims } from '@ro/pipeline';
 import { ROOT } from '@ro/tts';
-import { READY_FORMATS } from '../plan.js';
 
 const { values: a } = parseArgs({
   options: {
@@ -26,7 +26,7 @@ const { values: a } = parseArgs({
 
 const niche = loadNiches(join(ROOT, 'niches')).find((n) => n.slug === a.nis);
 if (!niche) throw new Error(`Niş yok: ${a.nis}`);
-const ready = READY_FORMATS[niche.slug] ?? [];
+const ready = readyFormats(niche);
 
 if (a.listele) {
   const { db } = await import('@ro/db');

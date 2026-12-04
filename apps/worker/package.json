@@ -13,6 +13,7 @@
     "@ro/analytics": "*",
     "@ro/core": "*",
     "@ro/db": "*",
+    "@ro/pipeline": "*",
     "@ro/publishers": "*",
     "pg-boss": "^12.40.0",
     "@ro/production": "*",

@@ -4,11 +4,7 @@ import { buildKimYalanScript } from '../formats/kim-yalan.js';
 import { generateLiar } from './liar.js';
 import { generateSequence, rng } from './sequence-gen.js';
 
-/**
- * Kodla üretilen formatlar (LLM yok). Günlük iş bu formatlar için havuz ya da LLM yerine bunu çağırır.
- * seen: daha önce yayınlanan/üretilen bulmacaların hash'leri (puzzle_seen tablosu) → aynı bulmaca tekrar çıkmaz.
- */
-export const CODE_FORMATS = new Set(['geri-sayim', 'kim-yalan-soyluyor']);
+/** seen: daha önce üretilen bulmacaların hash'leri (puzzle_seen tablosu) → aynı bulmaca tekrar çıkmaz. */
 
 export interface GeneratedPuzzleScript {
   script: Script;

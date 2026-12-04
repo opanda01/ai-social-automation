@@ -1,19 +1,12 @@
 import type { Niche } from '@ro/core';
-import { FORMAT_ID as HIKAYE } from '@ro/pipeline/formats/hikaye-anlatimi';
-
-/** Kodda üreticisi ve şablonu hazır olan formatlar (niş → format id'leri). Yeni format eklenince buraya yazılır. */
-export const READY_FORMATS: Record<string, readonly string[]> = {
-  psikoloji: [HIKAYE, 'mit-mi-gercek-mi'],
-  'mantik-bulmacalari': ['geri-sayim', 'kim-yalan-soyluyor'],
-  'ai-cift': ['mesajlasma'],
-};
+import { readyFormats } from '@ro/pipeline';
 
 /**
  * §10.2 adım 3: aynı format art arda iki gün kullanılmaz.
  * Hazır tek format varsa mecburen o seçilir ve not düşülür (rapor/Telegram mesajında görünür).
  */
 export function pickFormat(niche: Niche, lastFormatId: string | null): { formatId: string; note?: string } {
-  const ready = niche.formats.map((f) => f.id).filter((id) => READY_FORMATS[niche.slug]?.includes(id));
+  const ready = readyFormats(niche);
   if (!ready.length) throw new Error(`${niche.slug} nişinde üretimi hazır format yok`);
   const fresh = ready.filter((id) => id !== lastFormatId);
   if (fresh.length) return { formatId: fresh[0]! };

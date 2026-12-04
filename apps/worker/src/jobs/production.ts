@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 import type { PgBoss } from 'pg-boss';
 import { loadNiches } from '@ro/core';
-import { READY_FORMATS, repo, TelegramNotifier, errorText, llmFromEnv, notifierFromEnv, processTelegramDecisions, runDaily, type EnqueuePublish } from '@ro/production';
+import { repo, TelegramNotifier, errorText, llmFromEnv, notifierFromEnv, processTelegramDecisions, runDaily, type EnqueuePublish } from '@ro/production';
+import { readyFormats } from '@ro/pipeline';
 import { ROOT } from '@ro/tts';
 import { alert } from '../alerts.js';
 import { manualHandler } from './manual.js';
@@ -41,14 +42,14 @@ export async function registerProductionJobs(boss: PgBoss) {
 
   // Üretimi hazır ve aktif nişler için her sabah (niş başına ayrı zamanlama anahtarı)
   for (const n of loadNiches(join(ROOT, 'niches'))) {
-    if (!READY_FORMATS[n.slug] || !['pilot', 'growing'].includes(n.status)) continue;
+    if (!readyFormats(n).length || !['pilot', 'growing'].includes(n.status)) continue;
     await boss.schedule(DAILY, DAILY_CRON, { niche: n.slug }, { tz: n.timezone, key: n.slug, retryLimit: 0, expireInSeconds: 3600 });
   }
 
   // Telafi (8.3): bilgisayar 07:00'de kapalıydıysa, açılınca (11:00'e kadar) bugünün işini hemen başlat.
   // runDaily aynı gün ikinci video üretmez, bu yüzden tekrar tetiklemek zararsızdır.
   for (const n of loadNiches(join(ROOT, 'niches'))) {
-    if (!READY_FORMATS[n.slug] || !['pilot', 'growing'].includes(n.status)) continue;
+    if (!readyFormats(n).length || !['pilot', 'growing'].includes(n.status)) continue;
     const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: n.timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
     if (hour < 7 || hour >= 11) continue;
     const day = new Intl.DateTimeFormat('sv-SE', { timeZone: n.timezone }).format(new Date());

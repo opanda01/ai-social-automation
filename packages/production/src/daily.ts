@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { assertTransition, type Niche } from '@ro/core';
 import { db } from '@ro/db';
 import type { LLMProvider } from '@ro/llm';
-import { CODE_FORMATS, generatePuzzleScript, generateStory, reviewStory, runChecks, scriptChecks, verifyClaims, type CheckResult, type GeneratedPuzzleScript } from '@ro/pipeline';
+import { formatDefinition, generatePuzzleScript, generateStory, reviewStory, runChecks, scriptChecks, verifyClaims, type CheckResult, type GeneratedPuzzleScript } from '@ro/pipeline';
 import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ROOT, normalizeVideoLoudness, voiceScript } from '@ro/tts';
 import type { Notifier } from './notify.js';
@@ -18,8 +18,6 @@ import { maxSimilarity } from './similarity.js';
 
 /** Konu stoğu bunun altına inince uyarı gönderilir. */
 const LOW_STOCK = 3;
-/** Format → fon müziği (public/ altına göre). */
-const MUSIC: Record<string, string> = { 'hikaye-anlatimi': 'sfx/psy-lir-dongu.wav', 'geri-sayim': 'sfx/muzik-dongu.wav', 'kim-yalan-soyluyor': 'sfx/muzik-dongu.wav', mesajlasma: 'sfx/cift-dongu.wav', 'mit-mi-gercek-mi': 'sfx/psy-mit-dongu.wav' };
 
 export interface DailyOptions {
   niche: Niche;
@@ -69,7 +67,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
 
   // Kodla üretilen format (bulmacalar): LLM ve havuz yok. Tohum günün anahtarından → yeniden denemede aynı bulmacalar.
   let generated: GeneratedPuzzleScript | null = null;
-  if (CODE_FORMATS.has(preferred.formatId)) {
+  if (formatDefinition(preferred.formatId).code) {
     generated = generatePuzzleScript(preferred.formatId, seedOf(runKey), await repo.seenPuzzles(nicheId, existing?.id ?? null));
   }
   const llmLabel = generated ? 'kod (bulmaca üreteci)' : o.llmLabel;
@@ -167,7 +165,7 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     } else {
       const tts = plan.provider;
       ttsId = tts.id;
-      voiced = await voiceScript({ script: story.script, niche: niche.slug, slug: relative(join(ROOT, 'out', niche.slug), dir), provider: tts, musicFile: MUSIC[format.formatId]! });
+      voiced = await voiceScript({ script: story.script, niche: niche.slug, slug: relative(join(ROOT, 'out', niche.slug), dir), provider: tts, musicFile: formatDefinition(format.formatId).music });
     }
     writeFileSync(join(dir, 'sesli.json'), JSON.stringify(voiced.script, null, 2) + '\n');
     log(`  ses: ${voiced.script.scenes.reduce((t, s) => t + s.durationSec, 0).toFixed(1)} sn (${ttsId})`);

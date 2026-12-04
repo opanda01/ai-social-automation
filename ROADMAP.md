@@ -2,7 +2,20 @@
 
 Work is tracked in [issues](https://github.com/opanda01/ai-social-automation/issues). Small, frequent releases.
 
-1. **Easy start:** one-command demo, setup wizard, `doctor` command, macOS/Linux support.
-2. **English everywhere:** CLI messages, generators, docs.
-3. **Plugins:** formats, voices, themes, script providers, publishers.
-4. **Library:** npm packages, optional database, versioned API.
+## v0.2: easy start, first plugin point
+- [x] English template labels and previews
+- [x] `npm run demo` and `npm run doctor`
+- [ ] Format registry: one list for formats instead of hand-written lists ([#4](https://github.com/opanda01/ai-social-automation/issues/4))
+- [ ] Calendar label in story art follows `lang` ([#3](https://github.com/opanda01/ai-social-automation/issues/3))
+
+## v0.3: English everywhere
+- [ ] English CLI messages and puzzle generators ([#2](https://github.com/opanda01/ai-social-automation/issues/2))
+- [ ] Setup wizard, macOS and Linux checks
+
+## v0.4: plugins
+- [ ] Voice providers, starting with a commercially usable one ([#5](https://github.com/opanda01/ai-social-automation/issues/5))
+- [ ] Themes, script providers, publishers
+- [ ] Format scaffolding command
+
+## Later: library
+npm packages, optional database, versioned API.

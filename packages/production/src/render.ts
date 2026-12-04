@@ -1,17 +1,9 @@
 import { join } from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { formatDefinition } from '@ro/pipeline';
 import type { Script } from '@ro/pipeline/script';
 import { ROOT } from '@ro/tts';
-
-/** Format → Remotion kompozisyonu (packages/video/src/Root.tsx). */
-export const COMPOSITIONS: Record<string, string> = {
-  'hikaye-anlatimi': 'PsyStory',
-  'geri-sayim': 'GeriSayimSesli',
-  'kim-yalan-soyluyor': 'KimYalanSesli',
-  mesajlasma: 'Mesajlasma',
-  'mit-mi-gercek-mi': 'PsyMyth',
-};
 
 const VIDEO_DIR = join(ROOT, 'packages', 'video');
 let bundled: Promise<string> | undefined;
@@ -27,8 +19,7 @@ function serveUrl(): Promise<string> {
 }
 
 export async function renderScript(script: Script, outMp4: string, coverPng?: string, onProgress?: (p: number) => void): Promise<void> {
-  const id = COMPOSITIONS[script.formatId];
-  if (!id) throw new Error(`"${script.formatId}" formatı için şablon yok`);
+  const id = formatDefinition(script.formatId).composition;
   const url = await serveUrl();
   const inputProps = script as unknown as Record<string, unknown>;
   // calculateMetadata şemayı doğrular: kurallara uymayan senaryo burada durur
