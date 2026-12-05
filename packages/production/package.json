@@ -7,6 +7,14 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./render": {
+      "types": "./src/render.ts",
+      "default": "./dist/render.js"
+    },
+    "./silent": {
+      "types": "./src/silent.ts",
+      "default": "./dist/silent.js"
     }
   },
   "scripts": {
