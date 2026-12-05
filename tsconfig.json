@@ -29,6 +29,9 @@
       "path": "packages/production"
     },
     {
+      "path": "packages/sdk"
+    },
+    {
       "path": "apps/worker"
     }
   ]

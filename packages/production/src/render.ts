@@ -20,6 +20,8 @@ function serveUrl(): Promise<string> {
 
 export async function renderScript(script: Script, outMp4: string, coverPng?: string, onProgress?: (p: number) => void): Promise<void> {
   const id = formatDefinition(script.formatId).composition;
+  // The bundle holds a copy of public/: voice files made after bundling need a new one
+  if (script.scenes.some((s) => s.audio)) bundled = undefined;
   const url = await serveUrl();
   const inputProps = script as unknown as Record<string, unknown>;
   // calculateMetadata şemayı doğrular: kurallara uymayan senaryo burada durur

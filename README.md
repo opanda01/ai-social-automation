@@ -79,6 +79,9 @@ Keep `npm start` running. Change the answers later with `npm run setup`. Nothing
 
 Step by step, including Telegram and Instagram: **[setup guide](docs/setup.md)**.
 
+## Use as a library
+Make videos from your own code: [docs/library.md](docs/library.md).
+
 ## Manual commands
 Also requires Docker.
 
