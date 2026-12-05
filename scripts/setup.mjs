@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { freePort, withDbPort } from './db-port.mjs';
 import { getEnv, setEnv } from './env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -81,7 +82,18 @@ function must(cmd, hint) {
 console.log('\n== 1/6 Preparing ==');
 must('docker info --format "Docker {{.ServerVersion}}"', 'Install and start Docker Desktop, then run npm run setup again.');
 must('npm run typecheck', 'Run npm install first.');
-must('docker compose up -d --wait postgres', 'Is port 5432 free?');
+// Unless our database is already running, make sure its port is not taken by something else
+if (!execSync('docker compose ps -q --status running postgres', { cwd: root, encoding: 'utf8' }).trim()) {
+  const wanted = Number(get('DB_PORT') || 5432);
+  const port = await freePort(wanted);
+  const next = withDbPort(env, port);
+  if (port !== wanted && next !== env) {
+    env = next;
+    writeFileSync(envFile, env);
+    console.log(`Port ${wanted} is in use; the database will use port ${port}.`);
+  }
+}
+must('docker compose up -d --wait postgres', 'See the error above.');
 must('npm run db:migrate', 'See the error above.');
 
 console.log('\n== 2/6 Content ==');
@@ -175,9 +187,14 @@ if (publish) {
   }
 }
 
+set('SETUP_DONE', 'true');
+
 if (await yes('\nProduce the first video now? (otherwise at 07:00)')) {
   attempt(`npm run produce -- --niche ${niche}`, 'You can run it again later.');
 }
+
+// Opened by npm start: just return, it carries on by itself
+if (process.env.RO_FROM_START) process.exit(0);
 
 console.log('\nSetup finished. Start everything with:  npm start');
 if (await yes('Start now?')) attempt('npm start', 'See the error above.');

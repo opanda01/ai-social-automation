@@ -5,7 +5,7 @@ services:
       POSTGRES_USER: ro
       POSTGRES_PASSWORD: ro
       POSTGRES_DB: reels
-    ports: ["127.0.0.1:5432:5432"] # local only: the password is a development default
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"] # local only: the password is a development default
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ro -d reels"]
