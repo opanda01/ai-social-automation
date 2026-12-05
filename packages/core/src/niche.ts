@@ -19,7 +19,8 @@ export const NicheSchema = z.object({
   /** Bu nişte her videoya kattığımız özgün şey (özgünlük kuralı). */
   originality: z.string(),
   voice: z.object({
-    tts: z.enum(['google', 'elevenlabs', 'own-voice', 'none']),
+    /** 'none' or the name of a registered voice provider (docs/own-tts.md). Unknown names fail when voicing starts. */
+    tts: z.string().min(1),
     voiceId: z.string().nullable(),
     /** Seslendirmenin başlayacağı gün (YYYY-AA-GG, tırnak içinde). Bu günden önce videolar sessiz çıkar. */
     from: z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/).optional(),

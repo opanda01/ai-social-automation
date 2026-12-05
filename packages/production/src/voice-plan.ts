@@ -9,7 +9,8 @@ import { providerFor, type TtsProvider } from '@ro/tts';
 export function voicePlan(voice: Niche['voice'], day: string, override?: string): { provider: TtsProvider | null; warning?: string } {
   if (override) return { provider: providerFor(override, null) };
   if (voice.tts === 'none' || (voice.from && day < voice.from)) return { provider: null };
-  if (!voice.from && voice.tts === 'own-voice') return { provider: providerFor('own-voice', voice.voiceId) };
+  // google/elevenlabs are placeholders; every other provider is used as named.
+  if (!voice.from && !['google', 'elevenlabs'].includes(voice.tts)) return { provider: providerFor(voice.tts, voice.voiceId) };
   if (!voice.from) return { provider: providerFor('piper', null) }; // eski davranış: deneme sesi (yayınlanamaz)
   try {
     return { provider: providerFor(voice.tts, voice.voiceId) };

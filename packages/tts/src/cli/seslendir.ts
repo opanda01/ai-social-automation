@@ -12,6 +12,7 @@ import { cliArgs } from '@ro/core';
 import { HikayeScript } from '@ro/pipeline/formats/hikaye-anlatimi';
 import { ScriptSchema } from '@ro/pipeline/script';
 import { ROOT } from '../paths.js';
+import '../custom.js';
 import { providerFor } from '../providers.js';
 import { voiceScript } from '../voice-script.js';
 
