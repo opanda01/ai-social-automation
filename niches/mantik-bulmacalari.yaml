@@ -13,7 +13,7 @@ originality: >-
   Başka hesapların bulmacaları birebir alınmaz. Çözüm yolu kendi animasyonumuzla adım adım gösterilir.
 
 voice:
-  tts: none           # none (sessiz) | google | elevenlabs | own-voice
+  tts: none           # none (sessiz) | own-voice | kendi sağlayıcın (docs/own-tts.md)
   voiceId: null
 aiLabelDefault: true    # sesli döneme geçince AI etiketi zorunlu
 

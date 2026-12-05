@@ -123,7 +123,7 @@ Creates a template and a sample script and registers both. It prints how to prev
 | `piper` (local, Turkish) | free | **no**, testing only |
 
 For your own voice set `voice.tts: own-voice` in the niche file. The first run writes the lines to record to `recordings/default/to-record.txt`.
-Word timing uses whisper.cpp: run `npm run tts:kurulum` once. Other providers can be added with `registerProvider`.
+Word timing uses whisper.cpp: run `npm run tts:kurulum` once. To connect your own TTS service, see [docs/own-tts.md](docs/own-tts.md).
 
 ## Safety
 - Nothing is published without your approval.

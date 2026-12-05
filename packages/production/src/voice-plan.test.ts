@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { voicePlan } from './voice-plan.js';
 
+import { registerProvider } from '@ro/tts';
+
 const voice = { tts: 'google' as const, voiceId: null, from: '2026-12-08' };
 
 test('ses başlangıç gününden önce video sessiz, uyarı yok', () => {
@@ -12,4 +14,9 @@ test('başlangıç gününde sağlayıcı hazır değilse sessiz kalır ve uyar�
   const p = voicePlan(voice, '2026-12-08');
   assert.equal(p.provider, null);
   assert.match(p.warning ?? '', /not ready/);
+});
+
+test('a named provider is used without a start date', () => {
+  registerProvider('my-test', () => ({ id: 'my-test', voiceId: '-', license: '-', publishable: false, synthesize: async () => {} }));
+  assert.equal(voicePlan({ tts: 'my-test', voiceId: null }, '2026-12-08').provider?.id, 'my-test');
 });

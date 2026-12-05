@@ -1,3 +1,4 @@
+import './custom.js';
 export * from './providers.js';
 export { OwnVoiceProvider, recordingName } from './own-voice.js';
 export * from './voice-script.js';

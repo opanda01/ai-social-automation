@@ -14,7 +14,7 @@ originality: >-
   Trend kopyası "rastgele AI çift" videosu değil, bir dizi.
 
 voice:
-  tts: none           # none (sessiz) | google | elevenlabs | own-voice
+  tts: none           # none (sessiz) | own-voice | kendi sağlayıcın (docs/own-tts.md)
   voiceId: null         # karakter başına: voices.ece / voices.mert (Faz 4'te doldurulacak)
 aiLabelDefault: true    # TTS (gerçekçi ses) → her videoda AI etiketi ZORUNLU
 
