@@ -35,7 +35,6 @@ section('Full pipeline (optional)', [
 ]);
 section('Notifications and publishing (optional)', [
   [set('TELEGRAM_BOT_TOKEN') && set('TELEGRAM_CHAT_ID'), 'Telegram approval', 'without it, use the terminal: npm run onay'],
-  [set('META_APP_ID') && set('META_APP_SECRET'), 'Instagram app', 'see docs/hesap-baglama.md'],
 ]);
 
 console.log(missing ? `\n${missing} required item(s) missing.` : '\nReady for the demo: npm run demo');

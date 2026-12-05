@@ -40,16 +40,23 @@ export async function registerProductionJobs(boss: PgBoss) {
     await runDaily({ niche, llm: llm.make(), llmLabel: llm.label, pool: llm.pool, notifier: notifierFromEnv() });
   });
 
+  // ACTIVE_NICHES (comma separated, set by npm run setup) limits which niches run; empty = all
+  const only = (process.env.ACTIVE_NICHES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const active = loadNiches(join(ROOT, 'niches')).filter((n) => readyFormats(n).length && ['pilot', 'growing'].includes(n.status));
+  const selected = active.filter((n) => !only.length || only.includes(n.slug));
+
   // Üretimi hazır ve aktif nişler için her sabah (niş başına ayrı zamanlama anahtarı)
-  for (const n of loadNiches(join(ROOT, 'niches'))) {
-    if (!readyFormats(n).length || !['pilot', 'growing'].includes(n.status)) continue;
+  for (const n of active) {
+    if (!selected.includes(n)) {
+      await boss.unschedule(DAILY, n.slug); // drop a schedule left from an earlier selection
+      continue;
+    }
     await boss.schedule(DAILY, DAILY_CRON, { niche: n.slug }, { tz: n.timezone, key: n.slug, retryLimit: 0, expireInSeconds: 3600 });
   }
 
   // Telafi (8.3): bilgisayar 07:00'de kapalıydıysa, açılınca (11:00'e kadar) bugünün işini hemen başlat.
   // runDaily aynı gün ikinci video üretmez, bu yüzden tekrar tetiklemek zararsızdır.
-  for (const n of loadNiches(join(ROOT, 'niches'))) {
-    if (!readyFormats(n).length || !['pilot', 'growing'].includes(n.status)) continue;
+  for (const n of selected) {
     const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: n.timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
     if (hour < 7 || hour >= 11) continue;
     const day = new Intl.DateTimeFormat('sv-SE', { timeZone: n.timezone }).format(new Date());

@@ -68,6 +68,16 @@ npm run puzzle -- liar en    # a brand new puzzle each run (countdown | liar, en
 npm run doctor               # what is ready, what is missing
 ```
 
+## Quick start (fully set up)
+Requires Node 22+ and Docker.
+
+```bash
+npm install
+npm run setup   # asks for content, voice, Telegram and Instagram, then installs everything
+npm start       # produces daily; you approve with one tap in Telegram
+```
+Keep `npm start` running. Nothing is published without your approval.
+
 ## Full pipeline
 Also requires Docker.
 
