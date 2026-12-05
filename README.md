@@ -77,18 +77,20 @@ npm start       # first run asks for content, voice, Telegram and Instagram; the
 ```
 Keep `npm start` running. Change the answers later with `npm run setup`. Nothing is published without your approval.
 
-## Full pipeline
+Step by step, including Telegram and Instagram: **[setup guide](docs/setup.md)**.
+
+## Manual commands
 Also requires Docker.
 
 ```bash
-npm run setup             # creates .env and an encryption key
+npm run setup             # the same wizard as the first npm start
 npm run db:up
 npm run db:migrate
 npm run produce -- --niche mantik-bulmacalari  # produce one puzzle video
 npm run approve -- --pending                    # list videos waiting for approval
 ```
 
-Details (Turkish): [README.tr.md](README.tr.md) · [connecting Instagram](docs/hesap-baglama.md)
+Details (Turkish): [README.tr.md](README.tr.md) · [setup guide](docs/setup.md) · [connecting Instagram (Turkish)](docs/hesap-baglama.md)
 
 ## Themes
 | Videos | Themes (first is the default) |
