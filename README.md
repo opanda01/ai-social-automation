@@ -73,10 +73,9 @@ Requires Node 22+ and Docker.
 
 ```bash
 npm install
-npm run setup   # asks for content, voice, Telegram and Instagram, then installs everything
-npm start       # produces daily; you approve with one tap in Telegram
+npm start       # first run asks for content, voice, Telegram and Instagram; then produces daily
 ```
-Keep `npm start` running. Nothing is published without your approval.
+Keep `npm start` running. Change the answers later with `npm run setup`. Nothing is published without your approval.
 
 ## Full pipeline
 Also requires Docker.
