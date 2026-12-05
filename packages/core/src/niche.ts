@@ -79,6 +79,8 @@ export function loadNiches(dir: string): Niche[] {
     .map((f) => {
       const res = NicheSchema.safeParse(parse(readFileSync(join(dir, f), 'utf8')));
       if (!res.success) throw new Error(`${f} is invalid:\n${z.prettifyError(res.error)}`);
-      return res.data;
+      // VOICE_PROVIDER in .env (set by npm run setup) wins over the niche file
+      const tts = process.env.VOICE_PROVIDER;
+      return tts ? { ...res.data, voice: { ...res.data.voice, tts } } : res.data;
     });
 }

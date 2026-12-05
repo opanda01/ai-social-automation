@@ -13,6 +13,7 @@
     "puzzle": "npm run puzzle -w @ro/pipeline --",
     "doctor": "node scripts/doctor.mjs",
     "setup": "node scripts/setup.mjs",
+    "start": "node scripts/start.mjs",
     "db:up": "docker compose up -d postgres",
     "db:migrate": "npm run migrate -w @ro/db",
     "worker": "npm run dev -w @ro/worker",

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
+import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
 import { PIPER_EXE, VOICES_DIR } from './paths.js';
 
@@ -48,6 +49,7 @@ const notYet = (name: string): ProviderFactory => () => {
 const PROVIDERS = new Map<string, ProviderFactory>([
   ['piper', (v) => new PiperProvider(v ?? undefined)],
   ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
+  ['http', (v) => new HttpProvider(v ?? undefined)],
   ['google', notYet('google')],
   ['elevenlabs', notYet('elevenlabs')],
 ]);

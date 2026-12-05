@@ -2,6 +2,13 @@
 
 The project ships no commercial TTS service. Connect the one you want.
 
+## Without code
+
+If your service accepts `POST {"text","voice","speed"}` and answers with a WAV file, run `npm run setup` and choose
+"My TTS service". It asks for the address and API key. For any other request format, write a provider:
+
+## With code
+
 1. Create `packages/tts/src/my-tts.ts`:
 
 ```ts
