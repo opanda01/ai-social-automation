@@ -27,6 +27,10 @@
     "./themes": {
       "types": "./src/themes.ts",
       "default": "./dist/themes.js"
+    },
+    "./formats/anlatim": {
+      "types": "./src/formats/anlatim.ts",
+      "default": "./dist/formats/anlatim.js"
     }
   },
   "scripts": {

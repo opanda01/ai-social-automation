@@ -12,5 +12,8 @@ packages/video/public/tts/
 yedek/
 logs/
 
+# your own niches (written by npm run setup)
+niches/my-*.yaml
+
 # your own voice recordings
 recordings/

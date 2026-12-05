@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { assertTransition, type Niche } from '@ro/core';
 import { db } from '@ro/db';
 import type { LLMProvider } from '@ro/llm';
-import { formatDefinition, generatePuzzleScript, generateStory, reviewStory, runChecks, scriptChecks, verifyClaims, type CheckResult, type GeneratedPuzzleScript } from '@ro/pipeline';
+import { EXPLAINER_ID, formatDefinition, generateExplainer, generatePuzzleScript, generateStory, generateTopics, reviewExplainer, reviewStory, runChecks, scriptChecks, verifyClaims, type CheckResult, type GeneratedPuzzleScript } from '@ro/pipeline';
 import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { ROOT, normalizeVideoLoudness, voiceScript } from '@ro/tts';
@@ -85,6 +85,16 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
         const p = await repo.takePoolIdea(nicheId, preferred.formatId, client);
         if (p) [idea, poolScript] = [{ id: p.id, title: p.title }, p.script];
       } else {
+        // The user's own niche never runs out: new topics are written when the list is low
+        if (preferred.formatId === EXPLAINER_ID && o.llm && (await repo.ideaStock(nicheId)) < LOW_STOCK) {
+          try {
+            const { topics } = await generateTopics(o.llm, niche, (await repo.listIdeas(nicheId)).map((i) => i.title));
+            for (const t of topics) await repo.addIdea(nicheId, t, 'llm', client);
+          } catch (e) {
+            // Remaining topics can still be used; with none left the usual warning follows
+            await o.notifier.send(`⚠️ ${niche.name}: could not write new topics: ${errorText(e)}`);
+          }
+        }
         idea = await repo.takeIdea(nicheId, client);
       }
     } finally {
@@ -138,8 +148,9 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
     } else {
       if (!o.llm) throw new Error('No LLM (set ANTHROPIC_API_KEY or LLM_MODU=sahte, unless LLM_MODU=havuz)');
       format = preferred;
-      story = await generateStory(o.llm, { niche, topic: idea.title });
-      review = await reviewStory(o.llm, niche, story.script);
+      const explainer = format.formatId === EXPLAINER_ID;
+      story = explainer ? await generateExplainer(o.llm, { niche, topic: idea.title }) : await generateStory(o.llm, { niche, topic: idea.title });
+      review = explainer ? await reviewExplainer(o.llm, niche, story.script) : await reviewStory(o.llm, niche, story.script);
     }
     if (format.note) log(`  not: ${format.note}`);
     const sources = o.verifySources === false ? [] : await verifyClaims(story.script);

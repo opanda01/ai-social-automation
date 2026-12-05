@@ -48,7 +48,7 @@ export const NicheSchema = z.object({
         beats: z.array(z.string()).min(2),
       }),
     )
-    .min(3)
+    .min(1)
     .max(5),
   schedule: z.object({
     postsPerDay: z.number().int().min(1).max(3),

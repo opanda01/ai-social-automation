@@ -55,6 +55,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   const tmp = join(tmpdir(), `ro-tts-${process.pid}`);
   mkdirSync(tmp, { recursive: true });
 
+  const lang = o.script.lang ?? 'tr';
   let issues: string[] = [];
   let reports: SceneReport[] = [];
   let scenes: Script['scenes'] = [];
@@ -63,7 +64,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   let tempo = 1;
   const max = o.maxSec ?? 40;
 
-  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover)));
+  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang)));
 
   try {
     for (let pass = 1; pass <= 2; pass++) {
@@ -97,7 +98,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   async function voiceAll() {
     for (const [i, sc] of o.script.scenes.entries()) {
       const isHook = i === 0;
-      const spoken = toSpoken(sc.voiceover);
+      const spoken = toSpoken(sc.voiceover, lang);
       const raw = join(tmp, `${sc.id}.raw.wav`);
       const file = join(outDir, `${sc.id}.wav`);
 
@@ -119,7 +120,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
 
       const wav16 = join(tmp, `${sc.id}.16k.wav`);
       await toWhisperWav(file, wav16);
-      const heard = await whisperWords(wav16);
+      const heard = await whisperWords(wav16, lang);
       const display = sc.voiceover.split(/\s+/).filter(Boolean);
       const aligned = alignWords(display, heard, dur);
       const matched = aligned.filter((w) => w.matched).length;

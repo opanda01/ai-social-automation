@@ -187,8 +187,9 @@ const Quote: React.FC<{ text: string; speaker?: string; f: number; fps: number }
 };
 
 /** Psikoloji bağlantısı: kavram adı + bulgu + kaynak etiketi (ConceptLabel + SourceChip). */
-const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, finding, source, icon, f, fps }) => {
+const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, finding, source, label, icon, f, fps }) => {
   const strings = useStrings();
+  const lang = useLang();
   const a = spring({ frame: f - 4, fps, config: { damping: 15 } });
   const b = spring({ frame: f - Math.round(fps * 1.2), fps, config: { damping: 15 } });
   const c = spring({ frame: f - Math.round(fps * 2.2), fps, config: { damping: 15 } });
@@ -198,12 +199,12 @@ const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, f
         {icon === 'kilit' ? <KilitIkon f={f} fps={fps} /> : <ScaleIcon f={f} fps={fps} />}
       </div>
       <div style={{ position: 'absolute', top: 820, left: SAFE.left, right: SAFE.right, textAlign: 'center' }}>
-        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6, color: T.accent, opacity: a }}>{strings.psychology}</div>
+        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 6, color: T.accent, opacity: a }}>{label ?? strings.psychology}</div>
         <div style={{ fontFamily: T.display, fontWeight: 800, fontSize: 70, lineHeight: 1.08, marginTop: 10, opacity: a, transform: `translateY(${(1 - a) * 20}px)` }}>{concept}</div>
         <div style={{ fontSize: 44, lineHeight: 1.25, marginTop: 22, opacity: b }}>{finding}</div>
-        <div style={{ display: 'inline-block', marginTop: 22, padding: '6px 18px', border: `2px solid ${T.inkSoft}`, borderRadius: 999, fontSize: 24, fontWeight: 700, color: T.inkSoft, opacity: c }}>
-          Kaynak: {source}
-        </div>
+        {source && <div style={{ display: 'inline-block', marginTop: 22, padding: '6px 18px', border: `2px solid ${T.inkSoft}`, borderRadius: 999, fontSize: 24, fontWeight: 700, color: T.inkSoft, opacity: c }}>
+          {lang === 'en' ? 'Source' : 'Kaynak'}: {source}
+        </div>}
       </div>
     </>
   );

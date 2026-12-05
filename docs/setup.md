@@ -22,7 +22,7 @@ The first `npm start` opens the setup wizard. Run it in a real terminal. Secrets
 | Step | Question | If you are unsure |
 |---|---|---|
 | 1. Preparing | nothing; it creates the database | |
-| 2. Content | logic puzzles or psychology stories, and where scripts come from | puzzles, no AI model |
+| 2. Content | puzzles, psychology stories or **your own topic**, and where scripts come from | puzzles, no AI model |
 | 3. Voice | silent, your TTS service, or your own recordings | silent |
 | 4. Telegram | bot token, then which chat to use | see below |
 | 5. Instagram | connect an account now? | see below |
@@ -31,6 +31,13 @@ The first `npm start` opens the setup wizard. Run it in a real terminal. Secrets
 The built-in sample content is mostly Turkish. The wizard's two content choices use Turkish niche files; set `language: en` in the file under `niches/` for English puzzles.
 
 For the voice options see [own-tts.md](own-tts.md).
+
+## Your own topic
+Choose "My own topic" and describe it once: name, what the videos explain, audience and tone, what must never appear,
+language and (optionally) the first video topics. This is written to `niches/my-<name>.yaml`, used in every script,
+and new topics are written by the AI model when the list runs low. It needs an AI model (Claude API or an
+OpenAI-compatible server). Sources are checked only when a script cites them, so **check facts before approving**.
+Edit the file to change the description later.
 
 ## Telegram
 1. In Telegram, open **@BotFather**, send `/newbot` and follow the prompts.
