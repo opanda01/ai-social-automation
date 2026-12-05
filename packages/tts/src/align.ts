@@ -11,7 +11,7 @@ export interface Timed {
 }
 
 /** whisper.cpp ile kelime zamanları (sn). Metni zaten biliyoruz; whisper'dan yalnızca zaman alınır. */
-export async function whisperWords(wav16k: string): Promise<Timed[]> {
+export async function whisperWords(wav16k: string, language: 'tr' | 'en' = 'tr'): Promise<Timed[]> {
   const out = await transcribe({
     inputPath: wav16k,
     whisperPath: WHISPER_DIR,
@@ -19,7 +19,7 @@ export async function whisperWords(wav16k: string): Promise<Timed[]> {
     model: WHISPER_MODEL,
     modelFolder: WHISPER_DIR,
     tokenLevelTimestamps: true,
-    language: 'tr',
+    language,
     printOutput: false,
   });
   const words: Timed[] = [];

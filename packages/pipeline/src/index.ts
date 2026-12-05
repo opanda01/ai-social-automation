@@ -7,6 +7,8 @@ export * from './generate/sources.js';
 export { FakeLLM, sampleFakeLLM } from './generate/fake-llm.js';
 export * from './pool.js';
 export * from './registry.js';
+export * from './formats/anlatim.js';
+export * from './generate/explainer.js';
 export * from './puzzles/sequence-gen.js';
 export * from './puzzles/liar.js';
 export * from './puzzles/generate.js';

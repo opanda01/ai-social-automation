@@ -113,6 +113,8 @@ export const LessonProps = z.object({
   concept: z.string().max(40),
   finding: z.string().max(70),
   source: z.string().max(50),
+  /** Small heading above the concept; default: the psychology label. */
+  label: z.string().max(30).optional(),
   icon: z.enum(LESSON_ICONS).optional(),
 });
 export const QuestionProps = z.object({

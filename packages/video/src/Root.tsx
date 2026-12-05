@@ -15,6 +15,7 @@ import { KarakterSayfasi } from './characters/KarakterSayfasi';
 import { PsyMyth, mythTimeline } from './formats/mit-gercek/PsyMyth';
 import { MitDraft, mitToScript } from '@ro/pipeline/formats/mit-gercek';
 import { ScriptSchema } from '@ro/pipeline/script';
+import { ExplainerScript } from '@ro/pipeline/formats/anlatim';
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -35,6 +36,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = GeriSayimProps.parse(props); // geçersiz bulmaca render'a girmez
         return { durationInFrames: timeline(p).total, props: p };
+      }}
+    />
+    {/* Any topic: same template as the story, other rules */}
+    <Composition
+      id="Explainer"
+      component={PsyStory}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={storyTimeline(PsyStoryProps.parse(storySample)).total}
+      defaultProps={PsyStoryProps.parse(storySample)}
+      calculateMetadata={({ props }) => {
+        const p = ExplainerScript.parse(props);
+        return { durationInFrames: storyTimeline(p).total, props: p };
       }}
     />
     {/* Geliştirici aracı: sahne çizimlerini kare kare kontrol */}

@@ -13,9 +13,10 @@ const ABBR: [RegExp, string][] = [
   [/%\s?(\d+)/g, 'yüzde $1'],
 ];
 
-export function toSpoken(text: string): string {
+export function toSpoken(text: string, lang: 'tr' | 'en' = 'tr'): string {
   let t = text;
-  for (const [re, rep] of ABBR) t = t.replace(re, rep);
+  // The expansions are Turkish; English text is read as written
+  for (const [re, rep] of lang === 'tr' ? ABBR : []) t = t.replace(re, rep);
   return t
     .replace(/[“”"«»]/g, '') // tırnaklar okunmaz; sözün başını duraklama belirtir
     .replace(/\s*·\s*/g, ', ')
