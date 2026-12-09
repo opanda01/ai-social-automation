@@ -190,3 +190,13 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - **Chatterbox kurulumu** en kırılgan parça (CUDA, torch sürümü). Bu yüzden isteğe bağlı ve `doctor` ile korunur.
 - **Ses klonu ve görsel üretimi için platform kuralları** (AI etiketi, başkasının sesi) kütüphanede değil kullanıcıdadır; belge bunu açık yazar.
 - **Eski repodan kopyalama hatası:** kişisel veri sızması riski; her taşıma "desen oku, temiz yaz" kuralıyla ve en sonda gizli bilgi taraması (`gitleaks` benzeri) ile yapılır.
+
+## Aşama 0 sonuçları (9 Aralık 2026, Windows, Node 22)
+
+1. **`npm pack` bugünkü haliyle işe yaramaz:** tarball yalnız `src` içeriyor (`dist` yok), `@ro/*` bağımlılıkları npm'de yok. Çözüm: tek dosyalık derleme (esbuild), iç paketler içine gömülür; `@remotion/*` dış bağımlılık kalır.
+2. **Önceden derlenmiş Remotion paketi çalışıyor:** `bundle({ outDir })` ile bir kez derlenen klasör, şablon derlemesi olmadan `serveUrl` olarak verildi ve sessiz geri sayım videosu üretildi (`scripts/spike-prebundle.mts`; 3,7 MB mp4). Yani şablonlar **yayın öncesi derlenip pakete konabilir**.
+3. **Paket boyutu:** derlenmiş klasör 47 MB; bunun ~14 MB'ı `.map` dosyası (yayında atılır), 3 MB `public/` (ses efektleri).
+4. **Sesli videolar:** ses dosyaları pakete değil çalışma kopyasına yazılmalı. Deneme her render için paketi kopyalıyor (`cpSync`); sesli akış (`public/tts/...` yolu) sonraki adımda bu kopyaya yönlendirilecek.
+5. **İlk çalıştırmada Chrome Headless Shell (131 MB) iniyor:** belgede ve `doctor`'da belirtilecek.
+
+Sıradaki adım: `scripts/build-sdk.mjs` ile `dist/` üretmek (esbuild + önceden derlenmiş Remotion paketi), sonra `npm pack` → boş klasör → video.
