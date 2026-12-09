@@ -10,3 +10,4 @@ export { installWhisper } from './setup.js';
 export { GoogleProvider, parseGoogleVoice, GOOGLE_DEFAULT_VOICES, type GoogleOptions } from './google.js';
 export { voiceRouter, type RouterOptions } from './router.js';
 export { bestOfN, whisperJudge, type BestOfOptions, type Judge } from './best-of.js';
+export { ChatterboxProvider, chatterboxDir, chatterboxPython, chatterboxReference, type ChatterboxOptions } from './chatterbox.js';

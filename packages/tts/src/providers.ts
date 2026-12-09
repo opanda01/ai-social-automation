@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
+import { ChatterboxProvider, chatterboxDir } from './chatterbox.js';
 import { GoogleProvider } from './google.js';
 import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
@@ -64,11 +65,26 @@ export class PiperProvider implements TtsProvider {
 
 export type ProviderFactory = (voiceId: string | null) => TtsProvider;
 
+/** One Chatterbox server per voice name, so the model stays loaded between videos. */
+const chatterboxVoices = new Map<string, ChatterboxProvider>();
+function sharedChatterbox(voiceId: string | null): ChatterboxProvider {
+  const name = voiceId ?? 'reference';
+  if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error(`Invalid voice id "${name}" (letters, digits, - and _ only)`);
+  let p = chatterboxVoices.get(name);
+  if (!p) {
+    // Voice "bob" clones <cache>/chatterbox/bob.wav; no name uses CHATTERBOX_REFERENCE or reference.wav
+    p = new ChatterboxProvider({ voiceId: name, publishable: process.env.CHATTERBOX_PUBLISHABLE === 'true', ...(voiceId ? { reference: join(chatterboxDir(), `${voiceId}.wav`) } : {}) });
+    chatterboxVoices.set(name, p);
+  }
+  return p;
+}
+
 const PROVIDERS = new Map<string, ProviderFactory>([
   ['piper', (v) => new PiperProvider(v ?? undefined)],
   ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
   ['http', (v) => new HttpProvider(v ?? undefined)],
   ['google', (v) => new GoogleProvider(v)],
+  ['chatterbox', sharedChatterbox],
 ]);
 
 /** Adds (or replaces) a voice provider. */
