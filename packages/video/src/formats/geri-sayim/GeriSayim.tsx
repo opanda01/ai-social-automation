@@ -1,5 +1,6 @@
 import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
+import { Backdrop } from '../../components/Backdrop';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FPS, SAFE, W } from '../../layout';
 import { theme, themeVars } from '../../themes/mantik-bulmacalari';
@@ -29,6 +30,7 @@ export const GeriSayim: React.FC<GeriSayimProps> = (p) => {
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ ...themeVars(p.theme), background: theme.bg, fontFamily: theme.font, color: theme.text }}>
+      <Backdrop backdrop={p.backdrop} bg={theme.bg} />
       <SoundTrack p={p} t={t} fps={fps} />
 
       <CountdownBar frame={frame} rt={rt} total={countdownOf(r)} closing={closing} />

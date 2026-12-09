@@ -40,9 +40,120 @@ await createVideo({ puzzle: 'liar', voice: 'my-tts', out: 'video.mp4' });
 
 Voiced videos need word timing: run `npm run tts:kurulum` once in the cloned project.
 
+## Google voices (HTTP, no SDK)
+
+```js
+import { createStudio, registerVoice, GoogleProvider } from '@ro/sdk';
+
+// GOOGLE_API_KEY in the environment is enough: voice: 'google' works as is.
+// Or choose the voice and options yourself:
+registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey: process.env.MY_KEY, baseSpeed: 1.1 }));
+```
+
+- Enable the Cloud Text-to-Speech API for the key. The key is sent in a header and masked in errors.
+- Without a voice name, the script's language picks one (`tr-TR-Wavenet-C`, `en-US-Wavenet-D`). `Voice@-3` lowers the pitch by 3 semitones: one voice, two characters.
+- Only Standard, WaveNet and Chirp 3 HD voices are accepted (they have a free monthly quota). `allowAnyVoice: true` lifts that.
+- The same line, voice and speed is answered from a cache folder and is not counted again.
+- The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
+
+## Your own voice (Chatterbox, local and free)
+
+[Chatterbox](https://github.com/resemble-ai/chatterbox) clones a voice from a short recording and runs on your computer. Use **only your own voice**,
+or one you have the right to clone. Audio made with it carries an inaudible watermark.
+
+```bash
+npx social-inter-box voice setup chatterbox --reference my-voice.wav   # several GB, once
+npx social-inter-box doctor                                            # checks Python, GPU, reference
+```
+
+The reference is 10-20 seconds of your clean speech as a WAV file. Then:
+
+```js
+await createVideo({ puzzle: 'countdown', language: 'tr', voice: 'chatterbox', out: 'video.mp4' });
+```
+
+- Setup makes its own Python environment (3.10-3.12 must be installed) in the work folder. It installs the CUDA build of torch when it finds an NVIDIA GPU, and Chatterbox from GitHub when `git` exists (newest model, v3) or from PyPI (v2).
+  Already have an environment? Set `CHATTERBOX_PYTHON` and `CHATTERBOX_REFERENCE` instead.
+- A Python server loads the model once (about a minute) and stays up between lines and videos; it closes itself after 10 minutes idle (`idleMs`), freeing the GPU.
+  Tested on an RTX 2060: a short Turkish line takes about 5 s. On a CPU it works but is very slow.
+- **Publishing is your decision:** videos are marked not publishable unless you say so: `new ChatterboxProvider({ publishable: true })`, or `CHATTERBOX_PUBLISHABLE=true` for the named voice.
+- Several voices: `voice: 'chatterbox'` uses the reference above; a voice id such as `bob` uses `<home>/cache/chatterbox/bob.wav`.
+- The model has no speed control, so speed is applied to the audio afterwards (`baseSpeed`).
+- Every take is a little different. If a hook line comes out a few hundredths too long ("does not fit 2.5 s"), wrap the voice: `bestOfN(new ChatterboxProvider(), { n: 3 })`, or shorten the line.
+
+## Different voices for different characters
+
+```js
+import { voiceRouter, bestOfN, GoogleProvider, registerVoice } from '@ro/sdk';
+
+registerVoice('duo', () =>
+  voiceRouter({
+    default: new GoogleProvider('en-US-Wavenet-D'),
+    speakers: { mia: new GoogleProvider('en-US-Wavenet-F'), tom: bestOfN(myCloneVoice, { n: 3 }) },
+  }),
+);
+```
+The speaker is the scene's `who` / `from` prop (chat and quiz formats). Spending is counted for the provider that really voices
+each line. A router is publishable only if every voice in it is.
+
+`bestOfN(provider, { n })` voices each line n times and keeps the clearest take (a speech recognizer counts the understood words; ties go to the
+length closest to the median). It suits voices that sometimes stumble. Each take is a paid call, and the budget counts all of them.
+Give your own `judge(text, wavFile, ctx)` to score takes differently. Wrap single voices, not a router.
+
+## Spending limits
+
+`createStudio` is `createVideo` with settings for every video. Give it a budget and a paid voice is checked **before** it is
+called and written down **after** it succeeds. Free and local voices always pass.
+
+```js
+import { createStudio } from '@ro/sdk';
+
+const studio = createStudio({
+  home: './work',
+  budget: {
+    monthlyUsd: 5,                       // all paid calls together
+    unitLimits: { 'my-tts': 800_000 },   // characters per month for one provider (keeps a free quota safe)
+    timezone: 'Europe/Istanbul',         // the month ends at midnight there (default UTC)
+    onWarning: (m) => console.warn(m),   // once per month at 80%
+  },
+});
+await studio.createVideo({ puzzle: 'liar', voice: 'my-tts', out: 'video.mp4' }); // throws BudgetExceededError / UnitLimitError
+```
+
+A provider reports its price with an optional `estimateUsd(chars)` method. Usage is kept in `<home>/cache/usage.json`;
+pass your own `ledger` (see `UsageLedger`) to keep it in a database. A broken usage file stops the call instead of resetting the count.
+
 ## Not included yet
 Publishing, scheduling and approval are not part of the library. Use `npm start` for the full automation.
 
 ## Licenses
 Rendering uses [Remotion](https://remotion.dev), which has its own license terms. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). You are responsible for the content you publish.
+
+## Background pictures
+
+Put a picture behind any video. Give exactly one of `prompt`, `query` or `file`:
+
+```ts
+import { createStudio, GeminiImages } from 'social-inter-box';
+
+const studio = createStudio({
+  budget: { monthlyUsd: 5 },
+  images: { generate: new GeminiImages() }, // paid; you must choose it
+  // search defaults to OpenverseImages (free, no key); PexelsImages needs PEXELS_API_KEY
+});
+
+const v = await studio.createVideo({
+  puzzle: 'liar', language: 'en',
+  background: { query: 'misty mountain lake', dim: 0.55 }, // or { prompt: '…' } or { file: 'me.jpg' }
+  out: 'video.mp4',
+});
+v.credits;      // lines your licences ask you to show, e.g. the CC BY credit
+v.aiGenerated;  // true when a model drew it: the platform's AI label applies
+```
+
+- **Cost.** Generated pictures count against the budget (unit `images`, default 30 a month for Gemini). The same prompt is answered from the cache and costs nothing. Searching is free.
+- **Licences.** Openverse is limited to CC0, public domain and CC BY by default; the credit is returned in `credits`. A picture whose terms do not allow publishing makes `publishable` false.
+- **Long phrases.** A search that finds nothing is retried with the first 3, 2 and 1 words.
+- **Not included.** Google's Programmable Search image API is closed to new customers and ends on 2027-01-01, so it is not offered.
+- **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.

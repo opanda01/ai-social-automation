@@ -7,9 +7,15 @@ import { ROOT } from '@ro/tts';
 
 const VIDEO_DIR = join(ROOT, 'packages', 'video');
 let bundled: Promise<string> | undefined;
+/** The library points this at a pre-built bundle so templates are never compiled on the user's machine. */
+let prebuilt: string | undefined;
+export function usePrebuiltBundle(dir: string | undefined): void {
+  prebuilt = dir;
+}
 
 /** Webpack paketi süreç başına bir kez hazırlanır (her render'da yeniden paketlemek dakikalar alır). */
 function serveUrl(): Promise<string> {
+  if (prebuilt) return Promise.resolve(prebuilt);
   bundled ??= bundle({
     entryPoint: join(VIDEO_DIR, 'src', 'index.ts'),
     rootDir: VIDEO_DIR,
@@ -21,7 +27,7 @@ function serveUrl(): Promise<string> {
 export async function renderScript(script: Script, outMp4: string, coverPng?: string, onProgress?: (p: number) => void): Promise<void> {
   const id = formatDefinition(script.formatId).composition;
   // The bundle holds a copy of public/: voice files made after bundling need a new one
-  if (script.scenes.some((s) => s.audio)) bundled = undefined;
+  if (!prebuilt && script.scenes.some((s) => s.audio)) bundled = undefined;
   const url = await serveUrl();
   const inputProps = script as unknown as Record<string, unknown>;
   // calculateMetadata şemayı doğrular: kurallara uymayan senaryo burada durur

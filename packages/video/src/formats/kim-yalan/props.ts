@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BackdropSchema } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { sec } from '../../layout';
 
@@ -7,6 +8,7 @@ export const KimYalanProps = z
   .object({
     lang: z.enum(['tr', 'en']).optional(),
     theme: ThemeNameSchema.optional(),
+    backdrop: BackdropSchema.optional(),
     puzzle: z.object({
       question: z.string().max(40),
       names: z.array(z.string().max(12)).min(3).max(4),
