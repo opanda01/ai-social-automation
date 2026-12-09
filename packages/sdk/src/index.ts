@@ -13,7 +13,7 @@ import { silentScript } from '@ro/production/silent';
 import { CACHE, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, speakerOf, toSpoken, voiceScript, type SynthContext, type TtsProvider } from '@ro/tts';
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 
-export { registerProvider as registerVoice, GoogleProvider, bestOfN, voiceRouter, whisperJudge, type GoogleOptions, type Judge, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
+export { registerProvider as registerVoice, ChatterboxProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
 
@@ -42,6 +42,11 @@ function prepareRuntime(home?: string): void {
   configurePaths({ root: base, cache: join(base, 'cache'), videoPublic: join(bundle, 'public') });
   usePrebuiltBundle(bundle);
   preparedHome = base;
+}
+
+/** Point the library at a work folder (what createVideo does on first use). For tools such as the command line. */
+export function useHome(home?: string): void {
+  prepareRuntime(home);
 }
 
 export interface CreateVideoOptions {

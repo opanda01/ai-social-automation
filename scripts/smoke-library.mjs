@@ -25,7 +25,7 @@ try {
   // 1) types: a consumer's TypeScript compiles against the shipped .d.ts
   writeFileSync(
     join(app, 'use.ts'),
-    `import { GoogleProvider, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
+    `import { ChatterboxProvider, GoogleProvider, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
 const o: CreateVideoOptions = { puzzle: 'liar', out: 'x.mp4' };
 const p: TtsProvider = { id: 'x', voiceId: 'x', license: 'x', publishable: false, synthesize: async () => {} };
 registerVoice('x', () => p);
@@ -35,9 +35,13 @@ void studio.createVideo(o);
 void studio.budget?.ledger.total('2026-12');
 void voiceRouter({ default: bestOfN(p, { n: 2, judge: async () => 1 }), speakers: { a: p } });
 void new GoogleProvider('en-US-Wavenet-D', { apiKey: 'k' }).estimateUsd(10);
+void new ChatterboxProvider({ reference: 'me.wav', publishable: true }).close();
 `,
   );
   run(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2022', 'use.ts'], app);
+
+  // 1b) the command line starts and its checks pass on a clean machine
+  run(process.execPath, [join(app, 'node_modules', 'social-inter-box', 'dist', 'cli.js'), 'doctor', '--home', join(app, '.sib-doctor')], app);
 
   // 2) a real video
   writeFileSync(

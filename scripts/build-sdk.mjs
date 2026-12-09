@@ -30,8 +30,9 @@ const keepExternal = {
   },
 };
 await build({
-  entryPoints: [join(root, 'packages/sdk/src/index.ts')],
-  outfile: join(out, 'dist', 'index.js'),
+  entryPoints: [join(root, 'packages/sdk/src/index.ts'), join(root, 'packages/sdk/src/cli.ts')],
+  outdir: join(out, 'dist'),
+  splitting: true,
   bundle: true,
   platform: 'node',
   format: 'esm',
@@ -39,6 +40,8 @@ await build({
   plugins: [keepExternal],
   logLevel: 'warning',
 });
+
+cpSync(join(root, 'packages/tts/python'), join(out, 'dist', 'python'), { recursive: true });
 
 // 2) The templates (compiled here, copied by the library into the user's folder at first use)
 const video = join(root, 'packages', 'video');
@@ -76,6 +79,7 @@ writeFileSync(
       license: 'MIT',
       type: 'module',
       main: './dist/index.js',
+      bin: { 'social-inter-box': './dist/cli.js' },
       types: './dist/index.d.ts',
       exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
       files: ['dist', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],

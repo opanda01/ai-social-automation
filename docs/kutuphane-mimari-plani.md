@@ -224,3 +224,13 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - [x] Paketlenmiş sürümde (router + bestOfN + sayım) duman testinden geçti; tipler güncel.
 - [ ] Chatterbox (Aşama 3), gerçek Google anahtarıyla elle duman testi.
 - Not: `voice-plan` artık `google`'ı yer tutucu saymıyor (ElevenLabs yer tutucu olarak kaldı, kütüphaneye girmeyecek).
+
+## Aşama 3 ilerlemesi (Chatterbox)
+- [x] `chatterbox-server.py`: model bir kez yüklenir, JSON-satır protokolü, yanlış satır sunucuyu düşürmez, kütüphane çıktıları stderr'e gider.
+- [x] `ChatterboxProvider`: kalıcı yan süreç, tek tek sıra, çökme sonrası yeniden başlatma, boşta kapanma (10 dk), başlatma/satır zaman aşımı, süreci canlı tutma/bırakma (`ref`/`unref`), hız `atempo` ile, `publishable` varsayılan **false**.
+- [x] `setupChatterbox` (venv, CUDA torch, GitHub/PyPI), `chatterboxDoctor`, komut satırı `social-inter-box doctor` ve `voice setup chatterbox`.
+- [x] **Gerçek donanımda denendi (RTX 2060, torch 2.6 cu124):** sunucu doğrudan; ve paketlenmiş kütüphane + boş proje + gerçek klon sesle Türkçe video (3,4 MB).
+- Bulgu: PyPI'deki `chatterbox-tts 0.1.7` yalnız v2 modelini içeriyor; v3 GitHub sürümünde. Sunucu `t3_model` desteğini algılayıp yoksa varsayılana düşüyor; kurulum git varsa GitHub'dan kuruyor.
+- Bulgu: Chatterbox her denemede farklı uzunluk üretiyor; hattın 2 denemelik kanca sığdırması bazen yetmiyor (kanca 2,66 sn). Çözüm adayları: `bestOfN`, kanca sığdırma denemesini artırmak (Aşama 6'da formatlarla birlikte).
+- [ ] `setupChatterbox` gerçek bir temiz makinede/ortamda baştan sona denenmedi (mevcut venv kullanıldı; birim testi yok çünkü GB'larca indirir).
+- [ ] Referans ses kaydı için yardımcı komut (`voice record`), `~/chatterbox/kaydet.py` benzeri.

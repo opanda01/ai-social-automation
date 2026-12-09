@@ -56,6 +56,31 @@ registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey:
 - The same line, voice and speed is answered from a cache folder and is not counted again.
 - The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
 
+## Your own voice (Chatterbox, local and free)
+
+[Chatterbox](https://github.com/resemble-ai/chatterbox) clones a voice from a short recording and runs on your computer. Use **only your own voice**,
+or one you have the right to clone. Audio made with it carries an inaudible watermark.
+
+```bash
+npx social-inter-box voice setup chatterbox --reference my-voice.wav   # several GB, once
+npx social-inter-box doctor                                            # checks Python, GPU, reference
+```
+
+The reference is 10-20 seconds of your clean speech as a WAV file. Then:
+
+```js
+await createVideo({ puzzle: 'countdown', language: 'tr', voice: 'chatterbox', out: 'video.mp4' });
+```
+
+- Setup makes its own Python environment (3.10-3.12 must be installed) in the work folder. It installs the CUDA build of torch when it finds an NVIDIA GPU, and Chatterbox from GitHub when `git` exists (newest model, v3) or from PyPI (v2).
+  Already have an environment? Set `CHATTERBOX_PYTHON` and `CHATTERBOX_REFERENCE` instead.
+- A Python server loads the model once (about a minute) and stays up between lines and videos; it closes itself after 10 minutes idle (`idleMs`), freeing the GPU.
+  Tested on an RTX 2060: a short Turkish line takes about 5 s. On a CPU it works but is very slow.
+- **Publishing is your decision:** videos are marked not publishable unless you say so: `new ChatterboxProvider({ publishable: true })`, or `CHATTERBOX_PUBLISHABLE=true` for the named voice.
+- Several voices: `voice: 'chatterbox'` uses the reference above; a voice id such as `bob` uses `<home>/cache/chatterbox/bob.wav`.
+- The model has no speed control, so speed is applied to the audio afterwards (`baseSpeed`).
+- Every take is a little different. If a hook line comes out a few hundredths too long ("does not fit 2.5 s"), wrap the voice: `bestOfN(new ChatterboxProvider(), { n: 3 })`, or shorten the line.
+
 ## Different voices for different characters
 
 ```js

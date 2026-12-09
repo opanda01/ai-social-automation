@@ -62,6 +62,59 @@ export class GoogleProvider implements TtsProvider {
   synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
 }
 
+export interface ChatterboxOptions {
+  /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
+  reference?: string;
+  /** Python with Chatterbox installed. Default: CHATTERBOX_PYTHON, then the one `voice setup` made. */
+  python?: string;
+  device?: 'auto' | 'cuda' | 'mps' | 'cpu';
+  /** Multilingual model, e.g. 'v3'. */
+  model?: string;
+  /** You confirm audio made with this voice may be published. Default false. */
+  publishable?: boolean;
+  voiceId?: string;
+  /** Speaking rate applied to the audio. Default 1. */
+  baseSpeed?: number;
+  exaggeration?: number;
+  cfgWeight?: number;
+  temperature?: number;
+  /** Close the server (frees the GPU) after this long without work. Default 10 minutes; 0 keeps it open. */
+  idleMs?: number;
+  startTimeoutMs?: number;
+  lineTimeoutMs?: number;
+  log?: (message: string) => void;
+}
+/** Your own voice, cloned locally with Chatterbox. A Python server loads the model once and stays up between lines. */
+export class ChatterboxProvider implements TtsProvider {
+  constructor(options?: ChatterboxOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  prepare(): Promise<void>;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<void>;
+  /** Stop the server (frees the GPU). */
+  close(): Promise<void>;
+}
+export interface Check {
+  name: string;
+  ok: boolean;
+  /** A problem that does not stop you. */
+  warn?: boolean;
+  detail: string;
+}
+export interface SetupOptions {
+  log?: (message: string) => void;
+  /** WAV of your own voice to copy into place. */
+  reference?: string;
+  /** Install the CPU build of torch even if a GPU exists. */
+  cpu?: boolean;
+}
+/** Makes a Python environment for Chatterbox (several GB). Same as: npx social-inter-box voice setup chatterbox */
+export function setupChatterbox(options?: SetupOptions): Promise<void>;
+/** Checks what Chatterbox needs, without loading the model. */
+export function chatterboxDoctor(options?: { python?: string; reference?: string }): Promise<Check[]>;
+
 /** Scores one take: higher is better. */
 export type Judge = (text: string, wavFile: string, ctx: SynthContext) => Promise<number>;
 /** Counts the words a speech recognizer understood (needs the whisper install). */
@@ -178,3 +231,6 @@ export interface Studio {
 }
 /** The same video maker with settings for every video: work folder and spending limits. */
 export function createStudio(options?: StudioOptions): Studio;
+
+/** Point the library at a work folder (createVideo does this on first use). */
+export function useHome(home?: string): void;
