@@ -199,4 +199,10 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 4. **Sesli videolar:** ses dosyaları pakete değil çalışma kopyasına yazılmalı. Deneme her render için paketi kopyalıyor (`cpSync`); sesli akış (`public/tts/...` yolu) sonraki adımda bu kopyaya yönlendirilecek.
 5. **İlk çalıştırmada Chrome Headless Shell (131 MB) iniyor:** belgede ve `doctor`'da belirtilecek.
 
-Sıradaki adım: `scripts/build-sdk.mjs` ile `dist/` üretmek (esbuild + önceden derlenmiş Remotion paketi), sonra `npm pack` → boş klasör → video.
+6. **Uçtan uca doğrulandı (sessiz video):** `npm run build:sdk` → `npm pack` (7,3 MB, açılmış 26 MB) → boş klasörde `npm install` → `createVideo({ puzzle: 'countdown' })` 3 MB mp4 üretti (ilk çalıştırma ~55 sn, Chrome indirmesi dahil).
+   - Remotion `bundle.js.map` dosyasını okuyor; yalnız o kalır, diğer `.map` dosyaları atılır.
+   - Derlenmiş kod 76 KB; dış bağımlılıklar: `@remotion/bundler`, `@remotion/renderer`, `@remotion/install-whisper-cpp`, `zod`, `@anthropic-ai/sdk` (sonuncusu LLM sağlayıcısını import eden koddan geliyor; Aşama 1'de isteğe bağlı yapılacak).
+
+**Henüz denenmeyenler:** sesli video (Piper/whisper kurulumu paket içinden), `.d.ts` tip dosyaları, Linux/macOS, CI duman testi.
+
+Sıradaki adım: bu denemeyi CI'a duman testi olarak koymak, sonra Aşama 1 (`createStudio`, `UsageLedger`).

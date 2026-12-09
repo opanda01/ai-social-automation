@@ -47,7 +47,7 @@ await bundle({ entryPoint: join(video, 'src', 'index.ts'), rootDir: video, publi
 const drop = (dir) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) drop(join(dir, e.name));
-    else if (e.name.endsWith('.map')) rmSync(join(dir, e.name));
+    else if (e.name.endsWith('.map') && e.name !== 'bundle.js.map') rmSync(join(dir, e.name));
   }
 };
 drop(tpl);
