@@ -17,6 +17,6 @@ export function geriSayimFromScript(input: unknown): GeriSayimProps {
     // Seslendirildiyse müzik düzeyi seslendirme adımında hesaplanır (konuşmanın ~20 dB altı)
     ...(s.voice ? { musicVolume: s.voice.musicVolume } : {}),
     narration,
-    lang: s.lang, theme: s.theme,
+    lang: s.lang, theme: s.theme, backdrop: s.backdrop,
   });
 }

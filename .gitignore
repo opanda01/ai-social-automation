@@ -20,3 +20,6 @@ recordings/
 
 # library build output
 packages/sdk/release/
+
+# pictures the library fetched for backdrops
+packages/video/public/backdrops/

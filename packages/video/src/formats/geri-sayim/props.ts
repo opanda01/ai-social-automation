@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BackdropSchema } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { sec } from '../../layout';
 
@@ -30,6 +31,7 @@ export type Round = z.infer<typeof Round>;
 export const GeriSayimProps = z.object({
   lang: z.enum(['tr', 'en']).optional(),
   theme: ThemeNameSchema.optional(),
+  backdrop: BackdropSchema.optional(),
   rounds: z
     .array(Round)
     .length(3)

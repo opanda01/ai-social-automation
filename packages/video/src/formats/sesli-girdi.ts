@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BackdropSchema } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 
 /**
@@ -10,6 +11,7 @@ import { ThemeNameSchema } from '@ro/pipeline/themes';
 export const SesliGirdi = z.object({
   lang: z.enum(['tr', 'en']).optional(),
   theme: ThemeNameSchema.optional(),
+  backdrop: BackdropSchema.optional(),
   formatId: z.string(),
   closing: z.string().optional(),
   scenes: z.array(

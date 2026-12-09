@@ -1,5 +1,6 @@
 import { LangContext, STRINGS, useStrings } from '../../strings';
 import React from 'react';
+import { Backdrop } from '../../components/Backdrop';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
 import { FPS, SAFE } from '../../layout';
@@ -49,6 +50,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
     <LangContext.Provider value={p.lang ?? 'tr'}>
     <Tema.Provider value={{ T, cizim }}>
     <AbsoluteFill style={{ ...storyThemeVars(p.theme), background: T.bg, color: T.text, fontFamily: T.font }}>
+      <Backdrop backdrop={p.backdrop} bg={T.bg} />
       <Audio src={staticFile('sfx/psy-mit-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
       {p.scenes.map((sc, i) => (
         <Sequence key={sc.id} from={t.scenes[i]!.from} durationInFrames={t.scenes[i]!.dur} layout="none">

@@ -6,6 +6,8 @@ import { loadFont } from '@remotion/google-fonts/Nunito';
 import { FPS, SAFE, W } from '../../layout';
 import { IFADELER, Karakter, type Kim } from '../../characters/Karakter';
 import { sceneMinSec } from '@ro/pipeline/formats/mesajlasma';
+import { BackdropSchema } from '@ro/pipeline/script';
+import { Backdrop } from '../../components/Backdrop';
 import { CHAT_THEMES, ThemeNameSchema, cssColors } from '@ro/pipeline/themes';
 
 const { fontFamily } = loadFont('normal', { weights: ['600', '800'], subsets: ['latin', 'latin-ext'] });
@@ -25,6 +27,7 @@ export const MesajlasmaGirdi = z.object({
   formatId: z.literal('mesajlasma'),
   lang: z.enum(['tr', 'en']).optional(),
   theme: ThemeNameSchema.optional(),
+  backdrop: BackdropSchema.optional(),
   scenes: z.array(
     z.object({
       id: z.string(),
@@ -82,6 +85,7 @@ export const Mesajlasma: React.FC<MesajlasmaGirdi> = (input) => {
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ ...chatThemeVars(p.theme), background: C.bg, fontFamily, color: C.ink }}>
+      <Backdrop backdrop={p.backdrop} bg={C.bg} />
       <Audio src={staticFile('sfx/cift-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, total - 15, total - 1], [0.6, 1, 1, 0], clamp)} />
       {p.scenes.map((sc, i) => (
         <Sequence key={sc.id} from={Math.round(sc.startSec * fps)} durationInFrames={Math.max(1, Math.round(sc.durationSec * fps))} layout="none">

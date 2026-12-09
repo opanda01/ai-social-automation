@@ -8,7 +8,7 @@ export function kimYalanFromScript(input: unknown): KimYalanProps {
   const kanca = s.scenes.find((sc) => sc.id === 'kanca');
   if (!kanca) throw new Error('kanca sahnesi yok');
   const narration = narrationOf(s);
-  return KimYalanProps.parse({ puzzle: kanca.props.puzzle, ...(s.voice ? { musicVolume: s.voice.musicVolume } : {}), narration, lang: s.lang, theme: s.theme });
+  return KimYalanProps.parse({ puzzle: kanca.props.puzzle, ...(s.voice ? { musicVolume: s.voice.musicVolume } : {}), narration, lang: s.lang, theme: s.theme, backdrop: s.backdrop });
 }
 
 /** Studio önizlemesi için örnek (tek çözümlü: suçlu ve yalancı Ayşe). */

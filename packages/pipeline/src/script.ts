@@ -20,6 +20,24 @@ export const VoiceInfoSchema = z.object({
 });
 export type VoiceInfo = z.infer<typeof VoiceInfoSchema>;
 
+/**
+ * A picture behind the whole video (a photo or an illustration), dimmed so the text stays readable.
+ * `src` is a file inside the template bundle's public folder; the library puts the picture there.
+ */
+export const BackdropSchema = z.object({
+  src: z
+    .string()
+    .regex(/^[\w][\w./-]*$/, 'a relative path inside public/')
+    .refine((s) => !s.split('/').includes('..'), 'no ".." in the path'),
+  /** How much of the page colour covers the picture (0 = none, 0.9 = almost hidden). Default 0.6. */
+  dim: z.number().min(0).max(0.9).default(0.6),
+  /** Credit line, when the licence asks for one. */
+  credit: z.string().optional(),
+  /** Made by an AI model (for the platform's AI label). */
+  aiGenerated: z.boolean().optional(),
+});
+export type Backdrop = z.infer<typeof BackdropSchema>;
+
 export const SceneSchema = z.object({
   id: z.string(),
   /** Remotion şablonundaki sahne bileşeni (ör. "hook-question", "chart-bar", "chat-bubble"). */
@@ -54,6 +72,8 @@ export const ScriptSchema = z
     lang: z.enum(['tr', 'en']).optional(),
     /** Color theme of the puzzle templates (default: classic). */
     theme: ThemeNameSchema.optional(),
+    /** A picture behind the video; optional. */
+    backdrop: BackdropSchema.optional(),
     title: z.string(),
     hookType: z.enum(['question', 'myth-bust', 'pov', 'stat', 'challenge', 'cliffhanger', 'contrast']),
     hookText: z.string().describe('İlk 2 saniyede söylenen/yazan cümle'),

@@ -1,5 +1,6 @@
 import { LangContext, useLang, useStrings } from '../../strings';
 import React from 'react';
+import { Backdrop } from '../../components/Backdrop';
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { Script } from '@ro/pipeline/script';
 import { FPS, SAFE, W } from '../../layout';
@@ -37,6 +38,7 @@ export const PsyStory: React.FC<Script> = (p) => {
     <LangContext.Provider value={p.lang ?? 'tr'}>
     <AbsoluteFill style={{ ...storyThemeVars(p.theme), background: T.paper, color: T.ink, fontFamily: T.body }}>
       <Paper />
+      <Backdrop backdrop={p.backdrop} bg={T.paper} />
       <Audio src={staticFile('sfx/psy-lir-dongu.wav')} loop volume={(f) => musicVolume * interpolate(f, [0, 8, t.total - 20, t.total - 1], [0.6, 1, 1, 0], clamp)} />
 
       {p.scenes.map((sc, i) => {
