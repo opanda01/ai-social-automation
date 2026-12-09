@@ -11,3 +11,4 @@ export { GoogleProvider, parseGoogleVoice, GOOGLE_DEFAULT_VOICES, type GoogleOpt
 export { voiceRouter, type RouterOptions } from './router.js';
 export { bestOfN, whisperJudge, type BestOfOptions, type Judge } from './best-of.js';
 export { ChatterboxProvider, chatterboxDir, chatterboxPython, chatterboxReference, type ChatterboxOptions } from './chatterbox.js';
+export { setupChatterbox, chatterboxDoctor, findPython, type Check, type SetupOptions } from './chatterbox-setup.js';
