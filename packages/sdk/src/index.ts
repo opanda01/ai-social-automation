@@ -10,9 +10,11 @@ import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
 import { silentScript } from '@ro/production/silent';
-import { configurePaths, installWhisper, normalizeVideoLoudness, providerFor, voiceScript } from '@ro/tts';
+import { CACHE, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, toSpoken, voiceScript, type TtsProvider } from '@ro/tts';
+import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 
 export { registerProvider as registerVoice, type TtsProvider } from '@ro/tts';
+export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
 
 const PUZZLES = { countdown: 'geri-sayim', liar: 'kim-yalan-soyluyor' } as const;
@@ -86,7 +88,25 @@ export function buildScript(o: Omit<CreateVideoOptions, 'out'>): Script {
   return o.theme ? { ...script, theme: ThemeNameSchema.parse(o.theme) } : script;
 }
 
-export async function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> {
+/** Counts what a voice provider is really asked to say (a hook that is too long is voiced again). */
+function counting(p: TtsProvider): { provider: TtsProvider; chars: () => number } {
+  let n = 0;
+  const provider: TtsProvider = {
+    id: p.id,
+    voiceId: p.voiceId,
+    license: p.license,
+    publishable: p.publishable,
+    ...(p.estimateUsd ? { estimateUsd: p.estimateUsd.bind(p) } : {}),
+    ...(p.prepare ? { prepare: p.prepare.bind(p) } : {}),
+    synthesize: async (text, outWav, speed) => {
+      await p.synthesize(text, outWav, speed);
+      n += [...text].length; // counted after success: a failed call is not billed
+    },
+  };
+  return { provider, chars: () => n };
+}
+
+async function makeVideo(o: CreateVideoOptions, budget?: Budget): Promise<CreatedVideo> {
   prepareRuntime(o.home);
   const out = resolve(o.out);
   if (!out.endsWith('.mp4')) throw new Error('"out" must end in .mp4');
@@ -96,10 +116,16 @@ export async function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> 
   let script = silentScript(input);
   let issues: string[] = [];
   if (o.voice && o.voice !== 'none') {
+    const base = providerFor(o.voice, o.voiceId ?? null);
+    // Ask before anything is downloaded or spoken
+    const planned = input.scenes.reduce((n, sc) => n + [...toSpoken(sc.voiceover, input.lang ?? 'tr')].length, 0);
+    await budget?.check({ provider: base.id, unit: 'chars', units: planned, estimateUsd: base.estimateUsd?.(planned) ?? 0 });
     await installWhisper(o.log);
     const slug = createHash('sha256').update(out).digest('hex').slice(0, 12);
-    const voiced = await voiceScript({ script: input, niche: 'library', slug, provider: providerFor(o.voice, o.voiceId ?? null), musicFile: format.music });
+    const { provider, chars } = counting(base);
+    const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music });
     ({ script, issues } = voiced);
+    await budget?.record({ provider: base.id, unit: 'chars', units: chars(), usd: base.estimateUsd?.(chars()) ?? 0 });
   }
 
   mkdirSync(dirname(out), { recursive: true });
@@ -111,4 +137,34 @@ export async function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> 
     rmSync(raw, { force: true });
   }
   return { path: out, script, publishable: script.voice!.publishable && !issues.length, issues };
+}
+
+/** One video from the options (no spending limits; use createStudio for those). */
+export function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> {
+  return makeVideo(o);
+}
+
+export interface StudioOptions {
+  /** Work folder (see CreateVideoOptions.home). */
+  home?: string;
+  /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
+  budget?: BudgetOptions;
+}
+
+export interface Studio {
+  createVideo(o: CreateVideoOptions): Promise<CreatedVideo>;
+  /** Present when `budget` was given: ask `budget.ledger.total(...)` what was spent. */
+  budget?: Budget;
+}
+
+/**
+ * The same video maker with settings that apply to every video: work folder and spending limits.
+ * A paid voice is checked against the limits before it is called and written down after it succeeds.
+ */
+export function createStudio(opts: StudioOptions = {}): Studio {
+  const budget = opts.budget ? new Budget({ ...opts.budget, ledger: opts.budget.ledger ?? new FileLedger(() => join(CACHE, 'usage.json')) }) : undefined;
+  return {
+    createVideo: (o) => makeVideo({ ...o, home: o.home ?? opts.home }, budget),
+    ...(budget ? { budget } : {}),
+  };
 }

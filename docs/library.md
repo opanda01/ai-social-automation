@@ -40,6 +40,29 @@ await createVideo({ puzzle: 'liar', voice: 'my-tts', out: 'video.mp4' });
 
 Voiced videos need word timing: run `npm run tts:kurulum` once in the cloned project.
 
+## Spending limits
+
+`createStudio` is `createVideo` with settings for every video. Give it a budget and a paid voice is checked **before** it is
+called and written down **after** it succeeds. Free and local voices always pass.
+
+```js
+import { createStudio } from '@ro/sdk';
+
+const studio = createStudio({
+  home: './work',
+  budget: {
+    monthlyUsd: 5,                       // all paid calls together
+    unitLimits: { 'my-tts': 800_000 },   // characters per month for one provider (keeps a free quota safe)
+    timezone: 'Europe/Istanbul',         // the month ends at midnight there (default UTC)
+    onWarning: (m) => console.warn(m),   // once per month at 80%
+  },
+});
+await studio.createVideo({ puzzle: 'liar', voice: 'my-tts', out: 'video.mp4' }); // throws BudgetExceededError / UnitLimitError
+```
+
+A provider reports its price with an optional `estimateUsd(chars)` method. Usage is kept in `<home>/cache/usage.json`;
+pass your own `ledger` (see `UsageLedger`) to keep it in a database. A broken usage file stops the call instead of resetting the count.
+
 ## Not included yet
 Publishing, scheduling and approval are not part of the library. Use `npm start` for the full automation.
 

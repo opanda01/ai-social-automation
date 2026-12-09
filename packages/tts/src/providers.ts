@@ -14,6 +14,8 @@ export interface TtsProvider {
   publishable: boolean;
   /** text → WAV dosyası. speed: 1 normal, 1.1 = %10 hızlı. */
   synthesize(text: string, outWav: string, speed?: number): Promise<void>;
+  /** Optional: estimated cost in USD of voicing this many characters. Free and local providers leave it out (= 0). */
+  estimateUsd?(chars: number): number;
   /** Optional: called with every line before voicing starts, to fail early. */
   prepare?(texts: readonly string[]): Promise<void>;
 }

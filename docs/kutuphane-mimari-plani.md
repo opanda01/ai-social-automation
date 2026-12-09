@@ -209,4 +209,9 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 
 **Henüz denenmeyenler:** Linux/macOS sonuçları (CI'ın ilk çalışmasında görülecek), gerçek ses sağlayıcıları, `@anthropic-ai/sdk`'nın isteğe bağlı yapılması.
 
-Sıradaki adım: Aşama 1 (`createStudio`, `UsageLedger` + `Budget`).
+## Aşama 1 ilerlemesi
+- [x] `UsageLedger` (bellek, dosya), `Budget` (aylık USD tavanı, sağlayıcı başına birim sınırı, %80 uyarısı, saat dilimi) ve testleri.
+- [x] `createStudio({ home, budget })`: ücretli ses önce sorulur, başarılı olunca yazılır. Ses sağlayıcısı isteğe bağlı `estimateUsd(chars)` bildirir.
+- [x] Paketlenmiş sürümde doğrulandı (duman testi karakter sayısının yazıldığını denetliyor).
+- [ ] `ROOT`/`VIDEO_PUBLIC` bağımlılıklarının kalanı (`own-voice` kayıt klasörü vb.) ve `@anthropic-ai/sdk`'nın isteğe bağlı yapılması.
+- [ ] `registerLLM`, `registerFormat`; `registerVoice` ile birlikte `createStudio({ voice })` varsayılanı.

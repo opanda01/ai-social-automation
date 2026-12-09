@@ -10,6 +10,8 @@ export interface TtsProvider {
   publishable: boolean;
   /** Write the spoken text to outWav as a WAV file. speed: 1 is normal. */
   synthesize(text: string, outWav: string, speed?: number): Promise<void>;
+  /** Estimated cost in USD of voicing this many characters. Free and local providers leave it out (= 0). */
+  estimateUsd?(chars: number): number;
   /** Called with every line before voicing starts, to fail early. */
   prepare?(texts: readonly string[]): Promise<void>;
 }
@@ -59,3 +61,65 @@ export function createVideo(options: CreateVideoOptions): Promise<CreatedVideo>;
 export function buildScript(options: Omit<CreateVideoOptions, 'out'>): Script;
 /** Adds (or replaces) a voice provider. */
 export function registerVoice(name: string, factory: (voiceId: string | null) => TtsProvider): void;
+
+export type UsageUnit = 'chars' | 'images' | 'tokens';
+export interface UsageEvent { provider: string; unit: UsageUnit; units: number; usd: number }
+export interface UsageTotal { usd: number; units: number }
+
+/** Where spending is kept. The default is a JSON file; an app can keep it in its own database. */
+export interface UsageLedger {
+  total(month: string, provider?: string): Promise<UsageTotal>;
+  record(month: string, e: UsageEvent): Promise<void>;
+  /** True the first time `key` is seen. */
+  once(key: string): Promise<boolean>;
+}
+
+export class MemoryLedger implements UsageLedger {
+  total(month: string, provider?: string): Promise<UsageTotal>;
+  record(month: string, e: UsageEvent): Promise<void>;
+  once(key: string): Promise<boolean>;
+}
+export class FileLedger implements UsageLedger {
+  constructor(file: string | (() => string));
+  total(month: string, provider?: string): Promise<UsageTotal>;
+  record(month: string, e: UsageEvent): Promise<void>;
+  once(key: string): Promise<boolean>;
+}
+
+export interface BudgetOptions {
+  /** Monthly limit in US dollars for all paid calls together. */
+  monthlyUsd?: number;
+  /** Per-provider monthly limit in its own unit (e.g. characters, to protect a free quota). */
+  unitLimits?: Record<string, number>;
+  /** Warn once per month at this share of the limit. Default 0.8. */
+  warnAt?: number;
+  /** Month boundaries follow this time zone. Default UTC. */
+  timezone?: string;
+  ledger?: UsageLedger;
+  onWarning?: (message: string) => void;
+}
+
+export class Budget {
+  readonly ledger: UsageLedger;
+}
+export class BudgetExceededError extends Error {
+  details: { provider: string; spentUsd: number; estimateUsd: number; limitUsd: number; month: string };
+}
+export class UnitLimitError extends Error {
+  details: { provider: string; used: number; wanted: number; limit: number; month: string };
+}
+/** "YYYY-MM" of `now` in time zone `tz` (default UTC). */
+export function monthKey(now: Date, tz?: string): string;
+
+export interface StudioOptions {
+  /** Work folder (see CreateVideoOptions.home). */
+  home?: string;
+  /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
+  budget?: BudgetOptions;
+}
+export interface Studio {
+  createVideo(options: CreateVideoOptions): Promise<CreatedVideo>;
+  budget?: Budget;
+}
+/** The same video maker with settings for every video: work folder and spending limits. */
+export function createStudio(options?: StudioOptions): Studio;
