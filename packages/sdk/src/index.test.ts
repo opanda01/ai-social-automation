@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BudgetExceededError, MemoryLedger, UnitLimitError, buildScript, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider } from './index.js';
+import { BudgetExceededError, MemoryLedger, UnitLimitError, buildScript, createStudio, createVideo, registerVoice, voiceRouter, type ImageProvider, type TtsProvider } from './index.js';
 
 test('puzzle scripts: same seed gives the same script, themes are applied', () => {
   const a = buildScript({ puzzle: 'liar', seed: 7, theme: 'ocean' });
@@ -66,4 +66,16 @@ test('a router is checked against the limit of the provider that really voices t
   registerVoice('router-test', () => voiceRouter({ default: quota, speakers: { someone: quiet('other-part') } }));
   const studio = createStudio({ budget: { unitLimits: { 'quota-part': 1 }, ledger: new MemoryLedger() } });
   await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'router-test', out: 'never.mp4' }), (e: UnitLimitError) => e.details.provider === 'quota-part');
+});
+
+test('a background picture that costs money is stopped by the budget before anything is made', async () => {
+  let drawn = 0;
+  const generate = { id: 'paid-pic', cacheKey: 'k', estimateUsd: () => 1, generate: async () => void drawn++ } as unknown as ImageProvider;
+  const studio = createStudio({ images: { generate }, budget: { monthlyUsd: 0.5, ledger: new MemoryLedger() } });
+  await assert.rejects(studio.createVideo({ puzzle: 'liar', background: { prompt: 'a cafe' }, out: 'never.mp4' }), BudgetExceededError);
+  assert.equal(drawn, 0);
+});
+
+test('a prompt needs an image generator to be chosen; it is never picked for you', async () => {
+  await assert.rejects(createVideo({ puzzle: 'liar', background: { prompt: 'a cafe' }, out: 'never.mp4' }), /needs an image generator/);
 });
