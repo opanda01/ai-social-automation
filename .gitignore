@@ -17,3 +17,6 @@ niches/my-*.yaml
 
 # your own voice recordings
 recordings/
+
+# library build output
+packages/sdk/release/
