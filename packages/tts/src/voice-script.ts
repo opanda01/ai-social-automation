@@ -6,7 +6,7 @@ import { alignWords, whisperWords } from './align.js';
 import { measureLufs, prepareVoice, toWhisperWav, wavDuration } from './audio.js';
 import { toSpoken } from './normalize.js';
 import { VIDEO_PUBLIC } from './paths.js';
-import type { TtsProvider } from './providers.js';
+import type { SynthContext, TtsProvider } from './providers.js';
 
 /** Konuşma hedefi ve müzik farkı (§2.4: müzik konuşmanın 18-22 dB altında). */
 /** Sahne aralarındaki sessizlik ortalamayı ~2,5 dB düşürür; −14 konuşma → video ≈ −14…−15 LUFS (§2.1). */
@@ -19,6 +19,12 @@ const HOOK_GAP = 0.1;
 const HOOK_MAX = 2.5;
 /** Tempo en fazla bu kadar artırılır; daha uzunsa metin kısaltılmalı (format kontrolü yakalar). */
 const MAX_TEMPO = 1.25;
+
+/** Who speaks a scene: chat and quiz formats name the character in props. */
+export function speakerOf(sc: { props: Record<string, unknown> }): { speaker?: string } {
+  const who = sc.props.who ?? sc.props.from;
+  return typeof who === 'string' && who ? { speaker: who } : {};
+}
 
 export interface VoiceOptions {
   script: Script;
@@ -64,7 +70,8 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   let tempo = 1;
   const max = o.maxSec ?? 40;
 
-  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang)));
+  const ctxOf = (sc: Script['scenes'][number]): SynthContext => ({ lang, ...speakerOf(sc) });
+  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang)), o.script.scenes.map(ctxOf));
 
   try {
     for (let pass = 1; pass <= 2; pass++) {
@@ -103,7 +110,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
       const file = join(outDir, `${sc.id}.wav`);
 
       let speed = tempo;
-      await o.provider.synthesize(spoken, raw, speed);
+      await o.provider.synthesize(spoken, raw, speed, ctxOf(sc));
       await prepareVoice(raw, file, VOICE_LUFS);
       let dur = wavDuration(file);
 
@@ -112,7 +119,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
       const hookTarget = HOOK_MAX - HOOK_GAP - 0.1;
       for (let k = 0; isHook && dur > hookTarget && k < 2 && speed < 1.35; k++) {
         speed = Math.min(1.35, speed * (dur / hookTarget));
-        await o.provider.synthesize(spoken, raw, speed);
+        await o.provider.synthesize(spoken, raw, speed, ctxOf(sc));
         await prepareVoice(raw, file, VOICE_LUFS);
         dur = wavDuration(file);
       }

@@ -5,6 +5,19 @@ import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
 import { PIPER_EXE, VOICES_DIR } from './paths.js';
 
+/** What a voice provider may want to know about the line it is voicing. */
+export interface SynthContext {
+  /** Who speaks (cast id, from scene props `who` / `from`). Lets a router pick a voice per character. */
+  speaker?: string;
+  /** Language of the script. */
+  lang?: 'tr' | 'en';
+}
+
+/** Returned by synthesize when it did not call a paid service (so it is not counted against limits). */
+export interface SynthResult {
+  cached?: boolean;
+}
+
 /** Ses sağlayıcısı. Niş yaml'ındaki voice.tts alanı hangisinin kullanılacağını seçer. */
 export interface TtsProvider {
   id: string;
@@ -13,11 +26,17 @@ export interface TtsProvider {
   /** Lisans ticari yayına izin vermiyorsa false: bu sesle üretilen video yayınlanamaz. */
   publishable: boolean;
   /** text → WAV dosyası. speed: 1 normal, 1.1 = %10 hızlı. */
-  synthesize(text: string, outWav: string, speed?: number): Promise<void>;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<void | SynthResult>;
   /** Optional: estimated cost in USD of voicing this many characters. Free and local providers leave it out (= 0). */
   estimateUsd?(chars: number): number;
+  /** Optional: monthly characters that keep a free quota safe. Applied when the studio sets no limit for this provider. */
+  monthlyUnitLimit?: number;
+  /** Optional: how many paid calls one synthesize makes (default 1; best-of-3 makes 3). */
+  calls?: number;
+  /** Optional: the provider that really voices this line (a router answers with one of its voices). */
+  route?(ctx: SynthContext): TtsProvider;
   /** Optional: called with every line before voicing starts, to fail early. */
-  prepare?(texts: readonly string[]): Promise<void>;
+  prepare?(texts: readonly string[], contexts?: readonly SynthContext[]): Promise<void>;
 }
 
 /**
