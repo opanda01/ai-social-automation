@@ -1,5 +1,6 @@
 // Proves the published package works: build -> npm pack -> install in an empty project -> make a video.
 // Also compiles a TypeScript file against the shipped types. Run: npm run smoke:library
+// With --voice it also makes a voiced video with a fake voice (downloads the ~140 MB word-timing model once).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -44,6 +45,26 @@ if (!v.publishable || v.issues.length) throw new Error('unexpected: ' + JSON.str
   run(process.execPath, ['make.mjs'], app);
   const size = statSync(join(app, 'video.mp4')).size;
   if (size < 100_000) throw new Error(`video too small: ${size} bytes`);
+  if (process.argv.includes('--voice')) {
+    writeFileSync(
+      join(app, 'voiced.mjs'),
+      `import { writeFileSync } from 'node:fs';
+import { createVideo, registerVoice } from 'social-inter-box';
+// A fake voice: 1.5 s of silence as a WAV file (16 kHz, mono, 16-bit)
+const wav = (sec) => { const n = Math.round(16000 * sec) * 2; const b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b; };
+registerVoice('fake', () => ({ id: 'fake', voiceId: 'x', license: 'test', publishable: false, synthesize: async (_t, out) => writeFileSync(out, wav(1.5)) }));
+const v = await createVideo({ puzzle: 'liar', language: 'en', seed: 5, voice: 'fake', out: 'voiced.mp4', log: console.log });
+if (v.publishable) throw new Error('a non-publishable voice must give publishable: false');
+if (!v.script.scenes.some((s) => s.audio)) throw new Error('no audio in scenes');
+`,
+    );
+    run(process.execPath, ['voiced.mjs'], app);
+    const vs = statSync(join(app, 'voiced.mp4')).size;
+    if (vs < 100_000) throw new Error(`voiced video too small: ${vs} bytes`);
+    console.log(`voiced ok: voiced.mp4 ${(vs / 1e6).toFixed(2)} MB`);
+  }
   console.log(`smoke ok: video.mp4 ${(size / 1e6).toFixed(2)} MB`);
 } finally {
   rmSync(dir, { recursive: true, force: true });

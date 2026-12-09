@@ -10,7 +10,7 @@ import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
 import { silentScript } from '@ro/production/silent';
-import { configurePaths, normalizeVideoLoudness, providerFor, voiceScript } from '@ro/tts';
+import { configurePaths, installWhisper, normalizeVideoLoudness, providerFor, voiceScript } from '@ro/tts';
 
 export { registerProvider as registerVoice, type TtsProvider } from '@ro/tts';
 export type { Script };
@@ -60,6 +60,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
+  log?: (message: string) => void;
   onProgress?: (progress: number) => void;
 }
 
@@ -94,6 +96,7 @@ export async function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> 
   let script = silentScript(input);
   let issues: string[] = [];
   if (o.voice && o.voice !== 'none') {
+    await installWhisper(o.log);
     const slug = createHash('sha256').update(out).digest('hex').slice(0, 12);
     const voiced = await voiceScript({ script: input, niche: 'library', slug, provider: providerFor(o.voice, o.voiceId ?? null), musicFile: format.music });
     ({ script, issues } = voiced);

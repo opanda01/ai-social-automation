@@ -41,6 +41,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
+  log?: (message: string) => void;
   onProgress?: (progress: number) => void;
 }
 

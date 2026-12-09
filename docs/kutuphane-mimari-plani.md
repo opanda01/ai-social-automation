@@ -203,6 +203,10 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
    - Remotion `bundle.js.map` dosyasını okuyor; yalnız o kalır, diğer `.map` dosyaları atılır.
    - Derlenmiş kod 76 KB; dış bağımlılıklar: `@remotion/bundler`, `@remotion/renderer`, `@remotion/install-whisper-cpp`, `zod`, `@anthropic-ai/sdk` (sonuncusu LLM sağlayıcısını import eden koddan geliyor; Aşama 1'de isteğe bağlı yapılacak).
 
-**Henüz denenmeyenler:** sesli video (Piper/whisper kurulumu paket içinden), `.d.ts` tip dosyaları, Linux/macOS, CI duman testi.
+7. **Sesli video paket içinden çalışıyor:** `createVideo({ voice })` ilk kullanımda whisper.cpp ve modeli (~140 MB) çalışma klasörüne kuruyor (`installWhisper`, `log` seçeneğiyle ilerleme). Sahte ses sağlayıcısıyla denendi (`node scripts/smoke-library.mjs --voice`); gerçek Piper/Google/Chatterbox henüz paketten denenmedi.
+8. **Tip dosyaları** elle yazıldı (`packages/sdk/types/index.d.ts`); CI duman testi bir TypeScript dosyasını bunlara karşı derliyor. Elle yazım sapabilir; Aşama 1'de `createStudio` ile birlikte otomatik üretime bakılacak.
+9. **CI duman testi** her üç işletim sisteminde `npm run smoke:library` çalıştırıyor (sessiz video + tip kontrolü). Sesli sürüm `--voice` ile yerelde; model indirmesi CI'ı uzatacağı için CI'a girmedi.
 
-Sıradaki adım: bu denemeyi CI'a duman testi olarak koymak, sonra Aşama 1 (`createStudio`, `UsageLedger`).
+**Henüz denenmeyenler:** Linux/macOS sonuçları (CI'ın ilk çalışmasında görülecek), gerçek ses sağlayıcıları, `@anthropic-ai/sdk`'nın isteğe bağlı yapılması.
+
+Sıradaki adım: Aşama 1 (`createStudio`, `UsageLedger` + `Budget`).
