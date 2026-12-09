@@ -1,20 +1,43 @@
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 
-/** Proje kökü ve yerel araçların yeri. İndirilen her şey .cache/ altında (git'e girmez). */
-export const ROOT = resolve(import.meta.dirname, '../../..');
-export const CACHE = join(ROOT, '.cache');
+/**
+ * Project root and where local tools live. Everything downloaded goes under .cache/ (not in git).
+ * In the repo these come from the folder layout; the library calls configurePaths() to point them at the user's folder.
+ * They are live bindings: importers see the new values after configurePaths().
+ */
+export let ROOT = resolve(import.meta.dirname, '../../..');
+export let CACHE = join(ROOT, '.cache');
 
-export const PIPER_EXE = join(CACHE, 'piper', 'piper', 'piper.exe');
-export const VOICES_DIR = join(CACHE, 'voices');
+export let PIPER_EXE = join(CACHE, 'piper', 'piper', 'piper.exe');
+export let VOICES_DIR = join(CACHE, 'voices');
 
-export const WHISPER_DIR = join(CACHE, 'whisper');
+export let WHISPER_DIR = join(CACHE, 'whisper');
 export const WHISPER_VERSION = '1.5.5';
 /** "base" Türkçe kelime zamanları için yeterli (metni zaten biliyoruz, yalnızca zaman lazım). */
 export const WHISPER_MODEL = 'base' as const;
 
 /** Seslerin yazıldığı yer: Remotion staticFile() ile okuyabilsin diye video paketinin public klasörü. */
-export const VIDEO_PUBLIC = join(ROOT, 'packages', 'video', 'public');
+export let VIDEO_PUBLIC = join(ROOT, 'packages', 'video', 'public');
+
+export interface PathConfig {
+  /** Base for "recordings/" and relative output. */
+  root: string;
+  /** Downloaded tools (piper, whisper, voices). */
+  cache: string;
+  /** The public/ folder of the Remotion bundle that will be rendered. */
+  videoPublic: string;
+}
+
+/** Points all paths at another layout (the library does this once, before voicing). */
+export function configurePaths(c: PathConfig): void {
+  ROOT = c.root;
+  CACHE = c.cache;
+  PIPER_EXE = join(CACHE, 'piper', 'piper', 'piper.exe');
+  VOICES_DIR = join(CACHE, 'voices');
+  WHISPER_DIR = join(CACHE, 'whisper');
+  VIDEO_PUBLIC = c.videoPublic;
+}
 
 /**
  * Remotion'ın kendi ffmpeg'i (ayrı kurulum gerekmez). İlk kullanımda aranır:
@@ -30,6 +53,6 @@ export function ffmpeg(): string {
         ? `@remotion/compositor-darwin-${process.arch}`
         : `@remotion/compositor-linux-${process.arch === 'arm64' ? 'arm64' : 'x64'}-gnu`;
   const require = createRequire(import.meta.url);
-  const dir = dirname(require.resolve(`${pkg}/package.json`, { paths: [ROOT] }));
+  const dir = dirname(require.resolve(`${pkg}/package.json`, { paths: [ROOT, import.meta.dirname] }));
   return (ffmpegPath = join(dir, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'));
 }
