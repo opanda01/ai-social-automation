@@ -13,6 +13,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
+    "@ro/images": "*",
     "@ro/pipeline": "*",
     "@ro/production": "*",
     "@ro/tts": "*"
