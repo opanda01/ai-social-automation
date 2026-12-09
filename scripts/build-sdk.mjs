@@ -76,7 +76,8 @@ writeFileSync(
       license: 'MIT',
       type: 'module',
       main: './dist/index.js',
-      exports: { '.': './dist/index.js' },
+      types: './dist/index.d.ts',
+      exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
       files: ['dist', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],
       engines: { node: '>=22' },
       repository: { type: 'git', url: 'git+https://github.com/opanda01/ai-social-automation.git' },
@@ -86,6 +87,7 @@ writeFileSync(
     2,
   )}\n`,
 );
+cpSync(join(root, 'packages/sdk/types/index.d.ts'), join(out, 'dist', 'index.d.ts'));
 for (const f of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) cpSync(join(root, f), join(out, f));
 writeFileSync(join(out, 'README.md'), `# ${NAME}\n\nSee docs/library.md in the repository.\n`);
 console.log(`built ${NAME}@${VERSION}: ${[...externals].sort().join(', ')}`);

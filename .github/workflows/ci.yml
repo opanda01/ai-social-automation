@@ -55,6 +55,9 @@ jobs:
       - name: Testler
         run: npm test
 
+      - name: Library smoke test (pack, install in an empty project, make a video)
+        run: npm run smoke:library
+
       - name: Sahte senaryo üretimi (API'siz)
         run: npm run ci:senaryo
 
