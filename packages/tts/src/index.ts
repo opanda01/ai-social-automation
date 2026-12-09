@@ -7,3 +7,4 @@ export { alignWords, type Timed } from './align.js';
 export { toSpoken } from './normalize.js';
 export { ffmpeg, ROOT, CACHE, configurePaths, type PathConfig } from './paths.js';
 export { installWhisper } from './setup.js';
+export { GoogleProvider, parseGoogleVoice, GOOGLE_DEFAULT_VOICES, type GoogleOptions } from './google.js';

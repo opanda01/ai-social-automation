@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
+import { GoogleProvider } from './google.js';
 import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
 import { PIPER_EXE, VOICES_DIR } from './paths.js';
@@ -63,16 +64,11 @@ export class PiperProvider implements TtsProvider {
 
 export type ProviderFactory = (voiceId: string | null) => TtsProvider;
 
-const notYet = (name: string): ProviderFactory => () => {
-  throw new Error(`Provider "${name}" is not implemented yet. Use --saglayici piper for testing.`);
-};
-
 const PROVIDERS = new Map<string, ProviderFactory>([
   ['piper', (v) => new PiperProvider(v ?? undefined)],
   ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
   ['http', (v) => new HttpProvider(v ?? undefined)],
-  ['google', notYet('google')],
-  ['elevenlabs', notYet('elevenlabs')],
+  ['google', (v) => new GoogleProvider(v)],
 ]);
 
 /** Adds (or replaces) a voice provider. */
