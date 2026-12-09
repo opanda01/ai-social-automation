@@ -234,3 +234,11 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - Bulgu: Chatterbox her denemede farklı uzunluk üretiyor; hattın 2 denemelik kanca sığdırması bazen yetmiyor (kanca 2,66 sn). Çözüm adayları: `bestOfN`, kanca sığdırma denemesini artırmak (Aşama 6'da formatlarla birlikte).
 - [ ] `setupChatterbox` gerçek bir temiz makinede/ortamda baştan sona denenmedi (mevcut venv kullanıldı; birim testi yok çünkü GB'larca indirir).
 - [ ] Referans ses kaydı için yardımcı komut (`voice record`), `~/chatterbox/kaydet.py` benzeri.
+
+## Aşama 4 ilerleme (görseller)
+
+- `@ro/images`: Gemini görsel üretimi (HTTP), Openverse / Pexels / kendi klasör araması, lisans + kredi + AI bayrağı.
+- Google Programmable Search görsel API'si yeni müşteriye kapalı ve 2027-01-01'de kapanıyor → **eklenmedi**.
+- Şablonlar: senaryoya isteğe bağlı `backdrop` (beş formatta da `Backdrop` bileşeni, sayfa rengiyle karartma); gerçek fotoğrafla dört formatta kare kare doğrulandı.
+- SDK: `background: { prompt | query | file }`, önbellek, bütçe (`images` birimi), `credits`, `aiGenerated`. Canlı Openverse ile paketlenmiş kütüphanede video üretildi.
+- Açık: Gemini model adı/fiyatı gerçek anahtarla doğrulanmadı; Pexels gerçek anahtarla denenmedi.

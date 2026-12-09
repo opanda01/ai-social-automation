@@ -129,3 +129,31 @@ Publishing, scheduling and approval are not part of the library. Use `npm start`
 ## Licenses
 Rendering uses [Remotion](https://remotion.dev), which has its own license terms. See
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). You are responsible for the content you publish.
+
+## Background pictures
+
+Put a picture behind any video. Give exactly one of `prompt`, `query` or `file`:
+
+```ts
+import { createStudio, GeminiImages } from 'social-inter-box';
+
+const studio = createStudio({
+  budget: { monthlyUsd: 5 },
+  images: { generate: new GeminiImages() }, // paid; you must choose it
+  // search defaults to OpenverseImages (free, no key); PexelsImages needs PEXELS_API_KEY
+});
+
+const v = await studio.createVideo({
+  puzzle: 'liar', language: 'en',
+  background: { query: 'misty mountain lake', dim: 0.55 }, // or { prompt: '…' } or { file: 'me.jpg' }
+  out: 'video.mp4',
+});
+v.credits;      // lines your licences ask you to show, e.g. the CC BY credit
+v.aiGenerated;  // true when a model drew it: the platform's AI label applies
+```
+
+- **Cost.** Generated pictures count against the budget (unit `images`, default 30 a month for Gemini). The same prompt is answered from the cache and costs nothing. Searching is free.
+- **Licences.** Openverse is limited to CC0, public domain and CC BY by default; the credit is returned in `credits`. A picture whose terms do not allow publishing makes `publishable` false.
+- **Long phrases.** A search that finds nothing is retried with the first 3, 2 and 1 words.
+- **Not included.** Google's Programmable Search image API is closed to new customers and ends on 2027-01-01, so it is not offered.
+- **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.

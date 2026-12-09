@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, extname, join } from 'node:path';
-import { downloadImage, orientationOf, pickBest } from './download.js';
+import { downloadImage, orientationOf, pickBest, queryFallbacks } from './download.js';
 import { apiKey, mask, sniffImage, type Aspect, type ImageResult, type ImageSearch } from './types.js';
 import { readFileSync } from 'node:fs';
 
@@ -50,17 +50,21 @@ export class OpenverseImages implements ImageSearch {
   }
 
   async find(query: string, outBase: string, o: { aspect?: Aspect } = {}): Promise<ImageResult> {
-    const u = new URL('https://api.openverse.org/v1/images/');
-    u.searchParams.set('q', query);
-    u.searchParams.set('license', this.licenses.join(','));
-    u.searchParams.set('license_type', 'commercial');
-    u.searchParams.set('aspect_ratio', orientationOf(o.aspect));
-    u.searchParams.set('mature', 'false');
-    u.searchParams.set('page_size', '20');
-    const res = await this.fetchFn(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(`Openverse search failed (HTTP ${res.status}).`);
-    const items = (((await res.json()) as { results?: OpenverseItem[] }).results ?? []).filter((i): i is OpenverseItem & { url: string; width: number; height: number } => !!i.url && !!i.width && !!i.height);
-    const best = pickBest(items, o.aspect, this.min);
+    let best: (OpenverseItem & { url: string; width: number; height: number }) | null = null;
+    for (const q of queryFallbacks(query)) {
+      const u = new URL('https://api.openverse.org/v1/images/');
+      u.searchParams.set('q', q);
+      u.searchParams.set('license', this.licenses.join(','));
+      u.searchParams.set('license_type', 'commercial');
+      u.searchParams.set('aspect_ratio', orientationOf(o.aspect));
+      u.searchParams.set('mature', 'false');
+      u.searchParams.set('page_size', '20');
+      const res = await this.fetchFn(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw new Error(`Openverse search failed (HTTP ${res.status}).`);
+      const items = (((await res.json()) as { results?: OpenverseItem[] }).results ?? []).filter((i): i is OpenverseItem & { url: string; width: number; height: number } => !!i.url && !!i.width && !!i.height);
+      best = pickBest(items, o.aspect, this.min);
+      if (best) break;
+    }
     if (!best) throw new Error(`Openverse has no picture for "${query}" under ${this.licenses.join('/')} licences. Try other words.`);
     const got = await downloadImage(best.url, outBase, { fetchFn: this.fetchFn, headers: { 'user-agent': UA } });
     const lic = `CC ${(best.license ?? '').toUpperCase()}${best.license_version ? ` ${best.license_version}` : ''}`.trim();
@@ -115,14 +119,17 @@ export class PexelsImages implements ImageSearch {
 
   async find(query: string, outBase: string, o: { aspect?: Aspect } = {}): Promise<ImageResult> {
     const orient = orientationOf(o.aspect);
-    const u = new URL('https://api.pexels.com/v1/search');
-    u.searchParams.set('query', query);
-    u.searchParams.set('orientation', orient === 'tall' ? 'portrait' : orient === 'wide' ? 'landscape' : 'square');
-    u.searchParams.set('per_page', '15');
-    const res = await this.fetchFn(u, { headers: { authorization: this.key, 'user-agent': UA }, signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(mask(`Pexels search failed (HTTP ${res.status}).`, this.key));
-    const photos = ((await res.json()) as { photos?: PexelsPhoto[] }).photos ?? [];
-    const best = pickBest(photos, o.aspect, this.min);
+    let best: PexelsPhoto | null = null;
+    for (const q of queryFallbacks(query)) {
+      const u = new URL('https://api.pexels.com/v1/search');
+      u.searchParams.set('query', q);
+      u.searchParams.set('orientation', orient === 'tall' ? 'portrait' : orient === 'wide' ? 'landscape' : 'square');
+      u.searchParams.set('per_page', '15');
+      const res = await this.fetchFn(u, { headers: { authorization: this.key, 'user-agent': UA }, signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw new Error(mask(`Pexels search failed (HTTP ${res.status}).`, this.key));
+      best = pickBest(((await res.json()) as { photos?: PexelsPhoto[] }).photos ?? [], o.aspect, this.min);
+      if (best) break;
+    }
     if (!best) throw new Error(`Pexels has no picture for "${query}". Try other words.`);
     // For tall pictures ask Pexels for exactly 1080x1920; otherwise use their large size
     const url = orient === 'tall' ? `${best.src.original}${best.src.original.includes('?') ? '&' : '?'}auto=compress&cs=tinysrgb&fit=crop&h=1920&w=1080` : best.src.large2x;

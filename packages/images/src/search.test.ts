@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { FolderImages, OpenverseImages, PexelsImages } from './search.js';
-import { pickBest } from './download.js';
+import { pickBest, queryFallbacks } from './download.js';
 
 const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(30, 7)]);
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(30, 9)]);
@@ -62,6 +62,30 @@ test('openverse: public domain needs no credit; no result is a clear error', asy
     assert.equal(cc0.file, join(t.dir, 'b.png'));
     await assert.rejects(new OpenverseImages({ fetchFn: net({ results: [] }).fn }).find('zzz', join(t.dir, 'c')), /no picture for "zzz"/);
     await assert.rejects(new OpenverseImages({ fetchFn: net({}, JPG, 429).fn }).find('x', join(t.dir, 'c')), /HTTP 429/);
+  } finally {
+    t.done();
+  }
+});
+
+test('a long phrase that finds nothing is shortened until something is found', async () => {
+  const t = tmp();
+  try {
+    const asked: string[] = [];
+    const fn = (async (url: URL | string) => {
+      const u = new URL(String(url));
+      if (u.hostname === 'api.openverse.org') {
+        asked.push(u.searchParams.get('q')!);
+        const hit = u.searchParams.get('q') === 'misty mountain';
+        return { ok: true, status: 200, json: async () => ({ results: hit ? [{ url: 'https://x.test/a.jpg', width: 1000, height: 1800, license: 'cc0' }] : [] }) };
+      }
+      return { ok: true, status: 200, headers: { get: () => '10' }, arrayBuffer: async () => JPG.buffer.slice(JPG.byteOffset, JPG.byteOffset + JPG.length) };
+    }) as unknown as typeof fetch;
+    await new OpenverseImages({ fetchFn: fn }).find('misty mountain lake sunrise', join(t.dir, 'a'));
+    assert.deepEqual(asked, ['misty mountain lake sunrise', 'misty mountain lake', 'misty mountain']); // stopped at the first hit
+    asked.length = 0;
+    await assert.rejects(new OpenverseImages({ fetchFn: net({ results: [] }).fn }).find('one two three four', join(t.dir, 'b')), /no picture for "one two three four"/);
+    assert.deepEqual(queryFallbacks('a b c d e'), ['a b c d e', 'a b c', 'a b', 'a']);
+    assert.deepEqual(queryFallbacks('forest'), ['forest']);
   } finally {
     t.done();
   }

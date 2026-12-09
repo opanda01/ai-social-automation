@@ -40,3 +40,14 @@ export function pickBest<T extends { width: number; height: number }>(items: T[]
   };
   return items.map((i, rank) => ({ i, s: score(i, rank) })).sort((a, b) => a.s - b.s)[0]?.i ?? null;
 }
+
+/**
+ * Search services match every word, so a long phrase often finds nothing. The phrase itself first, then shorter ones
+ * (first 3, 2, 1 words), at most 4 tries so a rate limit is not burned.
+ */
+export function queryFallbacks(query: string): string[] {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  const out = [words.join(' ')];
+  for (const n of [3, 2, 1]) if (words.length > n) out.push(words.slice(0, n).join(' '));
+  return [...new Set(out)];
+}

@@ -25,7 +25,7 @@ try {
   // 1) types: a consumer's TypeScript compiles against the shipped .d.ts
   writeFileSync(
     join(app, 'use.ts'),
-    `import { ChatterboxProvider, GoogleProvider, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
+    `import { ChatterboxProvider, GeminiImages, GoogleProvider, OpenverseImages, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type ImageProvider, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
 const o: CreateVideoOptions = { puzzle: 'liar', out: 'x.mp4' };
 const p: TtsProvider = { id: 'x', voiceId: 'x', license: 'x', publishable: false, synthesize: async () => {} };
 registerVoice('x', () => p);
@@ -36,6 +36,8 @@ void studio.budget?.ledger.total('2026-12');
 void voiceRouter({ default: bestOfN(p, { n: 2, judge: async () => 1 }), speakers: { a: p } });
 void new GoogleProvider('en-US-Wavenet-D', { apiKey: 'k' }).estimateUsd(10);
 void new ChatterboxProvider({ reference: 'me.wav', publishable: true }).close();
+const pic: ImageProvider = new GeminiImages({ apiKey: 'k', usdPerImage: 0.05 });
+void createStudio({ images: { generate: pic, search: new OpenverseImages() } }).createVideo({ ...o, background: { query: 'forest', dim: 0.5 } }).then((v) => v.credits[0]?.length);
 `,
   );
   run(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2022', 'use.ts'], app);
@@ -54,6 +56,28 @@ if (!v.publishable || v.issues.length) throw new Error('unexpected: ' + JSON.str
   run(process.execPath, ['make.mjs'], app);
   const size = statSync(join(app, 'video.mp4')).size;
   if (size < 100_000) throw new Error(`video too small: ${size} bytes`);
+  // 3) a background picture: a fake image generator (a tiny PNG made on the spot), budget-counted and cached
+  writeFileSync(
+    join(app, 'bg.mjs'),
+    `import { writeFileSync } from 'node:fs';
+import { createStudio, monthKey } from 'social-inter-box';
+// a valid 1x1 PNG
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+let drawn = 0;
+const generate = { id: 'fake-pic', cacheKey: 'v1', estimateUsd: () => 0.04, generate: async (_p, base) => { drawn++; writeFileSync(base + '.png', PNG);
+  return { file: base + '.png', mime: 'image/png', source: 'generated', provider: 'fake-pic', license: 'test', aiGenerated: true, publishable: true, costUsd: 0.04 }; } };
+const studio = createStudio({ images: { generate }, budget: { monthlyUsd: 1 } });
+const a = await studio.createVideo({ puzzle: 'liar', language: 'en', seed: 2, background: { prompt: 'a calm lake' }, out: 'bg.mp4' });
+if (!a.aiGenerated || !a.script.backdrop?.aiGenerated) throw new Error('the AI flag did not reach the video');
+const b = await studio.createVideo({ puzzle: 'liar', language: 'en', seed: 2, background: { prompt: 'a calm lake' }, out: 'bg2.mp4' });
+if (drawn !== 1 || !b.background?.fromCache) throw new Error('the picture was drawn twice: ' + drawn);
+const used = await studio.budget.ledger.total(monthKey(new Date()), 'fake-pic');
+if (used.units !== 1) throw new Error('expected 1 picture recorded: ' + JSON.stringify(used));
+`,
+  );
+  run(process.execPath, ['bg.mjs'], app);
+  console.log(`background ok: ${statSync(join(app, 'bg.mp4')).size} bytes`);
+
   if (process.argv.includes('--voice')) {
     writeFileSync(
       join(app, 'voiced.mjs'),

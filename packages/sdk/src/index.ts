@@ -16,7 +16,7 @@ import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 import { resolveBackground, type BackgroundSpec } from './background.js';
 
 export { registerProvider as registerVoice, ChatterboxProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
-export { GeminiImages, FolderImages, OpenverseImages, PexelsImages, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type OpenverseOptions, type PexelsOptions } from '@ro/images';
+export { GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type OpenverseOptions, type PexelsOptions } from '@ro/images';
 export type { BackgroundSpec } from './background.js';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
