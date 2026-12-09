@@ -1,10 +1,14 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { ffmpeg } from './paths.js';
+import { basename } from 'node:path';
+import { ffmpeg, ffmpegEnv } from './paths.js';
+
+/** Only ffmpeg needs its own library folder on the path. */
+const envFor = (bin: string) => (/^ffmpeg(\.exe)?$/.test(basename(bin)) ? ffmpegEnv() : process.env);
 
 export function run(bin: string, args: string[], input?: string): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { windowsHide: true });
+    const p = spawn(bin, args, { windowsHide: true, env: envFor(bin) });
     let stdout = '';
     let stderr = '';
     p.stdout.on('data', (d) => (stdout += d));

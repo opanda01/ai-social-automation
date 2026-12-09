@@ -56,3 +56,16 @@ export function ffmpeg(): string {
   const dir = dirname(require.resolve(`${pkg}/package.json`, { paths: [ROOT, import.meta.dirname] }));
   return (ffmpegPath = join(dir, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'));
 }
+
+/**
+ * Environment for running Remotion's ffmpeg ourselves. On macOS and Linux its shared libraries (libavdevice…)
+ * sit next to the binary and are only found when the library path points there; Remotion sets this when it
+ * runs the binary, and we must do the same.
+ */
+export function ffmpegEnv(): NodeJS.ProcessEnv {
+  if (process.platform === 'win32') return process.env;
+  const key = process.platform === 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+  const dir = dirname(ffmpeg());
+  const old = process.env[key];
+  return { ...process.env, [key]: old ? `${dir}:${old}` : dir };
+}

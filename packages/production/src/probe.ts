@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { inflateSync } from 'node:zlib';
 import type { MediaProbe } from '@ro/pipeline';
-import { ffmpeg, measureLufs } from '@ro/tts';
+import { ffmpeg, ffmpegEnv, measureLufs } from '@ro/tts';
 
 /**
  * Siyah kare: 8×8 küçültülmüş karenin EN PARLAK hücresi bile bu değerin altında (0-255).
@@ -114,7 +114,7 @@ export function decodeGrayPng(png: Buffer): Uint8Array {
 
 function capture(bin: string, args: string[], allowFail = false): Promise<string> {
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { windowsHide: true });
+    const p = spawn(bin, args, { windowsHide: true, env: ffmpegEnv() });
     let err = '';
     p.stderr.on('data', (d) => (err += d));
     p.stdout.resume();
@@ -125,7 +125,7 @@ function capture(bin: string, args: string[], allowFail = false): Promise<string
 
 function captureBuffer(bin: string, args: string[]): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { windowsHide: true });
+    const p = spawn(bin, args, { windowsHide: true, env: ffmpegEnv() });
     const chunks: Buffer[] = [];
     let err = '';
     p.stdout.on('data', (d: Buffer) => chunks.push(d));
