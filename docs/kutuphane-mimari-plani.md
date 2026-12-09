@@ -215,3 +215,12 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - [x] Paketlenmiş sürümde doğrulandı (duman testi karakter sayısının yazıldığını denetliyor).
 - [ ] `ROOT`/`VIDEO_PUBLIC` bağımlılıklarının kalanı (`own-voice` kayıt klasörü vb.) ve `@anthropic-ai/sdk`'nın isteğe bağlı yapılması.
 - [ ] `registerLLM`, `registerFormat`; `registerVoice` ile birlikte `createStudio({ voice })` varsayılanı.
+
+## Aşama 2 ilerlemesi (ses)
+- [x] `synthesize(text, out, speed, ctx)`: bağlam (konuşmacı, dil) ve isteğe bağlı sağlayıcı alanları `route`, `calls`, `monthlyUnitLimit`, `SynthResult.cached`.
+- [x] `GoogleProvider`: saf HTTP, anahtar başlıkta, hata mesajında maskeli, önbellekli (aynı satır iki kez sayılmaz), ücretsiz kotalı sesler, dile göre varsayılan ses, perde (`@`), varsayılan aylık 800 000 karakter sınırı. Testler sahte `fetch` ile; **gerçek Google çağrısı henüz yapılmadı.**
+- [x] `voiceRouter`: konuşmacıya göre ses; harcama gerçek sağlayıcıya yazılır.
+- [x] `bestOfN`: n deneme, whisper ile en anlaşılırı seçer; bütçe n katını sayar.
+- [x] Paketlenmiş sürümde (router + bestOfN + sayım) duman testinden geçti; tipler güncel.
+- [ ] Chatterbox (Aşama 3), gerçek Google anahtarıyla elle duman testi.
+- Not: `voice-plan` artık `google`'ı yer tutucu saymıyor (ElevenLabs yer tutucu olarak kaldı, kütüphaneye girmeyecek).

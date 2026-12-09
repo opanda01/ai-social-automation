@@ -1,6 +1,17 @@
 // Hand-written public types of the published package (the workspace types point at internal packages).
 // scripts/smoke-library.mjs compiles a TypeScript file against this on every CI run.
 
+/** What a voice provider may want to know about the line it is voicing. */
+export interface SynthContext {
+  /** Who speaks (cast id from scene props `who` / `from`). */
+  speaker?: string;
+  lang?: 'tr' | 'en';
+}
+/** Return this from synthesize when no paid call was made, so it is not counted against limits. */
+export interface SynthResult {
+  cached?: boolean;
+}
+
 /** A voice provider (see docs/own-tts.md). */
 export interface TtsProvider {
   id: string;
@@ -9,12 +20,56 @@ export interface TtsProvider {
   /** False if the license does not allow publishing audio made with it. */
   publishable: boolean;
   /** Write the spoken text to outWav as a WAV file. speed: 1 is normal. */
-  synthesize(text: string, outWav: string, speed?: number): Promise<void>;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<void | SynthResult>;
   /** Estimated cost in USD of voicing this many characters. Free and local providers leave it out (= 0). */
   estimateUsd?(chars: number): number;
+  /** Monthly characters that keep a free quota safe; applies when the studio sets no limit for this provider. */
+  monthlyUnitLimit?: number;
+  /** Paid calls one synthesize makes (default 1). */
+  calls?: number;
+  /** The provider that really voices this line (a router answers with one of its voices). */
+  route?(ctx: SynthContext): TtsProvider;
   /** Called with every line before voicing starts, to fail early. */
-  prepare?(texts: readonly string[]): Promise<void>;
+  prepare?(texts: readonly string[], contexts?: readonly SynthContext[]): Promise<void>;
 }
+
+export interface GoogleOptions {
+  /** Default: GOOGLE_API_KEY, then GOOGLE_TTS_API_KEY. */
+  apiKey?: string;
+  fetchFn?: typeof fetch;
+  /** Same text + voice + speed is not asked (or billed) twice. */
+  cacheDir?: string;
+  /** Base speaking rate. Default 1.2. */
+  baseSpeed?: number;
+  /** Monthly characters that keep a free quota safe. Default 800 000. */
+  monthlyLimit?: number;
+  /** Price per million characters beyond the free quota (for budget estimates). Default 0. */
+  usdPerMillionChars?: number;
+  /** Accept voices outside Standard, WaveNet and Chirp 3 HD. */
+  allowAnyVoice?: boolean;
+  /** Default true; check Google's terms for your use. */
+  publishable?: boolean;
+}
+/** Google Cloud Text-to-Speech over HTTP. Voice like "en-US-Wavenet-D" or "tr-TR-Wavenet-E@-3" (pitch). */
+export class GoogleProvider implements TtsProvider {
+  constructor(voiceId?: string | null, options?: GoogleOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
+}
+
+/** Scores one take: higher is better. */
+export type Judge = (text: string, wavFile: string, ctx: SynthContext) => Promise<number>;
+/** Counts the words a speech recognizer understood (needs the whisper install). */
+export const whisperJudge: Judge;
+/** Voices every line n times (default 3) and keeps the best take. Each take is a paid call for a paid provider. */
+export function bestOfN(provider: TtsProvider, options?: { n?: number; judge?: Judge }): TtsProvider;
+/** Different characters, different voices. The scene's speaker picks the provider. */
+export function voiceRouter(options: { default: TtsProvider; speakers?: Record<string, TtsProvider> }): TtsProvider;
 
 /** A validated video script. Format-specific fields are in `scenes` and `props`. */
 export interface Script {

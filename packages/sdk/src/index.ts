@@ -10,10 +10,10 @@ import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
 import { silentScript } from '@ro/production/silent';
-import { CACHE, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, toSpoken, voiceScript, type TtsProvider } from '@ro/tts';
+import { CACHE, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, speakerOf, toSpoken, voiceScript, type SynthContext, type TtsProvider } from '@ro/tts';
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 
-export { registerProvider as registerVoice, type TtsProvider } from '@ro/tts';
+export { registerProvider as registerVoice, GoogleProvider, bestOfN, voiceRouter, whisperJudge, type GoogleOptions, type Judge, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
 
@@ -88,26 +88,34 @@ export function buildScript(o: Omit<CreateVideoOptions, 'out'>): Script {
   return o.theme ? { ...script, theme: ThemeNameSchema.parse(o.theme) } : script;
 }
 
-/** Counts what a voice provider is really asked to say (a hook that is too long is voiced again). */
-function counting(p: TtsProvider): { provider: TtsProvider; chars: () => number } {
-  let n = 0;
+/**
+ * Counts what each real provider is asked to say, so spending is written down per provider
+ * (a router has several; a best-of-3 voice makes 3 paid calls per line; a cached answer costs nothing).
+ */
+function counting(base: TtsProvider): { provider: TtsProvider; used: Map<TtsProvider, number> } {
+  const used = new Map<TtsProvider, number>();
   const provider: TtsProvider = {
-    id: p.id,
-    voiceId: p.voiceId,
-    license: p.license,
-    publishable: p.publishable,
-    ...(p.estimateUsd ? { estimateUsd: p.estimateUsd.bind(p) } : {}),
-    ...(p.prepare ? { prepare: p.prepare.bind(p) } : {}),
-    synthesize: async (text, outWav, speed) => {
-      await p.synthesize(text, outWav, speed);
-      n += [...text].length; // counted after success: a failed call is not billed
+    id: base.id,
+    voiceId: base.voiceId,
+    license: base.license,
+    publishable: base.publishable,
+    ...(base.prepare ? { prepare: base.prepare.bind(base) } : {}),
+    synthesize: async (text, outWav, speed, ctx = {}) => {
+      const r = await base.synthesize(text, outWav, speed, ctx);
+      if (!r?.cached) {
+        const leaf = base.route?.(ctx) ?? base; // counted after success: a failed call is not billed
+        used.set(leaf, (used.get(leaf) ?? 0) + [...text].length * (leaf.calls ?? 1));
+      }
+      return r;
     },
   };
-  return { provider, chars: () => n };
+  return { provider, used };
 }
 
 async function makeVideo(o: CreateVideoOptions, budget?: Budget): Promise<CreatedVideo> {
   prepareRuntime(o.home);
+  // Without a studio there are no money limits, but providers' own safe defaults (free quotas) still apply
+  const limits = budget ?? new Budget({ ledger: new FileLedger(() => join(CACHE, 'usage.json')) });
   const out = resolve(o.out);
   if (!out.endsWith('.mp4')) throw new Error('"out" must end in .mp4');
   const input = buildScript(o);
@@ -117,15 +125,26 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget): Promise<Create
   let issues: string[] = [];
   if (o.voice && o.voice !== 'none') {
     const base = providerFor(o.voice, o.voiceId ?? null);
-    // Ask before anything is downloaded or spoken
-    const planned = input.scenes.reduce((n, sc) => n + [...toSpoken(sc.voiceover, input.lang ?? 'tr')].length, 0);
-    await budget?.check({ provider: base.id, unit: 'chars', units: planned, estimateUsd: base.estimateUsd?.(planned) ?? 0 });
+    // Ask before anything is downloaded or spoken: per real provider, with the takes each line needs
+    const planned = new Map<TtsProvider, number>();
+    for (const sc of input.scenes) {
+      const ctx: SynthContext = { lang: input.lang ?? 'tr', ...speakerOf(sc) };
+      const leaf = base.route?.(ctx) ?? base;
+      planned.set(leaf, (planned.get(leaf) ?? 0) + [...toSpoken(sc.voiceover, input.lang ?? 'tr')].length * (leaf.calls ?? 1));
+    }
+    for (const [leaf, units] of planned) {
+      await limits.check({ provider: leaf.id, unit: 'chars', units, estimateUsd: leaf.estimateUsd?.(units) ?? 0, ...(leaf.monthlyUnitLimit ? { defaultUnitLimit: leaf.monthlyUnitLimit } : {}) });
+    }
     await installWhisper(o.log);
     const slug = createHash('sha256').update(out).digest('hex').slice(0, 12);
-    const { provider, chars } = counting(base);
-    const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music });
-    ({ script, issues } = voiced);
-    await budget?.record({ provider: base.id, unit: 'chars', units: chars(), usd: base.estimateUsd?.(chars()) ?? 0 });
+    const { provider, used } = counting(base);
+    try {
+      const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music });
+      ({ script, issues } = voiced);
+    } finally {
+      // Calls that succeeded were billed even if a later line failed
+      for (const [leaf, units] of used) await limits.record({ provider: leaf.id, unit: 'chars', units, usd: leaf.estimateUsd?.(units) ?? 0 });
+    }
   }
 
   mkdirSync(dirname(out), { recursive: true });

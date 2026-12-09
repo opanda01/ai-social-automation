@@ -40,6 +40,41 @@ await createVideo({ puzzle: 'liar', voice: 'my-tts', out: 'video.mp4' });
 
 Voiced videos need word timing: run `npm run tts:kurulum` once in the cloned project.
 
+## Google voices (HTTP, no SDK)
+
+```js
+import { createStudio, registerVoice, GoogleProvider } from '@ro/sdk';
+
+// GOOGLE_API_KEY in the environment is enough: voice: 'google' works as is.
+// Or choose the voice and options yourself:
+registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey: process.env.MY_KEY, baseSpeed: 1.1 }));
+```
+
+- Enable the Cloud Text-to-Speech API for the key. The key is sent in a header and masked in errors.
+- Without a voice name, the script's language picks one (`tr-TR-Wavenet-C`, `en-US-Wavenet-D`). `Voice@-3` lowers the pitch by 3 semitones: one voice, two characters.
+- Only Standard, WaveNet and Chirp 3 HD voices are accepted (they have a free monthly quota). `allowAnyVoice: true` lifts that.
+- The same line, voice and speed is answered from a cache folder and is not counted again.
+- The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
+
+## Different voices for different characters
+
+```js
+import { voiceRouter, bestOfN, GoogleProvider, registerVoice } from '@ro/sdk';
+
+registerVoice('duo', () =>
+  voiceRouter({
+    default: new GoogleProvider('en-US-Wavenet-D'),
+    speakers: { mia: new GoogleProvider('en-US-Wavenet-F'), tom: bestOfN(myCloneVoice, { n: 3 }) },
+  }),
+);
+```
+The speaker is the scene's `who` / `from` prop (chat and quiz formats). Spending is counted for the provider that really voices
+each line. A router is publishable only if every voice in it is.
+
+`bestOfN(provider, { n })` voices each line n times and keeps the clearest take (a speech recognizer counts the understood words; ties go to the
+length closest to the median). It suits voices that sometimes stumble. Each take is a paid call, and the budget counts all of them.
+Give your own `judge(text, wavFile, ctx)` to score takes differently. Wrap single voices, not a router.
+
 ## Spending limits
 
 `createStudio` is `createVideo` with settings for every video. Give it a budget and a paid voice is checked **before** it is

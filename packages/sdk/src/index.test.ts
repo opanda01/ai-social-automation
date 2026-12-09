@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BudgetExceededError, MemoryLedger, UnitLimitError, buildScript, createStudio, createVideo, registerVoice } from './index.js';
+import { BudgetExceededError, MemoryLedger, UnitLimitError, buildScript, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider } from './index.js';
 
 test('puzzle scripts: same seed gives the same script, themes are applied', () => {
   const a = buildScript({ puzzle: 'liar', seed: 7, theme: 'ocean' });
@@ -33,4 +33,37 @@ test('a unit limit stops a voice that has a free quota', async () => {
   registerVoice('quota-test', () => ({ id: 'quota-test', voiceId: 'x', license: 'test', publishable: true, synthesize: async () => {} }));
   const studio = createStudio({ budget: { unitLimits: { 'quota-test': 10 }, ledger: new MemoryLedger() } });
   await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'quota-test', out: 'never.mp4' }), UnitLimitError);
+});
+
+const quiet = (id: string, extra: Partial<TtsProvider> = {}): TtsProvider => ({ id, voiceId: 'x', license: 'test', publishable: true, synthesize: async () => {}, ...extra });
+
+test("a provider's own monthly limit applies even without a studio", async () => {
+  registerVoice('own-limit-test', () => quiet('own-limit-test', { monthlyUnitLimit: 5 }));
+  await assert.rejects(createVideo({ puzzle: 'liar', voice: 'own-limit-test', out: 'never.mp4' }), UnitLimitError);
+});
+
+test('the studio limit for a provider wins over its default', async () => {
+  registerVoice('limit-wins-test', () => quiet('limit-wins-test', { monthlyUnitLimit: 5 }));
+  const studio = createStudio({ budget: { unitLimits: { 'limit-wins-test': 3 }, ledger: new MemoryLedger() } });
+  await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'limit-wins-test', out: 'never.mp4' }), (e: UnitLimitError) => e.details.limit === 3);
+});
+
+test('a best-of-3 voice is planned as 3 paid calls per line', async () => {
+  const wanted: number[] = [];
+  registerVoice('plain-test', () => quiet('plain-test'));
+  registerVoice('best3-test', () => quiet('best3-test', { calls: 3 }));
+  const probe = async (voice: string) => {
+    const studio = createStudio({ budget: { unitLimits: { [voice]: 1 }, ledger: new MemoryLedger() } });
+    await studio.createVideo({ puzzle: 'liar', seed: 4, voice, out: 'never.mp4' }).catch((e: UnitLimitError) => wanted.push(e.details.wanted));
+  };
+  await probe('plain-test');
+  await probe('best3-test');
+  assert.equal(wanted[1], wanted[0]! * 3);
+});
+
+test('a router is checked against the limit of the provider that really voices the lines', async () => {
+  const quota = quiet('quota-part');
+  registerVoice('router-test', () => voiceRouter({ default: quota, speakers: { someone: quiet('other-part') } }));
+  const studio = createStudio({ budget: { unitLimits: { 'quota-part': 1 }, ledger: new MemoryLedger() } });
+  await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'router-test', out: 'never.mp4' }), (e: UnitLimitError) => e.details.provider === 'quota-part');
 });

@@ -1,7 +1,7 @@
 import './custom.js';
 export * from './providers.js';
 export { OwnVoiceProvider, recordingName } from './own-voice.js';
-export * from './voice-script.js';
+export * from './voice-script.js'; // includes speakerOf
 export { measureLufs, normalizeVideoLoudness } from './audio.js';
 export { alignWords, type Timed } from './align.js';
 export { toSpoken } from './normalize.js';

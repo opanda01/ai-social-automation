@@ -25,7 +25,7 @@ try {
   // 1) types: a consumer's TypeScript compiles against the shipped .d.ts
   writeFileSync(
     join(app, 'use.ts'),
-    `import { createStudio, createVideo, registerVoice, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
+    `import { GoogleProvider, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
 const o: CreateVideoOptions = { puzzle: 'liar', out: 'x.mp4' };
 const p: TtsProvider = { id: 'x', voiceId: 'x', license: 'x', publishable: false, synthesize: async () => {} };
 registerVoice('x', () => p);
@@ -33,6 +33,8 @@ void createVideo(o);
 const studio = createStudio({ budget: { monthlyUsd: 5, unitLimits: { x: 1000 } } });
 void studio.createVideo(o);
 void studio.budget?.ledger.total('2026-12');
+void voiceRouter({ default: bestOfN(p, { n: 2, judge: async () => 1 }), speakers: { a: p } });
+void new GoogleProvider('en-US-Wavenet-D', { apiKey: 'k' }).estimateUsd(10);
 `,
   );
   run(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2022', 'use.ts'], app);
@@ -52,12 +54,14 @@ if (!v.publishable || v.issues.length) throw new Error('unexpected: ' + JSON.str
     writeFileSync(
       join(app, 'voiced.mjs'),
       `import { writeFileSync } from 'node:fs';
-import { createStudio, monthKey, registerVoice } from 'social-inter-box';
+import { bestOfN, createStudio, monthKey, registerVoice, voiceRouter } from 'social-inter-box';
 // A fake voice: 1.5 s of silence as a WAV file (16 kHz, mono, 16-bit)
 const wav = (sec) => { const n = Math.round(16000 * sec) * 2; const b = Buffer.alloc(44 + n);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
   b.writeUInt32LE(16000, 24); b.writeUInt32LE(32000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b; };
-registerVoice('fake', () => ({ id: 'fake', voiceId: 'x', license: 'test', publishable: false, synthesize: async (_t, out) => writeFileSync(out, wav(1.5)) }));
+const fake = { id: 'fake', voiceId: 'x', license: 'test', publishable: false, synthesize: async (_t, out) => writeFileSync(out, wav(1.5)) };
+// a router around a best-of-2 voice: both are used by the packaged build
+registerVoice('fake', () => voiceRouter({ default: bestOfN(fake, { n: 2, judge: async () => 1 }), speakers: {} }));
 const studio = createStudio({ budget: { unitLimits: { fake: 100000 } } });
 const v = await studio.createVideo({ puzzle: 'liar', language: 'en', seed: 5, voice: 'fake', out: 'voiced.mp4', log: console.log });
 const used = await studio.budget.ledger.total(monthKey(new Date()), 'fake');

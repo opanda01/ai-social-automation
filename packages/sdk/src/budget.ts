@@ -151,6 +151,8 @@ export interface Charge {
   units: number;
   /** Estimated cost before the call (0 for free). */
   estimateUsd: number;
+  /** Unit limit used when the studio set none for this provider (a provider's own safe default). */
+  defaultUnitLimit?: number;
 }
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
@@ -166,7 +168,7 @@ export class Budget {
   /** Ask before a call. Throws if it would pass a limit; free calls only count units. */
   async check(c: Charge): Promise<void> {
     const month = this.month();
-    const limit = this.o.unitLimits?.[c.provider];
+    const limit = this.o.unitLimits?.[c.provider] ?? c.defaultUnitLimit;
     if (limit !== undefined) {
       const used = (await this.ledger.total(month, c.provider)).units;
       if (used + c.units > limit) {
