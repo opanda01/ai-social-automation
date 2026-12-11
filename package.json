@@ -46,7 +46,7 @@
     "@types/node": "^25.9.12",
     "esbuild": "^0.28.2",
     "tsx": "^4.19.0",
-    "typescript": "^5.7.0"
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=22"
