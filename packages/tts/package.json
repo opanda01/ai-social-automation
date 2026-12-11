@@ -10,7 +10,7 @@
     "seslendir": "tsx src/cli/seslendir.ts"
   },
   "dependencies": {
-    "@remotion/install-whisper-cpp": "4.0.548",
+    "@remotion/install-whisper-cpp": "4.0.549",
     "@ro/core": "*",
     "@ro/pipeline": "*",
     "zod": "^4.1.0"
