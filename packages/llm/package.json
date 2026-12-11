@@ -6,7 +6,7 @@
   "exports": { ".": { "types": "./src/index.ts", "default": "./dist/index.js" } },
   "scripts": { "build": "tsc -b" },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.15.0",
+    "@anthropic-ai/sdk": "^1.18.0",
     "zod": "^4.1.0"
   }
 }

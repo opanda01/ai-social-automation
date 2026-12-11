@@ -27,14 +27,14 @@
     "havuz": "tsx --env-file-if-exists=../../.env src/cli/havuz.ts"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.548",
-    "@remotion/renderer": "4.0.548",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
     "@ro/core": "*",
     "@ro/db": "*",
     "@ro/llm": "*",
     "@ro/pipeline": "*",
     "@ro/tts": "*",
-    "pg-boss": "^12.40.0",
+    "pg-boss": "^12.41.0",
     "zod": "^4.1.0",
     "pg": "^8.13.0"
   },
