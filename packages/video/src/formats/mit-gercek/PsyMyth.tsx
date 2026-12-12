@@ -61,7 +61,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
 
       <div style={{ position: 'absolute', top: SAFE.top + 10, left: SAFE.left, fontSize: 38, fontWeight: 700, letterSpacing: 4, color: T.secondary }}>{STRINGS[p.lang ?? 'tr'].mythOrFact}</div>
       {sahne && (
-        <div style={{ position: 'absolute', top: 545, left: 0, width: 1080, height: 560 }}>
+        <div style={{ position: 'absolute', top: 480, left: 0, width: 1080, height: 760 }}>
           <SahneArt key={cur.id} sahne={sahne} f={frame - t.scenes[curIdx]!.from} dur={t.scenes[curIdx]!.dur} fps={fps} />
         </div>
       )}
@@ -74,7 +74,7 @@ export const PsyMyth: React.FC<Script> = (p) => {
       />
 
       <SceneBody sc={cur} frame={frame - t.scenes[curIdx]!.from} fps={fps} />
-      <Altyazi words={words} t={sec} font={T.font} color={T.text} accent={T.accent} top={cizim ? 1400 : 1290} size={cizim ? 50 : 58} />
+      <Altyazi words={cizim ? words.slice(1) : words} t={sec} font={T.font} color={T.text} accent={T.accent} top={cizim ? 1400 : 1290} size={cizim ? 50 : 58} />
     </AbsoluteFill>
     </Tema.Provider>
     </LangContext.Provider>
@@ -155,10 +155,13 @@ const SceneBody: React.FC<{ sc: Scene; frame: number; fps: number }> = ({ sc, fr
   const { T, cizim } = React.useContext(Tema);
   const s = spring({ frame, fps, config: { damping: 14 } });
   const props = sc.props as Record<string, string | undefined>;
-  const top = cizim ? 1090 : MID;
+  const top = cizim ? 1155 : MID;
   const buyuk = (px: number) => (cizim ? 44 : px);
   const box: React.CSSProperties = { position: 'absolute', top, left: SAFE.left, right: SAFE.right, opacity: s, transform: `translateY(${(1 - s) * 30}px)` };
   switch (sc.component) {
+    case 'myth-claim':
+      // Cover frame: the hook question is fully visible from the first frame
+      return cizim ? <div style={{ position: 'absolute', top, left: SAFE.left, right: SAFE.right, textAlign: 'center', color: T.accent, fontSize: 80, fontWeight: 700, lineHeight: 1.15 }}>{sc.voiceover}</div> : null;
     case 'myth-why':
       return sc.onScreenText && !cizim ? (
         <div style={box}>
@@ -167,7 +170,8 @@ const SceneBody: React.FC<{ sc: Scene; frame: number; fps: number }> = ({ sc, fr
         </div>
       ) : null;
     case 'myth-evidence':
-      return (
+      // Drawn videos skip the evidence box: the subtitles already say it and the caption carries the source
+      return cizim ? null : (
         <div style={box}>
           <ConceptLabel text={strings.research} />
           <div style={{ fontSize: buyuk(56), fontWeight: 700, lineHeight: 1.2 }}>{props.finding}</div>

@@ -5,11 +5,15 @@ import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurr
 import { FPS, SAFE, W } from '../../layout';
 import { theme, themeVars } from '../../themes/mantik-bulmacalari';
 import { Supheli, Yuzler } from '../kim-yalan/Cizimler';
+import { KibritTur, MeyveTur } from './Bulmacalar';
 import { DIFFICULTIES, type GeriSayimProps, type Round, countdownOf, timeline } from './props';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 type TL = ReturnType<typeof timeline>;
 type RoundTL = TL['rounds'][number];
+
+/** Without a theme or backdrop every round gets its own colour, so the screen changes with the level. */
+const ROUND_BG: Record<Round['difficulty'], string> = { kolay: '#0D4450', orta: '#34205F', zor: '#5A1A2C' };
 
 const KEY = { kolay: 'easy', orta: 'medium', zor: 'hard' } as const satisfies Record<Round['difficulty'], string>;
 
@@ -29,7 +33,7 @@ export const GeriSayim: React.FC<GeriSayimProps> = (p) => {
 
   return (
     <LangContext.Provider value={p.lang ?? 'tr'}>
-    <AbsoluteFill style={{ ...themeVars(p.theme), background: theme.bg, fontFamily: theme.font, color: theme.text }}>
+    <AbsoluteFill style={{ ...themeVars(p.theme), background: !p.theme && !p.backdrop ? ROUND_BG[closing ? 'zor' : r.difficulty] : theme.bg, fontFamily: theme.font, color: theme.text }}>
       <Backdrop backdrop={p.backdrop} bg={theme.bg} />
       <SoundTrack p={p} t={t} fps={fps} />
 
@@ -181,10 +185,13 @@ const RoundView: React.FC<{ r: Round; rt: RoundTL; frame: number; fps: number; f
         <div
           style={{
             position: 'absolute',
-            top: SAFE.top + 200,
+            top: SAFE.top + 190,
             left: SAFE.left,
             right: SAFE.right + 210,
-            fontSize: 68,
+            minHeight: 170,
+            display: 'flex',
+            alignItems: 'center',
+            fontSize: 62,
             fontWeight: 700,
             lineHeight: 1.1,
           }}
@@ -192,8 +199,10 @@ const RoundView: React.FC<{ r: Round; rt: RoundTL; frame: number; fps: number; f
           {r.question}
         </div>
         <Oyuncu index={DIFFICULTIES.indexOf(r.difficulty)} frame={frame} rt={rt} />
-        <Row items={r.items} answer={r.answer} frame={frame} revealFrom={rt.reveal.from} fps={fps} />
-        {frame >= rt.solution.from && <Steps steps={r.steps} frame={frame} from={rt.solution.from} each={rt.solution.stepEach} count={r.items.length} />}
+        {r.kind === 'meyve' && <MeyveTur r={r} frame={frame} rt={rt} fps={fps} />}
+        {r.kind === 'kibrit' && <KibritTur r={r} frame={frame} rt={rt} fps={fps} />}
+        {r.kind === 'sequence' && <Row items={r.items} answer={r.answer} frame={frame} revealFrom={rt.reveal.from} fps={fps} />}
+        {r.kind === 'sequence' && frame >= rt.solution.from && <Steps steps={r.steps} frame={frame} from={rt.solution.from} each={rt.solution.stepEach} count={r.items.length} />}
         {frame >= rt.solution.from && (
           <Caption
             text={r.explanation}
@@ -222,10 +231,10 @@ const RoundCard: React.FC<{ label: string; index: number; frame: number; fps: nu
 };
 
 /** Sayılar yukarıdan aşağı inen bir merdiven: her basamak bir sayı, adımlar basamağın yanında açılır. */
-const STAIR = { top: 540, height: 690, w: 220 };
+const STAIR = { top: 610, height: 750, w: 290 };
 const stair = (i: number, n: number) => {
   const row = STAIR.height / n;
-  const h = Math.min(132, row - 14);
+  const h = row - 14;
   return { x: SAFE.left + (i * (W - SAFE.left - SAFE.right - STAIR.w)) / (n - 1), y: STAIR.top + i * row, h };
 };
 
@@ -277,7 +286,7 @@ const Steps: React.FC<{ steps: string[]; frame: number; from: number; each: numb
       const { x, y, h } = stair(i, count);
       const color = i === steps.length - 1 ? theme.correct : theme.accent;
       return (
-        <div key={i} style={{ position: 'absolute', top: y + h / 2 - 30, left: x + STAIR.w + 18, fontSize: 44, fontWeight: 700, color, opacity: o, whiteSpace: 'nowrap', transform: `translateX(${(1 - o) * -20}px)` }}>
+        <div key={i} style={{ position: 'absolute', top: y + h / 2 - 30, left: x + STAIR.w + 18, fontSize: 52, fontWeight: 700, color, opacity: o, whiteSpace: 'nowrap', transform: `translateX(${(1 - o) * -20}px)` }}>
           ↴ {s}
         </div>
       );
@@ -301,7 +310,7 @@ const Caption: React.FC<{ text: string; opacity: number }> = ({ text, opacity })
   <div
     style={{
       position: 'absolute',
-      top: 1340,
+      top: 1395,
       left: SAFE.left,
       right: SAFE.right,
       textAlign: 'center',

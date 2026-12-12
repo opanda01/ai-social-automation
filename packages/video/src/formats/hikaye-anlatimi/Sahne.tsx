@@ -135,6 +135,35 @@ const Tahta: React.FC<{ o: Base; d: number; t: number }> = ({ o, d, t }) => {
   );
 };
 
+/** Martı: kanat çırparak küçük bir daire çizer. */
+const Marti: React.FC<{ o: Base; d: number; t: number }> = ({ o, d, t }) => {
+  const { x, y, s, f } = place(o, 200);
+  const k = Math.sin(t * 7 + x) * 16;
+  return (
+    <g transform={`translate(${x + Math.sin(t * 0.7 + x) * 40} ${y + Math.cos(t * 0.9 + x) * 14}) scale(${s * f} ${s})`}>
+      <Ink d={`M-52 ${-k} Q-24 ${-26 - k / 2} 0 0 Q24 ${-26 - k / 2} 52 ${-k}`} draw={d} w={6} />
+      <ellipse cx={0} cy={3} rx={11} ry={7} fill={C.sail} stroke={T.ink} strokeWidth={3} opacity={d} />
+      <path d="M10 2 L22 5 L10 8 Z" fill={C.wood} opacity={d} />
+    </g>
+  );
+};
+
+/** Balık: 2,6 saniyede bir sudan yay çizerek sıçrar, arada görünmez. */
+const Balik: React.FC<{ o: Base; d: number; t: number }> = ({ o, d, t }) => {
+  const { x, y, s, f } = place(o, 700);
+  const faz = ((t + (x % 7) * 0.4) % 2.6) / 1.1;
+  if (faz > 1) return null;
+  const dx = (faz - 0.5) * 150 * f;
+  const dy = -Math.sin(faz * Math.PI) * 110;
+  return (
+    <g transform={`translate(${x + dx} ${y + dy}) rotate(${(faz - 0.5) * 120 * f}) scale(${s * f} ${s})`} opacity={d}>
+      <path d="M-36 0 C-14 -26 26 -20 40 0 C26 20 -14 26 -36 0 Z" fill={C.tunic.mavi} stroke={T.ink} strokeWidth={4} />
+      <path d="M-34 0 L-60 -18 L-55 0 L-60 18 Z" fill={C.tunic.mavi} stroke={T.ink} strokeWidth={4} strokeLinejoin="round" />
+      <circle cx={24} cy={-4} r={4} fill={T.ink} />
+    </g>
+  );
+};
+
 /* --------------------------------- Gemi --------------------------------- */
 
 const Gemi: React.FC<{ o: SahneOge; c: Ctx }> = ({ o, c }) => {
@@ -799,6 +828,10 @@ const Oge: React.FC<{ o: SahneOge; c: Ctx }> = ({ o, c }) => {
   switch (o.t) {
     case 'deniz':
       return <Deniz o={o} d={d} t={c.t} />;
+    case 'marti':
+      return <Marti o={o} d={d} t={c.t} />;
+    case 'balik':
+      return <Balik o={o} d={d} t={c.t} />;
     case 'gunes':
       return <Gunes o={o} d={d} t={c.t} />;
     case 'bulut':
