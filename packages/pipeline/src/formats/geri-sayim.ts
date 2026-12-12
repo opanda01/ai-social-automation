@@ -1,5 +1,6 @@
 import type { Script } from '../script.js';
 import type { PuzzleLang, SequencePuzzle } from '../puzzles/sequence-gen.js';
+import { FRUIT_NAMES, type FruitPuzzle, type MatchPuzzle, type MeyveAdi } from '../puzzles/visual-gen.js';
 
 /**
  * Geri Sayım (mantık bulmacaları, şablon puzzle-countdown). Yol haritası Faz 6.3-6.4.
@@ -14,22 +15,22 @@ import type { PuzzleLang, SequencePuzzle } from '../puzzles/sequence-gen.js';
  */
 export const FORMAT_ID = 'geri-sayim';
 
-/** Sayım süreleri (sn). YAML: 30-40 sn video (Eksik #5 düzeltmesi: 5/6/8 → 4/5/7). */
-export const COUNTDOWN: Record<SequencePuzzle['difficulty'], number> = { kolay: 4, orta: 5, zor: 7 };
+/** Countdown seconds per round; the whole video should stay between 30 and 40 s. */
+export const COUNTDOWN: Record<SequencePuzzle['difficulty'], number> = { kolay: 5, orta: 6, zor: 6 };
 
 /** Video zaman çizelgesiyle aynı sabitler (packages/video/src/formats/geri-sayim/props.ts). */
 const T = { firstIntro: 1.5, intro: 1, reveal: 1.2, stepEach: 0.3, hold: 2, closing: 2.5 };
 
-export const HOOKS = ['Üç bulmaca. Kaçını çözersin?', 'Üç dizi, üç seviye. Hazır mısın?', 'Kolaydan zora üç bulmaca.', 'Sıradaki sayıyı bulabilir misin?'] as const;
+export const HOOKS = ['Üç bulmaca. Kaçını çözersin?', 'Meyve, kibrit, sayı. Hazır mısın?', 'Kolaydan zora üç bulmaca.', 'Süre dolmadan çözebilir misin?'] as const;
 const ROUND_INTROS: Record<'orta' | 'zor', readonly string[]> = {
   orta: ['İkinci bulmaca, biraz daha zor.', 'Orta seviye geliyor.', 'Şimdi biraz zorlaşıyor.'],
   zor: ['Son bulmaca, en zoru.', 'Ve son tur. Dikkat!', 'Son bulmaca geliyor.'],
 };
 export const CLOSINGS = ['Kaçını bildin? Yorumlara yaz!', 'Kaç tanesini çözdün? Yaz bakalım!', 'Hepsini bildin mi? Yorumlara yaz!'] as const;
-const HASHTAGS = ['#bulmaca', '#mantık', '#matematik', '#sayıdizisi', '#beyinjimnastiği'];
+const HASHTAGS = ['#bulmaca', '#mantık', '#matematik', '#kibritsorusu', '#beyinjimnastiği'];
 
 const EN = {
-  hooks: ['Three puzzles. How many can you solve?', 'Three sequences, three levels. Ready?', 'Three puzzles, easy to hard.', 'Can you find the next number?'],
+  hooks: ['Three puzzles. How many can you solve?', 'Fruit, matches, numbers. Ready?', 'Three puzzles, easy to hard.', 'Can you beat the clock?'],
   intros: { orta: ['Puzzle two, a bit harder.', 'Medium level coming up.'], zor: ['Last puzzle, the hardest one.', 'Final round. Focus!'] },
   closings: ['How many did you get? Comment below!', 'How many did you solve? Tell us!'],
   hashtags: ['#puzzle', '#logic', '#math', '#brainteaser', '#riddle'],
@@ -43,31 +44,34 @@ export function speakMath(s: string, lang: PuzzleLang = 'tr'): string {
   return s.replace(/×\s?(\d+)/g, times!).replace(/−\s?(\d+)/g, minus!).replace(/\+\s?(\d+)/g, plus!);
 }
 
-export interface GeriSayimRound {
-  kind: 'sequence';
-  difficulty: SequencePuzzle['difficulty'];
-  question: string;
-  items: string[];
-  answer: string;
-  steps: string[];
-  explanation: string;
-  countdownSec: number;
+type Puzzle = FruitPuzzle | MatchPuzzle | SequencePuzzle;
+type Strip<T> = T extends Puzzle ? Omit<T, 'hash' | 'family'> : never;
+export type GeriSayimRound = Strip<Puzzle> & { countdownSec: number };
+
+/** The written form of a puzzle (caption, title) and its spoken answer. */
+function describe(g: GeriSayimRound, lang: PuzzleLang): { question: string; spoken: string } {
+  const en = lang === 'en';
+  const answer = en ? 'Answer' : 'Cevap';
+  if (g.kind === 'meyve') {
+    const line = (m: readonly MeyveAdi[], ops: readonly string[], result: string | number) => `${FRUIT_NAMES[lang][m[0]!]} ${ops[0]} ${FRUIT_NAMES[lang][m[1]!]} ${ops[1]} ${FRUIT_NAMES[lang][m[2]!]} = ${result}`;
+    const lines = [...g.satirlar.map((s) => line(s.meyveler, ['+', '+'], s.toplam)), line(g.soru.meyveler, g.soru.islemler, '?')];
+    return { question: lines.join('; '), spoken: `${answer} ${g.answer}. ${en ? 'Multiply first.' : 'Önce çarpma yapılır.'}` };
+  }
+  if (g.kind === 'kibrit') {
+    const said = g.answer.replace('−', en ? 'minus' : 'eksi').replace('+', en ? 'plus' : 'artı').replace(' = ', en ? ' equals ' : ' eşittir ');
+    return { question: `${en ? 'Move one match' : 'Tek kibrit oynat'}: ${g.once}`, spoken: `${answer}: ${said}.` };
+  }
+  return { question: g.items.join(', '), spoken: `${answer} ${g.answer}. ${speakMath(g.explanation, lang)}` };
 }
 
 /** Üç bulmaca (kolay, orta, zor) → senaryo. r: tekrarlanabilir rastgelelik (metin kalıbı seçimi). */
-export function buildGeriSayimScript(puzzles: SequencePuzzle[], r: () => number, lang: PuzzleLang = 'tr'): Script {
+export function buildGeriSayimScript(puzzles: readonly Puzzle[], r: () => number, lang: PuzzleLang = 'tr'): Script {
   const en = lang === 'en';
   if (puzzles.length !== 3 || puzzles.map((p) => p.difficulty).join() !== 'kolay,orta,zor') throw new Error('Geri Sayım: sırayla kolay, orta, zor 3 bulmaca gerekli');
-  const rounds: GeriSayimRound[] = puzzles.map((p) => ({
-    kind: 'sequence',
-    difficulty: p.difficulty,
-    question: p.question,
-    items: p.items,
-    answer: p.answer,
-    steps: p.steps,
-    explanation: p.explanation,
-    countdownSec: COUNTDOWN[p.difficulty],
-  }));
+  const rounds = puzzles.map((p) => {
+    const { hash: _hash, family: _family, ...round } = p as Puzzle & { family?: string };
+    return { ...round, countdownSec: COUNTDOWN[p.difficulty] } as GeriSayimRound;
+  });
   const hook = pick<string>(r, en ? EN.hooks : HOOKS);
   const closing = pick<string>(r, en ? EN.closings : CLOSINGS);
 
@@ -83,15 +87,14 @@ export function buildGeriSayimScript(puzzles: SequencePuzzle[], r: () => number,
   add('kanca', 'gs-kanca', T.firstIntro, hook, { rounds, closing }, en ? '3 PUZZLES' : '3 BULMACA');
   rounds.forEach((g, i) => {
     if (i > 0) add(`tur${i + 1}-soru`, 'gs-soru', T.intro, pick<string>(r, (en ? EN.intros : ROUND_INTROS)[g.difficulty as 'orta' | 'zor']), { round: i });
-    add(`tur${i + 1}-cevap`, 'gs-cevap', solveSec(g), `${en ? 'Answer' : 'Cevap'} ${g.answer}. ${speakMath(g.explanation, lang)}`, { round: i });
+    add(`tur${i + 1}-cevap`, 'gs-cevap', solveSec(g), describe(g, lang).spoken, { round: i });
   });
   add('kapanis', 'gs-kapanis', T.closing, closing, {});
 
-  const seqs = rounds.map((g) => [...g.items.slice(0, -1), g.answer].join(' '));
   return {
     formatId: FORMAT_ID,
     ...(en ? { lang } : {}),
-    title: `${en ? 'Countdown' : 'Geri Sayım'}: ${seqs.join(' · ')}`,
+    title: `${en ? 'Countdown' : 'Geri Sayım'}: ${rounds.map((g) => describe(g, lang).question).join(' · ')}`,
     hookType: 'challenge',
     hookText: hook,
     singleIdea: `${en ? 'Answers' : 'Cevaplar'} ${rounds.map((g) => g.answer).join(', ')}`,
@@ -101,7 +104,7 @@ export function buildGeriSayimScript(puzzles: SequencePuzzle[], r: () => number,
     caption: [
       `${hook}`,
       '',
-      rounds.map((g, i) => `${i + 1}) ${g.items.join(', ')}`).join('\n'),
+      rounds.map((g, i) => `${i + 1}) ${describe(g, lang).question}`).join('\n'),
       '',
       ...(en
         ? ['Answers are in the video. How many did you get in time? Comment below!', 'Our own puzzles; each one is computer-checked to have a single solution.']

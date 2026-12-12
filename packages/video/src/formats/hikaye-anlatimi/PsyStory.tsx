@@ -76,7 +76,15 @@ const SceneView: React.FC<{ sc: Scene; dur: number; first: boolean; prev?: Scene
       content = <Story {...(props as SceneProps)} prev={prev} f={f} fps={fps} dur={dur} quoteAt={quoteStart(sc, props as SceneProps, fps)} />;
       break;
     case 'story-lesson':
-      content = <Lesson {...(props as LessonProps)} f={f} fps={fps} />;
+      content = (props as LessonProps).sahne ? (
+        // Drawn lesson: concept name and picture only; the finding is in the subtitles, the source in the caption
+        <>
+          <Headline text={(props as LessonProps).concept} f={f} fps={fps} />
+          <ArtBox><SahneArt sahne={(props as LessonProps).sahne!} f={f} dur={dur} fps={fps} /></ArtBox>
+        </>
+      ) : (
+        <Lesson {...(props as LessonProps)} f={f} fps={fps} />
+      );
       break;
     case 'story-question':
       content = <Question {...(props as QuestionProps)} f={f} fps={fps} dur={dur} />;
@@ -213,7 +221,7 @@ const Lesson: React.FC<LessonProps & { f: number; fps: number }> = ({ concept, f
 };
 
 /** İzleyiciye soru + iki seçenek; son 0,8 sn kapak çizimine döner (döngü). */
-const Question: React.FC<QuestionProps & { f: number; fps: number; dur: number }> = ({ options, loopArt, loopSahne, f, fps, dur }) => {
+const Question: React.FC<QuestionProps & { f: number; fps: number; dur: number }> = ({ options, loopArt, loopSahne, sahne, f, fps, dur }) => {
   const loopFrom = dur - Math.round(fps * 0.8);
   const loop = interpolate(f, [loopFrom, dur - 4], [0, 1], clamp);
   return (
@@ -246,6 +254,11 @@ const Question: React.FC<QuestionProps & { f: number; fps: number; dur: number }
         })}
         <div style={{ textAlign: 'center', fontSize: 40, fontWeight: 700, color: T.inkSoft, marginTop: 10 }}>Yorumlara harfini yaz</div>
       </div>
+      {sahne && (
+        <div style={{ position: 'absolute', top: 850, left: 0, width: W, height: 400, overflow: 'hidden', opacity: 1 - loop }}>
+          <SahneArt sahne={sahne} f={f} dur={dur} fps={fps} />
+        </div>
+      )}
       {loop > 0 && (
         <AbsoluteFill style={{ opacity: loop }}>
           <CoverArt art={loopArt} sahne={loopSahne} fps={fps} />

@@ -3,6 +3,7 @@ import { buildGeriSayimScript } from '../formats/geri-sayim.js';
 import { buildKimYalanScript } from '../formats/kim-yalan.js';
 import { generateLiar } from './liar.js';
 import { generateSequence, rng, type PuzzleLang } from './sequence-gen.js';
+import { generateFruit, generateMatch } from './visual-gen.js';
 
 /** seen: daha önce üretilen bulmacaların hash'leri (puzzle_seen tablosu) → aynı bulmaca tekrar çıkmaz. */
 
@@ -16,12 +17,8 @@ export function generatePuzzleScript(formatId: string, seed: number, seen: Reado
   const r = rng(seed);
   switch (formatId) {
     case 'geri-sayim': {
-      const used = new Set(seen);
-      const puzzles = (['kolay', 'orta', 'zor'] as const).map((d) => {
-        const p = generateSequence(d, r, used, lang);
-        used.add(p.hash);
-        return p;
-      });
+      // Each round is a different kind: fruit equation, matchstick fix, number sequence
+      const puzzles = [generateFruit(r, seen, lang), generateMatch(r, seen, lang), generateSequence('zor', r, seen, lang)] as const;
       return { script: buildGeriSayimScript(puzzles, r, lang), hashes: puzzles.map((p) => p.hash) };
     }
     case 'kim-yalan-soyluyor': {

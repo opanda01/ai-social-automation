@@ -1,70 +1,89 @@
 {
   "rounds": [
     {
-      "kind": "sequence",
+      "kind": "meyve",
       "difficulty": "kolay",
-      "question": "Next number?",
-      "items": [
-        "3",
-        "7",
-        "11",
-        "15",
-        "19",
-        "?"
+      "question": "What is the last line?",
+      "countdownSec": 6,
+      "satirlar": [
+        {
+          "meyveler": [
+            "elma",
+            "elma",
+            "elma"
+          ],
+          "toplam": 12
+        },
+        {
+          "meyveler": [
+            "muz",
+            "muz",
+            "elma"
+          ],
+          "toplam": 10
+        },
+        {
+          "meyveler": [
+            "muz",
+            "cilek",
+            "cilek"
+          ],
+          "toplam": 13
+        }
       ],
-      "answer": "23",
-      "steps": [
-        "+4",
-        "+4",
-        "+4",
-        "+4",
-        "+4"
-      ],
-      "explanation": "Add 4 every time."
+      "soru": {
+        "meyveler": [
+          "elma",
+          "muz",
+          "cilek"
+        ],
+        "islemler": [
+          "+",
+          "×"
+        ]
+      },
+      "degerler": {
+        "elma": 4,
+        "muz": 3,
+        "cilek": 5
+      },
+      "answer": "19",
+      "explanation": "Multiply first: 3 × 5 = 15, then add 4."
     },
     {
-      "kind": "sequence",
+      "kind": "kibrit",
       "difficulty": "orta",
-      "question": "Next number?",
-      "items": [
-        "2",
-        "6",
-        "12",
-        "20",
-        "30",
-        "?"
-      ],
-      "answer": "42",
-      "steps": [
-        "+4",
-        "+6",
-        "+8",
-        "+10",
-        "+12"
-      ],
-      "explanation": "The gap grows by 2 each time."
+      "question": "Fix the equation!",
+      "countdownSec": 6,
+      "once": "5+7=2",
+      "sonra": "9-7=2",
+      "answer": "9 − 7 = 2",
+      "explanation": "One stick moved: + → −, 5 → 9"
     },
     {
       "kind": "sequence",
       "difficulty": "zor",
-      "question": "Next number?",
+      "question": "What comes next?",
+      "countdownSec": 6,
       "items": [
-        "2",
         "3",
-        "5",
-        "9",
-        "17",
+        "4",
+        "7",
+        "11",
+        "18",
+        "29",
         "?"
       ],
-      "answer": "33",
+      "answer": "47",
       "steps": [
         "+1",
-        "+2",
+        "+3",
         "+4",
-        "+8",
-        "+16"
+        "+7",
+        "+11",
+        "+18"
       ],
-      "explanation": "The gap doubles each time."
+      "explanation": "Each number is the sum of the previous two."
     }
   ],
   "closing": "How many did you get? Comment below!",

@@ -7,7 +7,35 @@ export const DIFFICULTIES = ['kolay', 'orta', 'zor'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** Tek bir tur (bir bulmaca). Pipeline bulmacayı üretip çözücüyle doğruladıktan sonra yazar. */
-export const Round = z
+export const FRUITS = ['elma', 'muz', 'cilek', 'portakal', 'uzum'] as const;
+
+const shared = {
+  difficulty: z.enum(DIFFICULTIES),
+  question: z.string().max(48),
+  answer: z.string(),
+  steps: z.array(z.string()).default([]),
+  explanation: z.string().max(70),
+  countdownSec: z.number().int().min(3).max(10).optional(),
+};
+
+/** Fruit equation: three lines give the values, the fourth is the question. */
+const Fruit = z.object({
+  ...shared,
+  kind: z.literal('meyve'),
+  satirlar: z.array(z.object({ meyveler: z.array(z.enum(FRUITS)).length(3), toplam: z.number().int() })).length(3),
+  soru: z.object({ meyveler: z.array(z.enum(FRUITS)).length(3), islemler: z.array(z.enum(['+', '×'])).length(2) }),
+  degerler: z.partialRecord(z.enum(FRUITS), z.number().int()),
+});
+
+/** Matchsticks: "5+7=2" becomes "9-7=2" by moving one stick. */
+const Match = z.object({
+  ...shared,
+  kind: z.literal('kibrit'),
+  once: z.string().regex(/^\d[+-]\d=\d$/),
+  sonra: z.string().regex(/^\d[+-]\d=\d$/),
+});
+
+const Sequence = z
   .object({
     kind: z.literal('sequence'),
     difficulty: z.enum(DIFFICULTIES),
@@ -25,6 +53,7 @@ export const Round = z
   })
   .refine((r) => r.items[r.items.length - 1] === '?', { message: 'Dizinin son elemanı "?" olmalı' })
   .refine((r) => r.steps.length === r.items.length - 1, { message: 'steps sayısı items.length - 1 olmalı' });
+export const Round = z.discriminatedUnion('kind', [Sequence, Fruit, Match]);
 export type Round = z.infer<typeof Round>;
 
 /** "Geri Sayım" formatı: kolay → orta → zor, üç tur tek videoda. */
@@ -71,7 +100,7 @@ export function timeline(p: GeriSayimProps) {
     const countdown = { from: from + introDur, dur: sec(countdownOf(r)) };
     const rev = { from: countdown.from + countdown.dur, dur: reveal };
     // Cevap sesi açılışta (rev.from) başlar; çözüm bölümü ses bitene kadar uzar
-    const solDur = Math.max(stepEach * r.steps.length + hold, voice(`tur${i + 1}-cevap`, 0.4) - reveal);
+    const solDur = Math.max(stepEach * r.steps.length + (r.kind === 'sequence' ? hold : sec(1.8)), voice(`tur${i + 1}-cevap`, 0.4) - reveal);
     const solution = { from: rev.from + rev.dur, dur: solDur, stepEach };
     const end = solution.from + solution.dur;
     cursor = end;

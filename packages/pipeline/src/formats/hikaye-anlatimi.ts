@@ -24,7 +24,7 @@ export type Art = (typeof ARTS)[number];
  * Öğeler sırayla "kalemle çizilir". `ic`: ana öğenin içindeki öğeler (gemideki denizci, adadaki siren).
  * Varsayılanlar video tarafında uygulanır (x=480, y=600, ölçek=1).
  */
-export const OGE_TIPLERI = ['deniz', 'gunes', 'bulut', 'firtina', 'dag', 'gemi', 'ada', 'kayalik', 'tahta', 'siren', 'denizci', 'notalar',
+export const OGE_TIPLERI = ['deniz', 'gunes', 'bulut', 'firtina', 'dag', 'gemi', 'ada', 'kayalik', 'tahta', 'siren', 'denizci', 'notalar', 'marti', 'balik',
   // Kara ve iç mekân (Arşimet, Marcus, Midas, Pirus, Seneca)
   'zemin', 'kuvet', 'masa', 'cadir', 'kandil', 'defter', 'ayna', 'raf', 'agac', 'nehir', 'harita', 'bayrak', 'ekmek', 'kadeh', 'elma', 'kalkan', 'tac', 'kumsaati', 'parsomen',
   // Mit mi Gerçek mi
@@ -116,11 +116,15 @@ export const LessonProps = z.object({
   /** Small heading above the concept; default: the psychology label. */
   label: z.string().max(30).optional(),
   icon: z.enum(LESSON_ICONS).optional(),
+  /** When present the lesson is shown as a drawing: only the concept name is written on screen. */
+  sahne: SahneSchema.optional(),
 });
 export const QuestionProps = z.object({
   options: z.tuple([z.string().max(28), z.string().max(28)]),
   loopArt: z.enum(ARTS).default('yazi'),
   loopSahne: SahneSchema.optional(),
+  /** Drawing under the two options. */
+  sahne: SahneSchema.optional(),
 });
 export type CoverProps = z.infer<typeof CoverProps>;
 export type SceneProps = z.infer<typeof SceneProps>;
@@ -192,6 +196,7 @@ const DraftScene = z.discriminatedUnion('component', [
     finding: z.string().max(70).describe('Bulgu, tek cümle, abartısız'),
     source: z.string().max(50).describe('Kısa kaynak: "Yazar ve ark., yıl · dergi kısaltması"'),
     icon: z.enum(LESSON_ICONS).optional().describe('Ders görseli; yoksa terazi'),
+    sahne: SahneSchema.optional().describe('Dersi anlatan çizim; varsa ekrana yalnızca kavram adı ve resim gelir'),
   }),
   z.object({
     component: z.literal('story-question'),
@@ -199,6 +204,7 @@ const DraftScene = z.discriminatedUnion('component', [
     voiceover,
     onScreenText: onScreen,
     options: z.array(z.string().max(28)).length(2).describe('İki kısa seçenek (A ve B)'),
+    sahne: SahneSchema.optional().describe('Seçeneklerin altında duran çizim'),
   }),
 ]);
 
@@ -247,9 +253,9 @@ export function draftToScript(d: HikayeDraft): Script {
       case 'story-scene':
         return { ...base, onScreenText: sc.onScreenText, props: { art: 'yazi', artBrief: sc.artBrief, sahne: sc.sahne, quote: sc.quote || undefined, speaker: sc.speaker || undefined } };
       case 'story-lesson':
-        return { ...base, props: { concept: sc.concept, finding: sc.finding, source: sc.source, icon: sc.icon } };
+        return { ...base, props: { concept: sc.concept, finding: sc.finding, source: sc.source, icon: sc.icon, sahne: sc.sahne } };
       case 'story-question':
-        return { ...base, onScreenText: sc.onScreenText, props: { options: [sc.options[0], sc.options[1]], loopArt: 'yazi', loopSahne: coverSahne } };
+        return { ...base, onScreenText: sc.onScreenText, props: { options: [sc.options[0], sc.options[1]], loopArt: 'yazi', loopSahne: coverSahne, sahne: sc.sahne } };
     }
   });
   return {

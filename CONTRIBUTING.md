@@ -8,3 +8,5 @@ Issues and pull requests are welcome, in English or Turkish.
 4. If a template changes, run `npm run previews` and include the new images.
 
 Never commit secrets (`.env`, tokens). Keep publishing behind human approval.
+
+Template design rules: [docs/visual-guide.md](docs/visual-guide.md).
