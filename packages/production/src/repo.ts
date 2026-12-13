@@ -252,3 +252,13 @@ export async function kvGet<T>(key: string, q: Q = db()): Promise<T | null> {
 export async function kvSet(key: string, value: unknown, q: Q = db()) {
   await q.query(`INSERT INTO kv (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=now()`, [key, JSON.stringify(value)]);
 }
+
+/** İçeriğin en son yayınlandığı yerel gün (YYYY-MM-DD); yayını yoksa null. Erken üretilmiş videoların bugünün anahtarını doldurmasını ayırt etmek için. */
+export async function lastPublishedDay(contentId: string, timezone: string, q: Q = db()): Promise<string | null> {
+  const { rows } = await q.query<{ day: string }>(
+    `SELECT to_char(p.published_at AT TIME ZONE $2, 'YYYY-MM-DD') AS day FROM publication p JOIN variant v ON v.id = p.variant_id
+     WHERE v.content_id = $1 AND p.published_at IS NOT NULL ORDER BY p.published_at DESC LIMIT 1`,
+    [contentId, timezone],
+  );
+  return rows[0]?.day ?? null;
+}
