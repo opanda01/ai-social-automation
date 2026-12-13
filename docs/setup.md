@@ -74,6 +74,12 @@ Tokens last 60 days; the running app renews them.
 - Without Telegram: `npm run kill -- --stop`, `npm run kill -- --status`, `npm run kill -- --resume --i-approve`.
 - `GLOBAL_PUBLISH_KILL_SWITCH=true` in `.env` also stops publishing and cannot be overridden from Telegram.
 
+## Unclear publications
+If the computer or the network fails while a video is being published, it is **not** published again. You get a warning; check the account, then:
+- `npm run yayin` lists publications that are not finished.
+- `npm run yayin -- --resolve <id> --post <postId> --i-approve` if the video is on Instagram.
+- `npm run yayin -- --resolve <id> --failed --i-approve` if it is not.
+
 ## Updating
 After pulling a new version run `npm run db:migrate` (`npm start` does this itself). Until then publications are held.
 

@@ -4,7 +4,7 @@ const ALIASES: Record<string, string> = {
   pending: 'bekleyen', decision: 'karar', note: 'not', list: 'listele', add: 'ekle', file: 'dosya',
   check: 'dogrula', 'source-check': 'kaynak-kontrolu', 'no-source-check': 'no-kaynak-kontrolu',
   provider: 'saglayici', voice: 'ses', caption: 'aciklama', 'i-approve': 'onayliyorum',
-  stop: 'durdur', resume: 'ac', status: 'durum',
+  stop: 'durdur', resume: 'ac', status: 'durum', resolve: 'kontrol', failed: 'basarisiz',
 };
 const VALUES: Record<string, string> = { approve: 'onayla', reject: 'reddet' };
 

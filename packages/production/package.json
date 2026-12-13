@@ -25,7 +25,8 @@
     "hesap": "tsx --env-file-if-exists=../../.env src/cli/hesap.ts",
     "telegram": "tsx --env-file-if-exists=../../.env src/cli/telegram.ts",
     "havuz": "tsx --env-file-if-exists=../../.env src/cli/havuz.ts",
-    "kill": "tsx --env-file-if-exists=../../.env src/cli/kill.ts"
+    "kill": "tsx --env-file-if-exists=../../.env src/cli/kill.ts",
+    "yayin": "tsx --env-file-if-exists=../../.env src/cli/yayin.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.548",

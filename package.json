@@ -34,6 +34,7 @@
     "render:test-yayin": "npm run render:test-yayin -w @ro/video",
     "havuz": "npm run havuz -w @ro/production --",
     "kill": "npm run kill -w @ro/production --",
+    "yayin": "npm run yayin -w @ro/production --",
     "produce": "npm run uretim --",
     "approve": "npm run onay --",
     "pool": "npm run havuz --",
