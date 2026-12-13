@@ -21,7 +21,7 @@
     "senaryo": "npm run senaryo -w @ro/pipeline --",
     "tts:kurulum": "npm run kurulum -w @ro/tts",
     "seslendir": "npm run seslendir -w @ro/tts --",
-    "test": "tsx --test \"packages/*/src/**/*.test.ts\" \"scripts/*.test.mjs\"",
+    "test": "tsx --test \"packages/*/src/**/*.test.ts\" \"apps/*/src/**/*.test.ts\" \"scripts/*.test.mjs\"",
     "ci:senaryo": "npm run senaryo -- --sahte --no-kaynak-kontrolu",
     "uretim": "npm run uretim -w @ro/production --",
     "konu": "npm run konu -w @ro/production --",
