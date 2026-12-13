@@ -69,6 +69,14 @@ Tokens last 60 days; the running app renews them.
 - Change your answers with `npm run setup`. Pressing Enter keeps a saved value.
 - Make a video right away: `npm run produce -- --niche mantik-bulmacalari`
 
+## Stop publishing
+- In Telegram send `/stop`. It works within a minute, without restarting. `/status` shows the state; `/resume` asks you to confirm.
+- Without Telegram: `npm run kill -- --stop`, `npm run kill -- --status`, `npm run kill -- --resume --i-approve`.
+- `GLOBAL_PUBLISH_KILL_SWITCH=true` in `.env` also stops publishing and cannot be overridden from Telegram.
+
+## Updating
+After pulling a new version run `npm run db:migrate` (`npm start` does this itself). Until then publications are held.
+
 ## If something fails
 - Run `npm run doctor` to see what is missing.
 - *Docker is not running*: start Docker Desktop and try again.

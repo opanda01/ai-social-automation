@@ -6,7 +6,7 @@ import { readyFormats } from '@ro/pipeline';
 import { ROOT } from '@ro/tts';
 import { alert } from '../alerts.js';
 import { manualHandler } from './manual.js';
-import { PUBLISH } from './publish.js';
+import { PUBLISH, requeueHeld } from './publish.js';
 
 export const DAILY = 'gunluk-uretim';
 export const TELEGRAM_POLL = 'telegram-kararlar';
@@ -71,7 +71,7 @@ export async function registerProductionJobs(boss: PgBoss) {
     const enqueue = enqueuePublishWith(boss);
     const manual = manualHandler(boss);
     boss.work(TELEGRAM_POLL, async () => {
-      await processTelegramDecisions(notifier, enqueue, manual);
+      await processTelegramDecisions(notifier, enqueue, manual, () => requeueHeld(boss));
     });
     await boss.schedule(TELEGRAM_POLL, '* * * * *', {}, { retryLimit: 0, singletonKey: 'telegram' });
   } else {

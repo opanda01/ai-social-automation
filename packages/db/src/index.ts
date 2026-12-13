@@ -1,5 +1,6 @@
 import pg from 'pg';
 export { encryptToken, decryptToken } from './crypto.js';
+export * from './killswitch.js';
 
 let pool: pg.Pool | undefined;
 

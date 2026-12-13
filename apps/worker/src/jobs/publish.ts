@@ -1,5 +1,5 @@
 import type { PgBoss } from 'pg-boss';
-import { db } from '@ro/db';
+import { db, killSwitchOn } from '@ro/db';
 import { InstagramAdapter } from '@ro/publishers';
 import { hostFromEnv, release, remember } from '@ro/storage';
 import { getAccount } from '../accounts.js';
@@ -9,6 +9,7 @@ import { sendManual } from './manual.js';
 
 export const PUBLISH = 'publish';
 export const POLL_CONTAINER = 'poll-container';
+export const KILL_WATCH = 'kill-izle';
 
 const ig = new InstagramAdapter();
 const MAX_POLLS = 5; // plan: dakikada bir, en çok 5 dakika
@@ -18,9 +19,9 @@ export function needsManual(pub: Pick<PubRow, 'ai_label'>, aiLabelViaApi = ig.ca
   return pub.ai_label && !aiLabelViaApi;
 }
 
-/** Kill switch açıkken bekletilen yayınları anahtar kapanınca kuyruğa geri alır (worker açılışında). */
+/** Kill switch açıkken bekletilen yayınları anahtar kapanınca kuyruğa geri alır (worker açılışında, dakikada bir ve Telegram `/resume` onayında). */
 export async function requeueHeld(boss: PgBoss): Promise<number> {
-  if (process.env.GLOBAL_PUBLISH_KILL_SWITCH === 'true') return 0;
+  if (await killSwitchOn()) return 0;
   const { rows } = await db().query<{ id: string }>(`UPDATE publication SET status = 'scheduled' WHERE status = 'held' RETURNING id`);
   for (const r of rows) await boss.send(PUBLISH, { publicationId: r.id }, { singletonKey: r.id });
   return rows.length;
@@ -39,6 +40,12 @@ async function openVideoUrl(pub: PubRow): Promise<string> {
 }
 
 export function registerPublishJobs(boss: PgBoss) {
+  // Anahtar komut satırından kapatıldıysa bekleyenleri dakikada bir geri alır.
+  boss.work(KILL_WATCH, async () => {
+    const n = await requeueHeld(boss);
+    if (n) await alert(`▶️ Kill switch is off: ${n} held publications queued again.`);
+  });
+
   boss.work<{ publicationId: string }>(PUBLISH, async ([job]) => {
     const pub = await loadPublication(job!.data.publicationId);
     if (pub.platform_post_id) return; // zaten yayında: idempotent çıkış
@@ -56,7 +63,7 @@ export function registerPublishJobs(boss: PgBoss) {
     }
 
     // Kill switch: hata fırlatma (gereksiz yeniden deneme olur); beklet ve bir kez uyar.
-    if (process.env.GLOBAL_PUBLISH_KILL_SWITCH === 'true') {
+    if (await killSwitchOn()) {
       const { rowCount } = await db().query(`UPDATE publication SET status = 'held' WHERE id = $1 AND status <> 'held'`, [pub.id]);
       if (rowCount) await alert(`⏸ @${account.handle}: kill switch is on, publication held (${pub.id}). The worker queues it again when the switch is off.`);
       return;
@@ -101,6 +108,12 @@ export function registerPublishJobs(boss: PgBoss) {
     // Instagram videoyu çekmeyi bitirdi ya da vazgeçtik: adresi kapat
     if (status.state !== 'processing' || attempt >= MAX_POLLS) await release(publicationId);
     if (status.state === 'ready') {
+      // Container hazır ama araya durdurma girdiyse yayınlama: beklet. Container kayıtlı kalır, açılınca aynısı yayınlanır.
+      if (await killSwitchOn()) {
+        const { rowCount } = await db().query(`UPDATE publication SET status = 'held' WHERE id = $1 AND status <> 'held'`, [pub.id]);
+        if (rowCount) await alert(`⏸ @${account.handle}: kill switch is on, the ready video is held (${pub.id}).`);
+        return;
+      }
       const done = await ig.publishContainer(ref, account);
       await db().query(
         `UPDATE publication SET platform_post_id = $2, status = 'published', published_at = now() WHERE id = $1 AND platform_post_id IS NULL`,
