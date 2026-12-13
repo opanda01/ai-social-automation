@@ -1,26 +1,29 @@
 import type { PgBoss } from 'pg-boss';
-import { db } from '@ro/db';
+import { db, killSwitchOn } from '@ro/db';
 import { InstagramAdapter } from '@ro/publishers';
 import { hostFromEnv, release, remember } from '@ro/storage';
 import { getAccount } from '../accounts.js';
 import { alert } from '../alerts.js';
 import { loadPublication, type PubRow } from '../publications.js';
 import { sendManual } from './manual.js';
+import { publishOnce, publishStarted, withRetry, type PublishDeps } from './yayin-akisi.js';
 
 export const PUBLISH = 'publish';
 export const POLL_CONTAINER = 'poll-container';
+export const KILL_WATCH = 'kill-izle';
 
 const ig = new InstagramAdapter();
 const MAX_POLLS = 5; // plan: dakikada bir, en çok 5 dakika
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** AI etiketi gereken video ve etiket API ile ayarlanamıyorsa → elle yayın paketi. */
 export function needsManual(pub: Pick<PubRow, 'ai_label'>, aiLabelViaApi = ig.capabilities().aiLabelViaApi): boolean {
   return pub.ai_label && !aiLabelViaApi;
 }
 
-/** Kill switch açıkken bekletilen yayınları anahtar kapanınca kuyruğa geri alır (worker açılışında). */
+/** Kill switch açıkken bekletilen yayınları anahtar kapanınca kuyruğa geri alır (worker açılışında, dakikada bir ve Telegram `/resume` onayında). */
 export async function requeueHeld(boss: PgBoss): Promise<number> {
-  if (process.env.GLOBAL_PUBLISH_KILL_SWITCH === 'true') return 0;
+  if (await killSwitchOn()) return 0;
   const { rows } = await db().query<{ id: string }>(`UPDATE publication SET status = 'scheduled' WHERE status = 'held' RETURNING id`);
   for (const r of rows) await boss.send(PUBLISH, { publicationId: r.id }, { singletonKey: r.id });
   return rows.length;
@@ -38,10 +41,43 @@ async function openVideoUrl(pub: PubRow): Promise<string> {
   return video.url;
 }
 
+/** Gerçek veritabanı ve Instagram ile `publishOnce` bağımlılıkları. */
+function publishDeps(pub: PubRow, publishContainer: PublishDeps['publishContainer']): PublishDeps {
+  return {
+    claim: async (id) => {
+      const { rowCount } = await db().query(`UPDATE publication SET status = 'publishing' WHERE id = $1 AND platform_post_id IS NULL AND status = 'processing'`, [id]);
+      return rowCount === 1;
+    },
+    publishContainer,
+    savePublished: async (id, postId) => {
+      await db().query(`UPDATE publication SET platform_post_id = $2, status = 'published', published_at = now() WHERE id = $1 AND platform_post_id IS NULL`, [id, postId]);
+      await db().query(`UPDATE content SET state = 'published', updated_at = now() WHERE id = $1`, [pub.content_id]);
+    },
+    markUnclear: async (id, reason) => {
+      const { rowCount } = await db().query(`UPDATE publication SET status = 'needs_check', error = $2 WHERE id = $1 AND platform_post_id IS NULL AND status <> 'needs_check'`, [id, reason]);
+      return rowCount === 1;
+    },
+    warn: alert,
+    wait,
+  };
+}
+
+/** Yayınlama çağrısı daha önce yapılmış olabilir: Instagram'a hiç dokunmadan needs_check'e geçir. */
+async function flagUnclear(pub: PubRow): Promise<void> {
+  await publishOnce(pub, publishDeps(pub, () => Promise.reject(new Error('never called'))));
+}
+
 export function registerPublishJobs(boss: PgBoss) {
+  // Anahtar komut satırından kapatıldıysa bekleyenleri dakikada bir geri alır.
+  boss.work(KILL_WATCH, async () => {
+    const n = await requeueHeld(boss);
+    if (n) await alert(`▶️ Kill switch is off: ${n} held publications queued again.`);
+  });
+
   boss.work<{ publicationId: string }>(PUBLISH, async ([job]) => {
     const pub = await loadPublication(job!.data.publicationId);
     if (pub.platform_post_id) return; // zaten yayında: idempotent çıkış
+    if (publishStarted(pub.status)) return flagUnclear(pub); // yarıda kalmış yayın: tekrarlama, durumunu ezme
 
     const account = await getAccount(pub.account_id);
     if (account.publishPaused) {
@@ -56,7 +92,7 @@ export function registerPublishJobs(boss: PgBoss) {
     }
 
     // Kill switch: hata fırlatma (gereksiz yeniden deneme olur); beklet ve bir kez uyar.
-    if (process.env.GLOBAL_PUBLISH_KILL_SWITCH === 'true') {
+    if (await killSwitchOn()) {
       const { rowCount } = await db().query(`UPDATE publication SET status = 'held' WHERE id = $1 AND status <> 'held'`, [pub.id]);
       if (rowCount) await alert(`⏸ @${account.handle}: kill switch is on, publication held (${pub.id}). The worker queues it again when the switch is off.`);
       return;
@@ -85,8 +121,16 @@ export function registerPublishJobs(boss: PgBoss) {
         await release(pub.id);
         throw e;
       });
-      await db().query(`UPDATE publication SET container_id = $2, status = 'processing' WHERE id = $1`, [pub.id, ref.containerId]);
+      try {
+        await withRetry(() => db().query(`UPDATE publication SET container_id = $2, status = 'processing' WHERE id = $1`, [pub.id, ref.containerId]), wait);
+      } catch (e) {
+        // Container Instagram'da açıldı ama kaydedilemedi: ID'yi kaybetme (yeniden denemede ikinci bir container açılabilir, zararsızdır).
+        await alert(`⚠️ Publication ${pub.id}: the container was created but not saved (container=${ref.containerId}): ${e instanceof Error ? e.message : String(e)}`);
+        throw e;
+      }
     }
+    // Bekletmeden dönen (container'ı zaten açık) yayın da sahiplenilebilsin diye processing'e al
+    await db().query(`UPDATE publication SET status = 'processing' WHERE id = $1 AND status IN ('scheduled', 'held')`, [pub.id]);
     await boss.send(POLL_CONTAINER, { publicationId: pub.id, attempt: 1 }, { startAfter: 60 });
   });
 
@@ -94,6 +138,8 @@ export function registerPublishJobs(boss: PgBoss) {
     const { publicationId, attempt } = job!.data;
     const pub = await loadPublication(publicationId);
     if (pub.platform_post_id) return;
+    // Instagram yayınlanmış container için FINISHED değil PUBLISHED döner: duruma bakmadan önce ele al, yoksa "failed" yazılır
+    if (publishStarted(pub.status)) return flagUnclear(pub);
     const account = await getAccount(pub.account_id);
     const ref = { platform: 'instagram' as const, containerId: pub.container_id! };
     const status = await ig.getStatus(ref, account);
@@ -101,12 +147,13 @@ export function registerPublishJobs(boss: PgBoss) {
     // Instagram videoyu çekmeyi bitirdi ya da vazgeçtik: adresi kapat
     if (status.state !== 'processing' || attempt >= MAX_POLLS) await release(publicationId);
     if (status.state === 'ready') {
-      const done = await ig.publishContainer(ref, account);
-      await db().query(
-        `UPDATE publication SET platform_post_id = $2, status = 'published', published_at = now() WHERE id = $1 AND platform_post_id IS NULL`,
-        [pub.id, done.postId],
-      );
-      await db().query(`UPDATE content SET state = 'published', updated_at = now() WHERE id = $1`, [pub.content_id]);
+      // Container hazır ama araya durdurma girdiyse yayınlama: beklet. Container kayıtlı kalır, açılınca aynısı yayınlanır.
+      if (await killSwitchOn()) {
+        const { rowCount } = await db().query(`UPDATE publication SET status = 'held' WHERE id = $1 AND status <> 'held'`, [pub.id]);
+        if (rowCount) await alert(`⏸ @${account.handle}: kill switch is on, the ready video is held (${pub.id}).`);
+        return;
+      }
+      await publishOnce(pub, publishDeps(pub, () => ig.publishContainer(ref, account)));
       return;
     }
     if (status.state === 'processing' && attempt < MAX_POLLS) {

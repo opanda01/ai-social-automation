@@ -1,4 +1,5 @@
 import { openAsBlob } from 'node:fs';
+import { KILL_CANCEL, KILL_RESUME } from './kill-komut.js';
 
 export interface ReviewMessage {
   variantId: string;
@@ -87,7 +88,8 @@ export class TelegramNotifier implements Notifier {
       method: 'POST',
       headers: isForm ? undefined : { 'content-type': 'application/json' },
       body: isForm ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(120_000),
+      // Video yüklemesi uzun sürebilir; diğer çağrılar asılı kalmasın
+      signal: AbortSignal.timeout(isForm ? 120_000 : 10_000),
     });
     const json = (await res.json()) as { ok: boolean; result: T; description?: string };
     // Token adresin içinde olduğu için hata mesajına URL yazılmaz
@@ -138,9 +140,14 @@ export class TelegramNotifier implements Notifier {
 
   /** Yeni buton tıklamaları. offset: son işlenen güncelleme + 1 (kv tablosunda saklanır). */
   async callbacks(offset: number) {
-    type Update = { update_id: number; callback_query?: { id: string; data?: string; from: { id: number; username?: string }; message?: { message_id: number; chat: { id: number } } } };
-    const updates = await this.call<Update[]>('getUpdates', { offset, timeout: 0, allowed_updates: ['callback_query'] });
+    type Update = { update_id: number; callback_query?: { id: string; data?: string; from: { id: number; username?: string }; message?: { message_id: number; chat: { id: number } } }; message?: { message_id: number; text?: string; chat: { id: number } } };
+    const updates = await this.call<Update[]>('getUpdates', { offset, timeout: 0, allowed_updates: ['callback_query', 'message'] });
     return updates;
+  }
+
+  /** Kill switch açma onayı: iki buton. */
+  async askResume(text: string) {
+    await this.call('sendMessage', { chat_id: this.chatId, text, reply_markup: { inline_keyboard: [[{ text: '▶️ Yes, resume', callback_data: KILL_RESUME }, { text: '✋ Cancel', callback_data: KILL_CANCEL }]] } });
   }
 
   async answer(callbackId: string, text: string) {

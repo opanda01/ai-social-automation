@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { bundle } from '@remotion/bundler';
-import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { openBrowser, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { formatDefinition } from '@ro/pipeline';
 import type { Script } from '@ro/pipeline/script';
 import { ROOT } from '@ro/tts';
@@ -24,14 +24,26 @@ function serveUrl(): Promise<string> {
   return bundled;
 }
 
+/**
+ * Kare kalitesi ve renk: Remotion varsayılanı JPEG kalite 80 (yazı kenarlarında bozulma) ve BT.601 renk uzayı.
+ * Instagram/telefonlar HD'yi BT.709 bekler. crf 22 (varsayılan 18) dosyayı küçük tutar.
+ */
+const QUALITY = { jpegQuality: 95, colorSpace: 'bt709', crf: 22 } as const;
+
 export async function renderScript(script: Script, outMp4: string, coverPng?: string, onProgress?: (p: number) => void): Promise<void> {
   const id = formatDefinition(script.formatId).composition;
   // The bundle holds a copy of public/: voice files made after bundling need a new one
   if (!prebuilt && script.scenes.some((s) => s.audio)) bundled = undefined;
   const url = await serveUrl();
   const inputProps = script as unknown as Record<string, unknown>;
-  // calculateMetadata şemayı doğrular: kurallara uymayan senaryo burada durur
-  const composition = await selectComposition({ serveUrl: url, id, inputProps });
-  await renderMedia({ serveUrl: url, composition, inputProps, codec: 'h264', outputLocation: outMp4, onProgress: ({ progress }) => onProgress?.(progress) });
-  if (coverPng) await renderStill({ serveUrl: url, composition, inputProps, frame: 0, output: coverPng });
+  // Tek tarayıcı: şema doğrulama, video ve kapak aynı Chrome'u kullanır
+  const browser = await openBrowser('chrome');
+  try {
+    // calculateMetadata şemayı doğrular: kurallara uymayan senaryo burada durur
+    const composition = await selectComposition({ serveUrl: url, id, inputProps, puppeteerInstance: browser });
+    await renderMedia({ serveUrl: url, composition, inputProps, codec: 'h264', outputLocation: outMp4, puppeteerInstance: browser, ...QUALITY, onProgress: ({ progress }) => onProgress?.(progress) });
+    if (coverPng) await renderStill({ serveUrl: url, composition, inputProps, frame: 0, output: coverPng, puppeteerInstance: browser });
+  } finally {
+    await browser.close({ silent: true });
+  }
 }

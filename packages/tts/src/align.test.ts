@@ -4,9 +4,9 @@ import { alignWords } from './align.js';
 import { toSpoken } from './normalize.js';
 
 test('kısaltmalar okunuşa çevrilir, tırnaklar okunmaz', () => {
-  assert.equal(toSpoken('Rivayete göre M.Ö. 336 · Korint.'), 'Rivayete göre milattan önce 336, Korint.');
+  assert.equal(toSpoken('Rivayete göre M.Ö. 336 · Korint.'), 'Rivayete göre milattan önce üç yüz otuz altı, Korint.');
   assert.equal(toSpoken('Dittmar ve ark. “Biraz çekil.”'), 'Dittmar ve arkadaşları Biraz çekil.');
-  assert.equal(toSpoken('%10 beyin'), 'yüzde 10 beyin');
+  assert.equal(toSpoken('%10 beyin'), 'yüzde on beyin');
 });
 
 test('senaryo kelimeleri whisper kelimeleriyle eşleşir; zamanlar artan ve sınır içinde', () => {

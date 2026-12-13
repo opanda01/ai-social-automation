@@ -52,14 +52,23 @@ export async function runDaily(o: DailyOptions): Promise<DailyResult> {
   const log = o.log ?? console.log;
   const { niche } = o;
   const now = o.now ?? new Date();
-  const day = localDate(now, niche.timezone);
-  const runKey = `${niche.slug}:${day}`;
+  const today = localDate(now, niche.timezone);
   const nicheId = (await repo.syncNiches([niche])).get(niche.slug)!;
 
-  const existing = await repo.contentByRunKey(runKey);
-  if (existing && existing.state !== 'failed' && existing.state !== 'draft') {
-    log(`${runKey}: today's video already exists (state: ${existing.state}); nothing new produced.`);
-    return { status: 'mevcut', contentId: existing.id, state: existing.state };
+  // Erken üretilmiş videolar ileri tarihli anahtarları doldurur. Anahtar bugün yayınlanan ya da bekleyen bir videoyla doluysa dur;
+  // daha önce yayınlanmış ya da reddedilmişse sıradaki boş güne üret.
+  let day = today;
+  let runKey = `${niche.slug}:${day}`;
+  let existing = await repo.contentByRunKey(runKey);
+  for (let i = 0; i < 60 && existing && existing.state !== 'failed' && existing.state !== 'draft'; i++) {
+    const used = existing.state === 'rejected' || (existing.state === 'published' && (await repo.lastPublishedDay(existing.id, niche.timezone)) !== today);
+    if (!used) {
+      log(`${runKey}: today's video already exists (state: ${existing.state}); nothing new produced.`);
+      return { status: 'mevcut', contentId: existing.id, state: existing.state };
+    }
+    day = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    runKey = `${niche.slug}:${day}`;
+    existing = await repo.contentByRunKey(runKey);
   }
 
   // 2'nin ön bilgisi: bugün tercih edilen format (dün kullanılanı tekrar etme). Havuz bu formatı önce dener.
