@@ -83,6 +83,9 @@ If the computer or the network fails while a video is being published, it is **n
 ## Updating
 After pulling a new version run `npm run db:migrate` (`npm start` does this itself). Until then publications are held.
 
+## Backups
+The worker backs up the database every night to `yedek/`, and on start if the last backup is over a day old. Set `YEDEK_KOPYA_DIZINI` in `.env` to keep a second copy on another disk.
+
 ## If something fails
 - Run `npm run doctor` to see what is missing.
 - *Docker is not running*: start Docker Desktop and try again.

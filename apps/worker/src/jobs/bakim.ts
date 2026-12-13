@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, createWriteStream } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, createWriteStream } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 import type { PgBoss } from 'pg-boss';
 import { ROOT } from '@ro/tts';
 import { alert } from '../alerts.js';
@@ -31,6 +31,32 @@ export function temizle(kok: string, gun = 30, simdi = Date.now()): number {
   return silinen;
 }
 
+/**
+ * Yedeğin ikinci kopyası: `YEDEK_KOPYA_DIZINI` doluysa dosya oraya da kopyalanır (disk giderse yedek de gitmesin), orada da son 14 gün tutulur.
+ * Boşsa atlanır (null). Yedek tokenları şifreli içerir ama kişisel veridir: dizin güvenilir bir yerde olmalı.
+ */
+export function copyBackup(file: string, targetDir: string | undefined, now = Date.now()): string | null {
+  const target = targetDir?.trim();
+  if (!target) return null;
+  const dir = resolve(target);
+  if (dir === resolve(join(ROOT, 'yedek'))) throw new Error('YEDEK_KOPYA_DIZINI must not be the main backup folder');
+  mkdirSync(dir, { recursive: true });
+  const copy = join(dir, basename(file));
+  copyFileSync(file, copy);
+  if (statSync(copy).size !== statSync(file).size) throw new Error('The backup copy is incomplete (size differs)');
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (/^reels-.*\.sql$/.test(name) && now - statSync(path).mtimeMs > 14 * GUN) rmSync(path);
+  }
+  return copy;
+}
+
+/** Son 24 saatte yedek alınmamış mı? (bilgisayar 03:30'da uyuyorduysa gece işi kaçar) */
+export function backupMissing(dir: string, now = Date.now()): boolean {
+  if (!existsSync(dir)) return true;
+  return !readdirSync(dir).some((name) => /^reels-.*\.sql$/.test(name) && now - statSync(join(dir, name)).mtimeMs < GUN);
+}
+
 /** 8.4: docker içindeki postgres'ten pg_dump alır, yedek/ klasörüne yazar, son 14 günü tutar. */
 export async function yedekAl(): Promise<string> {
   const dir = join(ROOT, 'yedek');
@@ -55,10 +81,22 @@ export async function yedekAl(): Promise<string> {
     const yol = join(dir, ad);
     if (/^reels-.*\.sql$/.test(ad) && Date.now() - statSync(yol).mtimeMs > 14 * GUN) rmSync(yol);
   }
+  // İkinci kopya başarısız olursa asıl yedek geçerli kalır; hatayı çağıran uyarıya çevirir
+  try {
+    copyBackup(dosya, process.env.YEDEK_KOPYA_DIZINI);
+  } catch (e) {
+    throw new Error(`the backup was taken but the second copy failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
   return dosya;
 }
 
 export async function registerMaintenanceJobs(boss: PgBoss) {
+  // Telafi: worker açılınca yedek eskiyse hemen al; açılışı bekletmesin
+  if (backupMissing(join(ROOT, 'yedek'))) {
+    void yedekAl()
+      .then((file) => console.log(`Missed backup taken: ${file}`))
+      .catch((e) => alert(`🧹 Backup failed: ${e instanceof Error ? e.message : String(e)}`));
+  }
   await boss.createQueue(BAKIM);
   await boss.createQueue(SABAH);
   const tz = 'Europe/Istanbul';
