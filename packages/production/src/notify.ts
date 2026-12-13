@@ -88,7 +88,8 @@ export class TelegramNotifier implements Notifier {
       method: 'POST',
       headers: isForm ? undefined : { 'content-type': 'application/json' },
       body: isForm ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(120_000),
+      // Video yüklemesi uzun sürebilir; diğer çağrılar asılı kalmasın
+      signal: AbortSignal.timeout(isForm ? 120_000 : 10_000),
     });
     const json = (await res.json()) as { ok: boolean; result: T; description?: string };
     // Token adresin içinde olduğu için hata mesajına URL yazılmaz
