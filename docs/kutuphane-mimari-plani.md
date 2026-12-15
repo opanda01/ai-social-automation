@@ -249,6 +249,6 @@ Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle 
 - [x] **Gemini konuşma sağlayıcısı** → `GeminiTtsProvider` (tek ses; `voiceRouter` ile karakter başına; PCM → WAV elle, ffmpeg gerekmez). Model adı ayar.
 - [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
 - [ ] İki sesli tek istek (Gemini çok konuşmacı + sessizlikten bölme): `bestOfN`/yönlendirici ile çakışmayan ayrı bir sağlayıcı arayüzü ister; Aşama 6 ile birlikte.
-- [ ] Okunuş sözlüğü: eski sözlük Almanca niş içeriği (alınmaz); genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklenecek.
+- [x] Okunuş sözlüğü: eski sözlük (Almanca niş içeriği) alınmadı; genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklendi.
 - [ ] Ağız hareketi (motionforge `mouth_curve`, MIT) ve fal.ai klip sağlayıcısı: `VideoClipProvider` ile ileride.
 Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).
