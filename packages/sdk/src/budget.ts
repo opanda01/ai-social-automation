@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export type UsageUnit = 'chars' | 'images' | 'tokens';
+export type UsageUnit = 'chars' | 'images' | 'clips' | 'tokens';
 
 export interface UsageEvent {
   /** What was used: a provider name such as "google-tts". */

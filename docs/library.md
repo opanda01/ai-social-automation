@@ -178,6 +178,31 @@ v.aiGenerated;  // true when a model drew it: the platform's AI label applies
 - **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.
 - **Cheaper pictures.** `new CloudflareImages()` (Workers AI, FLUX; needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) has a daily free allowance. It draws square pictures; the templates crop them to 9:16.
 
+## Clips from pictures (fal.ai)
+
+```ts
+import { createStudio, FalClips } from 'social-inter-box';
+
+const studio = createStudio({
+  budget: { monthlyUsd: 5 },
+  clips: new FalClips({ usdPerClip: 0.21 }), // FAL_KEY in the environment; set the price from fal.ai's page
+});
+const clip = await studio.createClip({ image: 'scene.png', prompt: 'She waves; a tram passes. Static camera.', out: 'clip.mp4', seconds: 5 });
+clip.aiGenerated; // true: the platform's AI label applies
+```
+
+A clip is slow (a minute or more) and paid, so it is never made unless you choose a clip maker. The budget is asked first (unit `clips`, default 10 a month; set `usdPerClip` so dollars are counted too). The same picture, prompt and length is answered from the cache. If the wait is cut off, the job is kept next to the output and the next call picks it up instead of paying again. The key is only sent to fal.ai. Model names and prices change: set `model` and check fal.ai. The library does not yet put clips into a video template; the file is yours to use.
+
+## Mouth movement
+
+```ts
+import { mouthCurve } from 'social-inter-box';
+
+const open = mouthCurve('voice.wav', { fps: 30 }); // one number per video frame, 0 closed to 1 wide open
+```
+
+Loudness only, in plain code (no Python, no API): the mouth opens on syllables and nearly closes between them. Use the numbers to drive a cartoon mouth. It does not shape vowels. Input is a mono 16-bit WAV, like the voice files the library writes.
+
 ## Gemini voices
 
 ```ts

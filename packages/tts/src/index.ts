@@ -8,6 +8,7 @@ export { toSpoken, applyPronunciations, type Pronunciations } from './normalize.
 export { ffmpeg, ffmpegEnv, ROOT, CACHE, VIDEO_PUBLIC, WHISPER_DIR, configurePaths, type PathConfig } from './paths.js';
 export { installWhisper } from './setup.js';
 export { GeminiDuoProvider, type GeminiDuoOptions } from './gemini-duo.js';
+export { mouthCurve, type MouthOptions } from './mouth.js';
 export { splitTake, cutPoints, readPcm } from './split.js';
 export { GeminiTtsProvider, GEMINI_TTS_DEFAULT_MODEL, type GeminiTtsOptions } from './gemini.js';
 export { GoogleProvider, parseGoogleVoice, GOOGLE_DEFAULT_VOICES, type GoogleOptions } from './google.js';
