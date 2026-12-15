@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import type { Script } from '@ro/pipeline/script';
 import { alignWords, whisperWords } from './align.js';
 import { measureLufs, prepareVoice, toWhisperWav, wavDuration } from './audio.js';
-import { toSpoken } from './normalize.js';
+import { toSpoken, type Pronunciations } from './normalize.js';
 import { VIDEO_PUBLIC } from './paths.js';
 import type { SynthContext, TtsProvider } from './providers.js';
 
@@ -35,6 +35,8 @@ export interface VoiceOptions {
   musicFile: string;
   /** Format süresi üst sınırı (sn). Aşılırsa tempo artırılır. */
   maxSec?: number;
+  /** Words the voice should say differently from how they are written. */
+  pronunciations?: Pronunciations;
   log?: (msg: string) => void;
 }
 
@@ -71,7 +73,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   const max = o.maxSec ?? 40;
 
   const ctxOf = (sc: Script['scenes'][number]): SynthContext => ({ lang, ...speakerOf(sc) });
-  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang)), o.script.scenes.map(ctxOf));
+  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang, o.pronunciations)), o.script.scenes.map(ctxOf));
 
   try {
     for (let pass = 1; pass <= 2; pass++) {
@@ -105,7 +107,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   async function voiceAll() {
     for (const [i, sc] of o.script.scenes.entries()) {
       const isHook = i === 0;
-      const spoken = toSpoken(sc.voiceover, lang);
+      const spoken = toSpoken(sc.voiceover, lang, o.pronunciations);
       const raw = join(tmp, `${sc.id}.raw.wav`);
       const file = join(outDir, `${sc.id}.wav`);
 

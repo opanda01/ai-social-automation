@@ -73,6 +73,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Words the voice says wrong, with the spelling to say instead: { Girocard: 'jirokart' }. Screen text keeps the written form. */
+  pronunciations?: Record<string, string>;
   /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
   log?: (message: string) => void;
   onProgress?: (progress: number) => void;
@@ -153,7 +155,7 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget, images: ImageSo
     for (const sc of input.scenes) {
       const ctx: SynthContext = { lang: input.lang ?? 'tr', ...speakerOf(sc) };
       const leaf = base.route?.(ctx) ?? base;
-      planned.set(leaf, (planned.get(leaf) ?? 0) + [...toSpoken(sc.voiceover, input.lang ?? 'tr')].length * (leaf.calls ?? 1));
+      planned.set(leaf, (planned.get(leaf) ?? 0) + [...toSpoken(sc.voiceover, input.lang ?? 'tr', o.pronunciations)].length * (leaf.calls ?? 1));
     }
     for (const [leaf, units] of planned) {
       await limits.check({ provider: leaf.id, unit: 'chars', units, estimateUsd: leaf.estimateUsd?.(units) ?? 0, ...(leaf.monthlyUnitLimit ? { defaultUnitLimit: leaf.monthlyUnitLimit } : {}) });
@@ -162,7 +164,7 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget, images: ImageSo
     const slug = createHash('sha256').update(out).digest('hex').slice(0, 12);
     const { provider, used } = counting(base);
     try {
-      const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music });
+      const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music, ...(o.pronunciations ? { pronunciations: o.pronunciations } : {}) });
       ({ script, issues } = voiced);
     } finally {
       // Calls that succeeded were billed even if a later line failed
