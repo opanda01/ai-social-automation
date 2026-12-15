@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
 import { ChatterboxProvider, chatterboxDir } from './chatterbox.js';
+import { GeminiTtsProvider } from './gemini.js';
 import { GoogleProvider } from './google.js';
 import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
@@ -84,6 +85,7 @@ const PROVIDERS = new Map<string, ProviderFactory>([
   ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
   ['http', (v) => new HttpProvider(v ?? undefined)],
   ['google', (v) => new GoogleProvider(v)],
+  ['gemini', (v) => new GeminiTtsProvider(v)],
   ['chatterbox', sharedChatterbox],
 ]);
 
