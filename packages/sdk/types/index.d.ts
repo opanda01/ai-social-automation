@@ -153,6 +153,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Words the voice says wrong, with the spelling to say instead: { Girocard: 'jirokart' }. Screen text keeps the written form. */
+  pronunciations?: Record<string, string>;
   /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
   log?: (message: string) => void;
   onProgress?: (progress: number) => void;

@@ -49,8 +49,25 @@ function spellNumbers(text: string): string {
   );
 }
 
-export function toSpoken(text: string, lang: 'tr' | 'en' = 'tr'): string {
-  let t = text;
+/** How to say words the voice gets wrong: written form → spelling to say. Case does not matter. */
+export type Pronunciations = Readonly<Record<string, string>>;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * "Girocard'ı" → "jirokartı" with { Girocard: 'jirokart' }. Whole words only, longest entry first.
+ * A suffix after an apostrophe stays and the apostrophe goes (voices pause at it). The screen text and subtitles keep the written form.
+ */
+export function applyPronunciations(text: string, map: Pronunciations): string {
+  const keys = Object.keys(map).filter((k) => k.trim()).sort((a, b) => b.length - a.length);
+  if (!keys.length) return text;
+  const lower = new Map(keys.map((k) => [k.toLowerCase(), map[k]!]));
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${keys.map(escapeRe).join('|')})(?:['’](\\p{L}+))?(?![\\p{L}\\p{N}])`, 'giu');
+  return text.replace(re, (_m, word: string, suffix: string | undefined) => (lower.get(word.toLowerCase()) ?? word) + (suffix ?? ''));
+}
+
+export function toSpoken(text: string, lang: 'tr' | 'en' = 'tr', pronunciations?: Pronunciations): string {
+  let t = pronunciations ? applyPronunciations(text, pronunciations) : text;
   // The expansions are Turkish; English text is read as written
   for (const [re, rep] of lang === 'tr' ? ABBR : []) t = t.replace(re, rep);
   if (lang === 'tr') t = spellNumbers(t);

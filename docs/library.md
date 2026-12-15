@@ -56,6 +56,14 @@ registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey:
 - The same line, voice and speed is answered from a cache folder and is not counted again.
 - The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
 
+## Words the voice gets wrong
+
+```js
+await createVideo({ script, voice: 'google', pronunciations: { Girocard: 'jirokart', NRW: 'en er ve' }, out: 'video.mp4' });
+```
+
+Only what is spoken changes; the screen text and subtitles keep the written form. Whole words, any case, `Girocard'ı` becomes `jirokartı`. Write a single spoken word where you can: the subtitle timing matches words one to one.
+
 ## Your own voice (Chatterbox, local and free)
 
 [Chatterbox](https://github.com/resemble-ai/chatterbox) clones a voice from a short recording and runs on your computer. Use **only your own voice**,
