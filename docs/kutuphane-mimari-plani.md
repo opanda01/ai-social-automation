@@ -246,6 +246,7 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 ## Eski repodan alınanlar (15 Aralık 2026 güncellemesi)
 Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle büyüdü. Kütüphaneye uyanlar (desen okundu, temiz yazıldı):
 - [x] **Cloudflare Workers AI (FLUX) görsel sağlayıcısı** → `CloudflareImages` (günlük ücretsiz kota, kare çıktı).
+- [x] **Gemini konuşma sağlayıcısı** → `GeminiTtsProvider` (tek ses; `voiceRouter` ile karakter başına; PCM → WAV elle, ffmpeg gerekmez). Model adı ayar.
 - [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
 - [ ] İki sesli tek istek (Gemini çok konuşmacı + sessizlikten bölme): `bestOfN`/yönlendirici ile çakışmayan ayrı bir sağlayıcı arayüzü ister; Aşama 6 ile birlikte.
 - [ ] Okunuş sözlüğü: eski sözlük Almanca niş içeriği (alınmaz); genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklenecek.

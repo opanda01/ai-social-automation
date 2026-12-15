@@ -62,6 +62,35 @@ export class GoogleProvider implements TtsProvider {
   synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
 }
 
+export interface GeminiTtsOptions {
+  /** Default: GOOGLE_API_KEY, then GEMINI_API_KEY. */
+  apiKey?: string;
+  /** A speech model your key can use. */
+  model?: string;
+  /** Direction put before every line, e.g. "Say calmly:". Not spoken. */
+  style?: string;
+  fetchFn?: typeof fetch;
+  cacheDir?: string;
+  /** Monthly characters. Default 200 000. */
+  monthlyLimit?: number;
+  /** For budget estimates. Default 0. */
+  usdPerMillionChars?: number;
+  /** Default true; check Google's terms for your use. */
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Gemini speech over HTTP. Voice is a prebuilt name like "Charon" or "Leda"; combine with voiceRouter for several characters. */
+export class GeminiTtsProvider implements TtsProvider {
+  constructor(voiceId?: string | null, options?: GeminiTtsOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
+}
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;

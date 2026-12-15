@@ -158,3 +158,14 @@ v.aiGenerated;  // true when a model drew it: the platform's AI label applies
 - **Not included.** Google's Programmable Search image API is closed to new customers and ends on 2027-01-01, so it is not offered.
 - **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.
 - **Cheaper pictures.** `new CloudflareImages()` (Workers AI, FLUX; needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) has a daily free allowance. It draws square pictures; the templates crop them to 9:16.
+
+## Gemini voices
+
+```ts
+import { createStudio, GeminiTtsProvider, voiceRouter } from 'social-inter-box';
+
+// GOOGLE_API_KEY or GEMINI_API_KEY in the environment is enough.
+const voice = voiceRouter({ default: new GeminiTtsProvider('Charon'), cast: { ece: new GeminiTtsProvider('Leda') } });
+```
+
+`voice: 'gemini'` also works by name. The model name is a setting (`model`); `style: 'Say calmly:'` directs the delivery. The same line is answered from a cache folder. Default limit 200 000 characters a month; set `usdPerMillionChars` from Google's pricing page so the dollar budget counts it. Output carries an invisible SynthID watermark.
