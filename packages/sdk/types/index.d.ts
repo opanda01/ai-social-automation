@@ -91,6 +91,36 @@ export class GeminiTtsProvider implements TtsProvider {
   synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
 }
 
+export interface GeminiDuoOptions {
+  apiKey?: string;
+  model?: string;
+  /** Direction put before the conversation, e.g. "A calm chat:". Not spoken. */
+  style?: string;
+  fetchFn?: typeof fetch;
+  cacheDir?: string;
+  /** Monthly characters. Default 200 000. */
+  monthlyLimit?: number;
+  usdPerMillionChars?: number;
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/**
+ * Two characters voiced in one Gemini request, then cut into lines. Speakers map the scene's who / from to a voice.
+ * Lines come at normal speed; the library speeds a line up afterwards where it must fit.
+ */
+export class GeminiDuoProvider implements TtsProvider {
+  constructor(speakers: Record<string, string>, options?: GeminiDuoOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  /** Not available: use the provider through createVideo. */
+  synthesize(): Promise<void>;
+  synthesizeBatch(lines: { text: string; ctx: SynthContext; out: string }[], work?: { dir?: string }): Promise<SynthResult>;
+}
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;

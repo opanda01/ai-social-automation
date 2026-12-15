@@ -21,6 +21,14 @@ export interface SynthResult {
   cached?: boolean;
 }
 
+/** One line of a conversation voiced in a single request. */
+export interface BatchLine {
+  text: string;
+  ctx: SynthContext;
+  /** Where to write this line's WAV. */
+  out: string;
+}
+
 /** Ses sağlayıcısı. Niş yaml'ındaki voice.tts alanı hangisinin kullanılacağını seçer. */
 export interface TtsProvider {
   id: string;
@@ -38,6 +46,11 @@ export interface TtsProvider {
   calls?: number;
   /** Optional: the provider that really voices this line (a router answers with one of its voices). */
   route?(ctx: SynthContext): TtsProvider;
+  /**
+   * Optional: voice all lines of a video in one request and write one WAV per line (a conversation between two characters).
+   * Lines come at normal speed; the caller speeds a line up afterwards where it must fit. When absent, lines are voiced one by one.
+   */
+  synthesizeBatch?(lines: BatchLine[], work?: { dir?: string }): Promise<void | SynthResult>;
   /** Optional: called with every line before voicing starts, to fail early. */
   prepare?(texts: readonly string[], contexts?: readonly SynthContext[]): Promise<void>;
 }

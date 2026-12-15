@@ -56,6 +56,17 @@ registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey:
 - The same line, voice and speed is answered from a cache folder and is not counted again.
 - The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
 
+## Two characters in one request
+
+```ts
+import { GeminiDuoProvider, registerVoice, createVideo } from 'social-inter-box';
+
+registerVoice('duo', () => new GeminiDuoProvider({ ece: 'Leda', mert: 'Fenrir' }, { style: 'A tense talk between a couple:' }));
+await createVideo({ script, voice: 'duo', out: 'video.mp4' }); // scenes name who speaks (props who / from)
+```
+
+Gemini voices the whole conversation in one request, so it sounds like an exchange and one call is billed instead of one per line; the recording is then cut into lines at the quietest moment between them (word times come from the same whisper step the library already uses). Exactly two speakers (Gemini's limit). Lines are made at normal speed and sped up afterwards where a line must fit. A conversation is asked once: the same script is answered from the cache. Not combined with `voiceRouter` or `bestOfN`.
+
 ## Words the voice gets wrong
 
 ```js
