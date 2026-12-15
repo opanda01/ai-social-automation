@@ -62,6 +62,35 @@ export class GoogleProvider implements TtsProvider {
   synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
 }
 
+export interface GeminiTtsOptions {
+  /** Default: GOOGLE_API_KEY, then GEMINI_API_KEY. */
+  apiKey?: string;
+  /** A speech model your key can use. */
+  model?: string;
+  /** Direction put before every line, e.g. "Say calmly:". Not spoken. */
+  style?: string;
+  fetchFn?: typeof fetch;
+  cacheDir?: string;
+  /** Monthly characters. Default 200 000. */
+  monthlyLimit?: number;
+  /** For budget estimates. Default 0. */
+  usdPerMillionChars?: number;
+  /** Default true; check Google's terms for your use. */
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Gemini speech over HTTP. Voice is a prebuilt name like "Charon" or "Leda"; combine with voiceRouter for several characters. */
+export class GeminiTtsProvider implements TtsProvider {
+  constructor(voiceId?: string | null, options?: GeminiTtsOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
+}
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;
@@ -299,6 +328,34 @@ export interface GeminiOptions {
 /** Gemini image generation over HTTP. Pictures carry an invisible SynthID watermark and need the AI label. */
 export class GeminiImages implements ImageProvider {
   constructor(options?: GeminiOptions);
+  readonly id: string;
+  readonly cacheKey: string;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(n: number): number;
+  generate(prompt: string, outBase: string, options?: { aspect?: Aspect }): Promise<ImageResult>;
+}
+export interface CloudflareOptions {
+  /** Default: CLOUDFLARE_API_TOKEN (needs the Workers AI permission). */
+  apiToken?: string;
+  /** Default: CLOUDFLARE_ACCOUNT_ID. */
+  accountId?: string;
+  /** Default: FLUX.1 schnell. */
+  model?: string;
+  /** Added to every prompt. */
+  style?: string;
+  /** 1 to 8, default 4. */
+  steps?: number;
+  fetchFn?: typeof fetch;
+  /** For budget estimates beyond the free allowance. Default 0. */
+  usdPerImage?: number;
+  /** Pictures per month. Default 300. */
+  monthlyLimit?: number;
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Cloudflare Workers AI (FLUX) image generation over HTTP, with a daily free allowance. Pictures come out square; templates crop them to 9:16. They need the AI label. */
+export class CloudflareImages implements ImageProvider {
+  constructor(options?: CloudflareOptions);
   readonly id: string;
   readonly cacheKey: string;
   readonly monthlyUnitLimit: number;
