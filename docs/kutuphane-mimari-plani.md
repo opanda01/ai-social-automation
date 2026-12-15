@@ -250,5 +250,5 @@ Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle 
 - [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
 - [x] İki sesli tek istek: `GeminiDuoProvider` + isteğe bağlı `synthesizeBatch` kancası (`voiceScript` önce tek istek, sonra satırları sessizlikten böler, hızlandırmayı `atempo` ile kendisi yapar). Birim testleri sahte `fetch` ve sahte tanıyıcıyla; **gerçek anahtar ve tam video henüz denenmedi.**
 - [x] Okunuş sözlüğü: eski sözlük (Almanca niş içeriği) alınmadı; genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklendi.
-- [ ] Ağız hareketi (motionforge `mouth_curve`, MIT) ve fal.ai klip sağlayıcısı: `VideoClipProvider` ile ileride.
+- [x] fal.ai klip sağlayıcısı: `VideoClipProvider`, `FalClips`, `studio.createClip` (bütçe birimi `clips`, önbellek, kesilen iş devam eder, anahtar yalnız fal.ai'ye gider). **Gerçek anahtarla denenmedi; model adı/fiyatı eski repodan, doğrulanmadı.** Klipleri şablona yerleştirme (klip montaj formatı) Aşama 6'da.
 Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).

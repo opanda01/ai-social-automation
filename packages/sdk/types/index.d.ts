@@ -121,6 +121,65 @@ export class GeminiDuoProvider implements TtsProvider {
   synthesizeBatch(lines: { text: string; ctx: SynthContext; out: string }[], work?: { dir?: string }): Promise<SynthResult>;
 }
 
+export interface ClipSpec {
+  /** The still picture to bring to life (PNG, JPEG or WebP). */
+  image: string;
+  /** What moves, in words: "She waves; a tram passes. Static camera." */
+  prompt: string;
+  /** Where to save the .mp4. */
+  out: string;
+  /** Length in seconds (more than 0, at most 30). Default: the provider's. */
+  seconds?: number;
+}
+export interface ClipResult {
+  file: string;
+  provider: string;
+  license: string;
+  /** Made by an AI model: the platform's AI label applies. */
+  aiGenerated: boolean;
+  publishable: boolean;
+  costUsd: number;
+  seconds: number;
+  fromCache?: boolean;
+}
+/** Turns a still picture into a short clip. Bring your own, or use FalClips. */
+export interface VideoClipProvider {
+  id: string;
+  cacheKey: string;
+  estimateUsd?(seconds: number): number;
+  monthlyUnitLimit?: number;
+  generate(options: { image: string; prompt: string; out: string; seconds?: number }): Promise<ClipResult>;
+}
+export interface FalOptions {
+  /** Default: FAL_KEY, then FAL_AI. */
+  apiKey?: string;
+  /** A fal.ai image-to-video model path. Names, prices and inputs change: check fal.ai. */
+  model?: string;
+  /** Added to every motion prompt. */
+  style?: string;
+  negativePrompt?: string;
+  /** Default 5. */
+  seconds?: number;
+  fetchFn?: typeof fetch;
+  /** Price of one clip, so the dollar budget counts clips. Default 0: set it from fal.ai's pricing page. */
+  usdPerClip?: number;
+  /** Clips per month. Default 10. */
+  monthlyLimit?: number;
+  publishable?: boolean;
+  pollMs?: number;
+  /** Give up waiting after this long (the job is kept and resumed by the next call). Default 600 000. */
+  waitMs?: number;
+}
+/** fal.ai image-to-video over HTTP. Slow and paid; the key is only sent to fal.ai. */
+export class FalClips implements VideoClipProvider {
+  constructor(options?: FalOptions);
+  readonly id: string;
+  readonly cacheKey: string;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(seconds: number): number;
+  generate(options: { image: string; prompt: string; out: string; seconds?: number }): Promise<ClipResult>;
+}
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;
@@ -444,6 +503,8 @@ export interface ImageSources {
 export interface StudioOptions {
   /** Image generator and search for `background`. */
   images?: ImageSources;
+  /** Makes clips for createClip (paid, slow). */
+  clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
@@ -451,6 +512,8 @@ export interface StudioOptions {
 }
 export interface Studio {
   createVideo(options: CreateVideoOptions): Promise<CreatedVideo>;
+  /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
+  createClip(options: ClipSpec): Promise<ClipResult>;
   budget?: Budget;
 }
 /** The same video maker with settings for every video: work folder and spending limits. */

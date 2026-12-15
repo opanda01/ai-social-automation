@@ -11,12 +11,14 @@ import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
 import { silentScript } from '@ro/production/silent';
 import { CACHE, VIDEO_PUBLIC, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, speakerOf, toSpoken, voiceScript, type SynthContext, type TtsProvider } from '@ro/tts';
-import { OpenverseImages, type ImageProvider, type ImageResult, type ImageSearch } from '@ro/images';
+import { OpenverseImages, type ClipResult, type ImageProvider, type ImageResult, type ImageSearch, type VideoClipProvider } from '@ro/images';
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 import { resolveBackground, type BackgroundSpec } from './background.js';
+import { makeClip, type ClipSpec } from './clip.js';
+export type { ClipSpec } from './clip.js';
 
 export { registerProvider as registerVoice, ChatterboxProvider, GeminiDuoProvider, GeminiTtsProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GeminiDuoOptions, type GeminiTtsOptions, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
-export { CloudflareImages, GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type CloudflareOptions, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type OpenverseOptions, type PexelsOptions } from '@ro/images';
+export { CloudflareImages, FalClips, GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type CloudflareOptions, type ClipResult, type FalOptions, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type VideoClipProvider, type OpenverseOptions, type PexelsOptions } from '@ro/images';
 export type { BackgroundSpec } from './background.js';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
@@ -209,6 +211,8 @@ export interface ImageSources {
 export interface StudioOptions {
   /** Image generator and search for `background`. */
   images?: ImageSources;
+  /** Makes short clips from pictures for `createClip` (paid, slow). */
+  clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
@@ -217,6 +221,8 @@ export interface StudioOptions {
 
 export interface Studio {
   createVideo(o: CreateVideoOptions): Promise<CreatedVideo>;
+  /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
+  createClip(o: ClipSpec): Promise<ClipResult>;
   /** Present when `budget` was given: ask `budget.ledger.total(...)` what was spent. */
   budget?: Budget;
 }
@@ -229,6 +235,10 @@ export function createStudio(opts: StudioOptions = {}): Studio {
   const budget = opts.budget ? new Budget({ ...opts.budget, ledger: opts.budget.ledger ?? new FileLedger(() => join(CACHE, 'usage.json')) }) : undefined;
   return {
     createVideo: (o) => makeVideo({ ...o, home: o.home ?? opts.home }, budget, opts.images),
+    createClip: (o) => {
+      prepareRuntime(opts.home);
+      return makeClip(o, { cacheDir: join(CACHE, 'clips'), budget: budget ?? new Budget({ ledger: new FileLedger(() => join(CACHE, 'usage.json')) }), ...(opts.clips ? { provider: opts.clips } : {}) });
+    },
     ...(budget ? { budget } : {}),
   };
 }
