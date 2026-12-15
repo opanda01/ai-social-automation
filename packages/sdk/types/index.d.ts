@@ -180,6 +180,19 @@ export class FalClips implements VideoClipProvider {
   generate(options: { image: string; prompt: string; out: string; seconds?: number }): Promise<ClipResult>;
 }
 
+export interface MouthOptions {
+  /** Curve values per second of video. Default 30. */
+  fps?: number;
+  /** How slowly the mouth closes, in ms. Default 60. */
+  smoothMs?: number;
+  /** Silence threshold above the noise floor, in dB. Default 8. */
+  gateDb?: number;
+  /** Shift the curve earlier, in ms. Default 40. */
+  leadMs?: number;
+}
+/** How open a cartoon mouth should be, per video frame (0 to 1), from a mono 16-bit WAV. Pure code, no Python. */
+export function mouthCurve(wavFile: string, options?: MouthOptions): number[];
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;
