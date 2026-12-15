@@ -242,3 +242,14 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - Şablonlar: senaryoya isteğe bağlı `backdrop` (beş formatta da `Backdrop` bileşeni, sayfa rengiyle karartma); gerçek fotoğrafla dört formatta kare kare doğrulandı.
 - SDK: `background: { prompt | query | file }`, önbellek, bütçe (`images` birimi), `credits`, `aiGenerated`. Canlı Openverse ile paketlenmiş kütüphanede video üretildi.
 - Açık: Gemini model adı/fiyatı gerçek anahtarla doğrulanmadı; Pexels gerçek anahtarla denenmedi.
+
+## Eski repodan alınanlar (15 Aralık 2026 güncellemesi)
+Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle büyüdü. Kütüphaneye uyanlar (desen okundu, temiz yazıldı):
+- [x] **Cloudflare Workers AI (FLUX) görsel sağlayıcısı** → `CloudflareImages` (günlük ücretsiz kota, kare çıktı).
+- [x] **Gemini konuşma sağlayıcısı** → `GeminiTtsProvider` (tek ses; `voiceRouter` ile karakter başına; PCM → WAV elle, ffmpeg gerekmez). Model adı ayar.
+- [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
+- [x] İki sesli tek istek: `GeminiDuoProvider` + isteğe bağlı `synthesizeBatch` kancası (`voiceScript` önce tek istek, sonra satırları sessizlikten böler, hızlandırmayı `atempo` ile kendisi yapar). Birim testleri sahte `fetch` ve sahte tanıyıcıyla; **gerçek anahtar ve tam video henüz denenmedi.**
+- [x] Okunuş sözlüğü: eski sözlük (Almanca niş içeriği) alınmadı; genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklendi.
+- [x] Ağız hareketi: `mouthCurve(wav)` (saf TS, Python gerekmez; yalnız ses şiddeti; motionforge yaklaşımı, MIT, THIRD_PARTY_NOTICES'ta anıldı).
+- [x] fal.ai klip sağlayıcısı: `VideoClipProvider`, `FalClips`, `studio.createClip` (bütçe birimi `clips`, önbellek, kesilen iş devam eder, anahtar yalnız fal.ai'ye gider). **Gerçek anahtarla denenmedi; model adı/fiyatı eski repodan, doğrulanmadı.** Klipleri şablona yerleştirme (klip montaj formatı) Aşama 6'da.
+Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).

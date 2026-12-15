@@ -56,6 +56,25 @@ registerVoice('google-en', () => new GoogleProvider('en-US-Wavenet-D', { apiKey:
 - The same line, voice and speed is answered from a cache folder and is not counted again.
 - The default limit is **800 000 characters a month** (`monthlyLimit`), applied even without `createStudio`; it keeps you inside the free quota. Set `usdPerMillionChars` if you are past it and want the dollar budget to count it. Check Google's current quota and terms for your project.
 
+## Two characters in one request
+
+```ts
+import { GeminiDuoProvider, registerVoice, createVideo } from 'social-inter-box';
+
+registerVoice('duo', () => new GeminiDuoProvider({ ece: 'Leda', mert: 'Fenrir' }, { style: 'A tense talk between a couple:' }));
+await createVideo({ script, voice: 'duo', out: 'video.mp4' }); // scenes name who speaks (props who / from)
+```
+
+Gemini voices the whole conversation in one request, so it sounds like an exchange and one call is billed instead of one per line; the recording is then cut into lines at the quietest moment between them (word times come from the same whisper step the library already uses). Exactly two speakers (Gemini's limit). Lines are made at normal speed and sped up afterwards where a line must fit. A conversation is asked once: the same script is answered from the cache. Not combined with `voiceRouter` or `bestOfN`.
+
+## Words the voice gets wrong
+
+```js
+await createVideo({ script, voice: 'google', pronunciations: { Girocard: 'jirokart', NRW: 'en er ve' }, out: 'video.mp4' });
+```
+
+Only what is spoken changes; the screen text and subtitles keep the written form. Whole words, any case, `Girocard'ı` becomes `jirokartı`. Write a single spoken word where you can: the subtitle timing matches words one to one.
+
 ## Your own voice (Chatterbox, local and free)
 
 [Chatterbox](https://github.com/resemble-ai/chatterbox) clones a voice from a short recording and runs on your computer. Use **only your own voice**,
@@ -157,3 +176,40 @@ v.aiGenerated;  // true when a model drew it: the platform's AI label applies
 - **Long phrases.** A search that finds nothing is retried with the first 3, 2 and 1 words.
 - **Not included.** Google's Programmable Search image API is closed to new customers and ends on 2027-01-01, so it is not offered.
 - **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.
+- **Cheaper pictures.** `new CloudflareImages()` (Workers AI, FLUX; needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) has a daily free allowance. It draws square pictures; the templates crop them to 9:16.
+
+## Clips from pictures (fal.ai)
+
+```ts
+import { createStudio, FalClips } from 'social-inter-box';
+
+const studio = createStudio({
+  budget: { monthlyUsd: 5 },
+  clips: new FalClips({ usdPerClip: 0.21 }), // FAL_KEY in the environment; set the price from fal.ai's page
+});
+const clip = await studio.createClip({ image: 'scene.png', prompt: 'She waves; a tram passes. Static camera.', out: 'clip.mp4', seconds: 5 });
+clip.aiGenerated; // true: the platform's AI label applies
+```
+
+A clip is slow (a minute or more) and paid, so it is never made unless you choose a clip maker. The budget is asked first (unit `clips`, default 10 a month; set `usdPerClip` so dollars are counted too). The same picture, prompt and length is answered from the cache. If the wait is cut off, the job is kept next to the output and the next call picks it up instead of paying again. The key is only sent to fal.ai. Model names and prices change: set `model` and check fal.ai. The library does not yet put clips into a video template; the file is yours to use.
+
+## Mouth movement
+
+```ts
+import { mouthCurve } from 'social-inter-box';
+
+const open = mouthCurve('voice.wav', { fps: 30 }); // one number per video frame, 0 closed to 1 wide open
+```
+
+Loudness only, in plain code (no Python, no API): the mouth opens on syllables and nearly closes between them. Use the numbers to drive a cartoon mouth. It does not shape vowels. Input is a mono 16-bit WAV, like the voice files the library writes.
+
+## Gemini voices
+
+```ts
+import { createStudio, GeminiTtsProvider, voiceRouter } from 'social-inter-box';
+
+// GOOGLE_API_KEY or GEMINI_API_KEY in the environment is enough.
+const voice = voiceRouter({ default: new GeminiTtsProvider('Charon'), cast: { ece: new GeminiTtsProvider('Leda') } });
+```
+
+`voice: 'gemini'` also works by name. The model name is a setting (`model`); `style: 'Say calmly:'` directs the delivery. The same line is answered from a cache folder. Default limit 200 000 characters a month; set `usdPerMillionChars` from Google's pricing page so the dollar budget counts it. Output carries an invisible SynthID watermark.

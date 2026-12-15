@@ -66,6 +66,12 @@ export async function prepareVoice(input: string, output: string, lufs = -16): P
   ]);
 }
 
+/** Speeds a WAV up or slows it down without changing the pitch (ffmpeg atempo, 0.5 to 2). */
+export async function changeTempo(input: string, output: string, factor: number): Promise<void> {
+  if (!(factor >= 0.5 && factor <= 2)) throw new Error(`Tempo ${factor} is outside 0.5 to 2.`);
+  await run(ffmpeg(), ['-y', '-i', input, '-af', `atempo=${factor.toFixed(4)}`, '-c:a', 'pcm_s16le', output]);
+}
+
 /** Whisper 16 kHz mono WAV ister. */
 export async function toWhisperWav(input: string, output: string): Promise<void> {
   await run(ffmpeg(), ['-y', '-i', input, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', output]);

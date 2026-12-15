@@ -1,10 +1,10 @@
-import { mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { Script } from '@ro/pipeline/script';
 import { alignWords, whisperWords } from './align.js';
-import { measureLufs, prepareVoice, toWhisperWav, wavDuration } from './audio.js';
-import { toSpoken } from './normalize.js';
+import { changeTempo, measureLufs, prepareVoice, toWhisperWav, wavDuration } from './audio.js';
+import { toSpoken, type Pronunciations } from './normalize.js';
 import { VIDEO_PUBLIC } from './paths.js';
 import type { SynthContext, TtsProvider } from './providers.js';
 
@@ -35,6 +35,8 @@ export interface VoiceOptions {
   musicFile: string;
   /** Format süresi üst sınırı (sn). Aşılırsa tempo artırılır. */
   maxSec?: number;
+  /** Words the voice should say differently from how they are written. */
+  pronunciations?: Pronunciations;
   log?: (msg: string) => void;
 }
 
@@ -71,7 +73,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
   const max = o.maxSec ?? 40;
 
   const ctxOf = (sc: Script['scenes'][number]): SynthContext => ({ lang, ...speakerOf(sc) });
-  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang)), o.script.scenes.map(ctxOf));
+  await o.provider.prepare?.(o.script.scenes.map((sc) => toSpoken(sc.voiceover, lang, o.pronunciations)), o.script.scenes.map(ctxOf));
 
   try {
     for (let pass = 1; pass <= 2; pass++) {
@@ -102,15 +104,32 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
     rmSync(tmp, { recursive: true, force: true });
   }
 
+  /** One request for the whole conversation (providers with synthesizeBatch); lines are then sped up here. */
+  let takes: Map<string, string> | undefined;
+  async function say(sc: Script['scenes'][number], spoken: string, raw: string, speed: number) {
+    if (o.provider.synthesizeBatch) {
+      if (!takes) {
+        const batch = o.script.scenes.map((s) => ({ text: toSpoken(s.voiceover, lang, o.pronunciations), ctx: ctxOf(s), out: join(tmp, `${s.id}.take.wav`) }));
+        await o.provider.synthesizeBatch(batch, { dir: tmp });
+        takes = new Map(o.script.scenes.map((s, i) => [s.id, batch[i]!.out]));
+      }
+      const take = takes.get(sc.id)!;
+      if (Math.abs(speed - 1) < 0.005) copyFileSync(take, raw);
+      else await changeTempo(take, raw, speed);
+      return;
+    }
+    await o.provider.synthesize(spoken, raw, speed, ctxOf(sc));
+  }
+
   async function voiceAll() {
     for (const [i, sc] of o.script.scenes.entries()) {
       const isHook = i === 0;
-      const spoken = toSpoken(sc.voiceover, lang);
+      const spoken = toSpoken(sc.voiceover, lang, o.pronunciations);
       const raw = join(tmp, `${sc.id}.raw.wav`);
       const file = join(outDir, `${sc.id}.wav`);
 
       let speed = tempo;
-      await o.provider.synthesize(spoken, raw, speed, ctxOf(sc));
+      await say(sc, spoken, raw, speed);
       await prepareVoice(raw, file, VOICE_LUFS);
       let dur = wavDuration(file);
 
@@ -119,7 +138,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
       const hookTarget = HOOK_MAX - HOOK_GAP - 0.1;
       for (let k = 0; isHook && dur > hookTarget && k < 2 && speed < 1.35; k++) {
         speed = Math.min(1.35, speed * (dur / hookTarget));
-        await o.provider.synthesize(spoken, raw, speed, ctxOf(sc));
+        await say(sc, spoken, raw, speed);
         await prepareVoice(raw, file, VOICE_LUFS);
         dur = wavDuration(file);
       }

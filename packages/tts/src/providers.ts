@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from './audio.js';
 import { ChatterboxProvider, chatterboxDir } from './chatterbox.js';
+import { GeminiTtsProvider } from './gemini.js';
 import { GoogleProvider } from './google.js';
 import { HttpProvider } from './http.js';
 import { OwnVoiceProvider } from './own-voice.js';
@@ -18,6 +19,14 @@ export interface SynthContext {
 /** Returned by synthesize when it did not call a paid service (so it is not counted against limits). */
 export interface SynthResult {
   cached?: boolean;
+}
+
+/** One line of a conversation voiced in a single request. */
+export interface BatchLine {
+  text: string;
+  ctx: SynthContext;
+  /** Where to write this line's WAV. */
+  out: string;
 }
 
 /** Ses sağlayıcısı. Niş yaml'ındaki voice.tts alanı hangisinin kullanılacağını seçer. */
@@ -37,6 +46,11 @@ export interface TtsProvider {
   calls?: number;
   /** Optional: the provider that really voices this line (a router answers with one of its voices). */
   route?(ctx: SynthContext): TtsProvider;
+  /**
+   * Optional: voice all lines of a video in one request and write one WAV per line (a conversation between two characters).
+   * Lines come at normal speed; the caller speeds a line up afterwards where it must fit. When absent, lines are voiced one by one.
+   */
+  synthesizeBatch?(lines: BatchLine[], work?: { dir?: string }): Promise<void | SynthResult>;
   /** Optional: called with every line before voicing starts, to fail early. */
   prepare?(texts: readonly string[], contexts?: readonly SynthContext[]): Promise<void>;
 }
@@ -84,6 +98,7 @@ const PROVIDERS = new Map<string, ProviderFactory>([
   ['own-voice', (v) => new OwnVoiceProvider(v ?? undefined)],
   ['http', (v) => new HttpProvider(v ?? undefined)],
   ['google', (v) => new GoogleProvider(v)],
+  ['gemini', (v) => new GeminiTtsProvider(v)],
   ['chatterbox', sharedChatterbox],
 ]);
 

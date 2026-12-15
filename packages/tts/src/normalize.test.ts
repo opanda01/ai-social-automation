@@ -29,3 +29,14 @@ test('times, dotted versions and codes with letters stay as written', () => {
 test('English text is not touched', () => {
   assert.equal(toSpoken('In 1993, 36 students.', 'en'), 'In 1993, 36 students.');
 });
+
+test('pronunciations: whole words, any case, suffix after an apostrophe, longest entry first', async () => {
+  const { applyPronunciations, toSpoken } = await import('./normalize.js');
+  const map = { Girocard: 'jirokart', Goethe: 'göte', 'Goethe-Institut': 'göte ınstitut', NRW: 'en er ve' };
+  assert.equal(applyPronunciations("Girocard'ı al, girocard iyi.", map), 'jirokartı al, jirokart iyi.');
+  assert.equal(applyPronunciations('Goethe-Institut ve Goethe', map), 'göte ınstitut ve göte');
+  assert.equal(applyPronunciations('NRWx ve xNRW', map), 'NRWx ve xNRW'); // not inside other words
+  assert.equal(applyPronunciations('a.b (c)', { 'a.b': 'x' }), 'x (c)'); // regex characters are literal
+  assert.equal(applyPronunciations('same', {}), 'same');
+  assert.equal(toSpoken("Girocard'ta 3 kart", 'tr', map), "jirokartta üç kart");
+});

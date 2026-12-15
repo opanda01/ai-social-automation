@@ -11,12 +11,14 @@ import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
 import { silentScript } from '@ro/production/silent';
 import { CACHE, VIDEO_PUBLIC, configurePaths, installWhisper, normalizeVideoLoudness, providerFor, speakerOf, toSpoken, voiceScript, type SynthContext, type TtsProvider } from '@ro/tts';
-import { OpenverseImages, type ImageProvider, type ImageResult, type ImageSearch } from '@ro/images';
+import { OpenverseImages, type ClipResult, type ImageProvider, type ImageResult, type ImageSearch, type VideoClipProvider } from '@ro/images';
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 import { resolveBackground, type BackgroundSpec } from './background.js';
+import { makeClip, type ClipSpec } from './clip.js';
+export type { ClipSpec } from './clip.js';
 
-export { registerProvider as registerVoice, ChatterboxProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
-export { GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type OpenverseOptions, type PexelsOptions } from '@ro/images';
+export { registerProvider as registerVoice, ChatterboxProvider, GeminiDuoProvider, GeminiTtsProvider, mouthCurve, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GeminiDuoOptions, type MouthOptions, type GeminiTtsOptions, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
+export { CloudflareImages, FalClips, GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type CloudflareOptions, type ClipResult, type FalOptions, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type VideoClipProvider, type OpenverseOptions, type PexelsOptions } from '@ro/images';
 export type { BackgroundSpec } from './background.js';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
@@ -73,6 +75,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Words the voice says wrong, with the spelling to say instead: { Girocard: 'jirokart' }. Screen text keeps the written form. */
+  pronunciations?: Record<string, string>;
   /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
   log?: (message: string) => void;
   onProgress?: (progress: number) => void;
@@ -117,6 +121,15 @@ function counting(base: TtsProvider): { provider: TtsProvider; used: Map<TtsProv
     license: base.license,
     publishable: base.publishable,
     ...(base.prepare ? { prepare: base.prepare.bind(base) } : {}),
+    ...(base.synthesizeBatch
+      ? {
+          synthesizeBatch: async (lines, work) => {
+            const r = await base.synthesizeBatch!(lines, work);
+            if (!r?.cached) used.set(base, (used.get(base) ?? 0) + lines.reduce((n, l) => n + [...l.text].length, 0) * (base.calls ?? 1));
+            return r;
+          },
+        }
+      : {}),
     synthesize: async (text, outWav, speed, ctx = {}) => {
       const r = await base.synthesize(text, outWav, speed, ctx);
       if (!r?.cached) {
@@ -153,7 +166,7 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget, images: ImageSo
     for (const sc of input.scenes) {
       const ctx: SynthContext = { lang: input.lang ?? 'tr', ...speakerOf(sc) };
       const leaf = base.route?.(ctx) ?? base;
-      planned.set(leaf, (planned.get(leaf) ?? 0) + [...toSpoken(sc.voiceover, input.lang ?? 'tr')].length * (leaf.calls ?? 1));
+      planned.set(leaf, (planned.get(leaf) ?? 0) + [...toSpoken(sc.voiceover, input.lang ?? 'tr', o.pronunciations)].length * (leaf.calls ?? 1));
     }
     for (const [leaf, units] of planned) {
       await limits.check({ provider: leaf.id, unit: 'chars', units, estimateUsd: leaf.estimateUsd?.(units) ?? 0, ...(leaf.monthlyUnitLimit ? { defaultUnitLimit: leaf.monthlyUnitLimit } : {}) });
@@ -162,7 +175,7 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget, images: ImageSo
     const slug = createHash('sha256').update(out).digest('hex').slice(0, 12);
     const { provider, used } = counting(base);
     try {
-      const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music });
+      const voiced = await voiceScript({ script: input, niche: 'library', slug, provider, musicFile: format.music, ...(o.pronunciations ? { pronunciations: o.pronunciations } : {}) });
       ({ script, issues } = voiced);
     } finally {
       // Calls that succeeded were billed even if a later line failed
@@ -198,6 +211,8 @@ export interface ImageSources {
 export interface StudioOptions {
   /** Image generator and search for `background`. */
   images?: ImageSources;
+  /** Makes short clips from pictures for `createClip` (paid, slow). */
+  clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
@@ -206,6 +221,8 @@ export interface StudioOptions {
 
 export interface Studio {
   createVideo(o: CreateVideoOptions): Promise<CreatedVideo>;
+  /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
+  createClip(o: ClipSpec): Promise<ClipResult>;
   /** Present when `budget` was given: ask `budget.ledger.total(...)` what was spent. */
   budget?: Budget;
 }
@@ -218,6 +235,10 @@ export function createStudio(opts: StudioOptions = {}): Studio {
   const budget = opts.budget ? new Budget({ ...opts.budget, ledger: opts.budget.ledger ?? new FileLedger(() => join(CACHE, 'usage.json')) }) : undefined;
   return {
     createVideo: (o) => makeVideo({ ...o, home: o.home ?? opts.home }, budget, opts.images),
+    createClip: (o) => {
+      prepareRuntime(opts.home);
+      return makeClip(o, { cacheDir: join(CACHE, 'clips'), budget: budget ?? new Budget({ ledger: new FileLedger(() => join(CACHE, 'usage.json')) }), ...(opts.clips ? { provider: opts.clips } : {}) });
+    },
     ...(budget ? { budget } : {}),
   };
 }

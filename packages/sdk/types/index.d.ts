@@ -62,6 +62,137 @@ export class GoogleProvider implements TtsProvider {
   synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
 }
 
+export interface GeminiTtsOptions {
+  /** Default: GOOGLE_API_KEY, then GEMINI_API_KEY. */
+  apiKey?: string;
+  /** A speech model your key can use. */
+  model?: string;
+  /** Direction put before every line, e.g. "Say calmly:". Not spoken. */
+  style?: string;
+  fetchFn?: typeof fetch;
+  cacheDir?: string;
+  /** Monthly characters. Default 200 000. */
+  monthlyLimit?: number;
+  /** For budget estimates. Default 0. */
+  usdPerMillionChars?: number;
+  /** Default true; check Google's terms for your use. */
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Gemini speech over HTTP. Voice is a prebuilt name like "Charon" or "Leda"; combine with voiceRouter for several characters. */
+export class GeminiTtsProvider implements TtsProvider {
+  constructor(voiceId?: string | null, options?: GeminiTtsOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  synthesize(text: string, outWav: string, speed?: number, ctx?: SynthContext): Promise<SynthResult>;
+}
+
+export interface GeminiDuoOptions {
+  apiKey?: string;
+  model?: string;
+  /** Direction put before the conversation, e.g. "A calm chat:". Not spoken. */
+  style?: string;
+  fetchFn?: typeof fetch;
+  cacheDir?: string;
+  /** Monthly characters. Default 200 000. */
+  monthlyLimit?: number;
+  usdPerMillionChars?: number;
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/**
+ * Two characters voiced in one Gemini request, then cut into lines. Speakers map the scene's who / from to a voice.
+ * Lines come at normal speed; the library speeds a line up afterwards where it must fit.
+ */
+export class GeminiDuoProvider implements TtsProvider {
+  constructor(speakers: Record<string, string>, options?: GeminiDuoOptions);
+  readonly id: string;
+  readonly voiceId: string;
+  readonly license: string;
+  readonly publishable: boolean;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(chars: number): number;
+  /** Not available: use the provider through createVideo. */
+  synthesize(): Promise<void>;
+  synthesizeBatch(lines: { text: string; ctx: SynthContext; out: string }[], work?: { dir?: string }): Promise<SynthResult>;
+}
+
+export interface ClipSpec {
+  /** The still picture to bring to life (PNG, JPEG or WebP). */
+  image: string;
+  /** What moves, in words: "She waves; a tram passes. Static camera." */
+  prompt: string;
+  /** Where to save the .mp4. */
+  out: string;
+  /** Length in seconds (more than 0, at most 30). Default: the provider's. */
+  seconds?: number;
+}
+export interface ClipResult {
+  file: string;
+  provider: string;
+  license: string;
+  /** Made by an AI model: the platform's AI label applies. */
+  aiGenerated: boolean;
+  publishable: boolean;
+  costUsd: number;
+  seconds: number;
+  fromCache?: boolean;
+}
+/** Turns a still picture into a short clip. Bring your own, or use FalClips. */
+export interface VideoClipProvider {
+  id: string;
+  cacheKey: string;
+  estimateUsd?(seconds: number): number;
+  monthlyUnitLimit?: number;
+  generate(options: { image: string; prompt: string; out: string; seconds?: number }): Promise<ClipResult>;
+}
+export interface FalOptions {
+  /** Default: FAL_KEY, then FAL_AI. */
+  apiKey?: string;
+  /** A fal.ai image-to-video model path. Names, prices and inputs change: check fal.ai. */
+  model?: string;
+  /** Added to every motion prompt. */
+  style?: string;
+  negativePrompt?: string;
+  /** Default 5. */
+  seconds?: number;
+  fetchFn?: typeof fetch;
+  /** Price of one clip, so the dollar budget counts clips. Default 0: set it from fal.ai's pricing page. */
+  usdPerClip?: number;
+  /** Clips per month. Default 10. */
+  monthlyLimit?: number;
+  publishable?: boolean;
+  pollMs?: number;
+  /** Give up waiting after this long (the job is kept and resumed by the next call). Default 600 000. */
+  waitMs?: number;
+}
+/** fal.ai image-to-video over HTTP. Slow and paid; the key is only sent to fal.ai. */
+export class FalClips implements VideoClipProvider {
+  constructor(options?: FalOptions);
+  readonly id: string;
+  readonly cacheKey: string;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(seconds: number): number;
+  generate(options: { image: string; prompt: string; out: string; seconds?: number }): Promise<ClipResult>;
+}
+
+export interface MouthOptions {
+  /** Curve values per second of video. Default 30. */
+  fps?: number;
+  /** How slowly the mouth closes, in ms. Default 60. */
+  smoothMs?: number;
+  /** Silence threshold above the noise floor, in dB. Default 8. */
+  gateDb?: number;
+  /** Shift the curve earlier, in ms. Default 40. */
+  leadMs?: number;
+}
+/** How open a cartoon mouth should be, per video frame (0 to 1), from a mono 16-bit WAV. Pure code, no Python. */
+export function mouthCurve(wavFile: string, options?: MouthOptions): number[];
+
 export interface ChatterboxOptions {
   /** WAV of the voice to clone (10-20 s of your own clean speech). Default: CHATTERBOX_REFERENCE, then <home>/cache/chatterbox/reference.wav. */
   reference?: string;
@@ -153,6 +284,8 @@ export interface CreateVideoOptions {
   /** Voice provider name (registerVoice). Default: none (silent). */
   voice?: string;
   voiceId?: string;
+  /** Words the voice says wrong, with the spelling to say instead: { Girocard: 'jirokart' }. Screen text keeps the written form. */
+  pronunciations?: Record<string, string>;
   /** Progress messages, e.g. the one-time download of the word-timing model for voiced videos. */
   log?: (message: string) => void;
   onProgress?: (progress: number) => void;
@@ -305,6 +438,34 @@ export class GeminiImages implements ImageProvider {
   estimateUsd(n: number): number;
   generate(prompt: string, outBase: string, options?: { aspect?: Aspect }): Promise<ImageResult>;
 }
+export interface CloudflareOptions {
+  /** Default: CLOUDFLARE_API_TOKEN (needs the Workers AI permission). */
+  apiToken?: string;
+  /** Default: CLOUDFLARE_ACCOUNT_ID. */
+  accountId?: string;
+  /** Default: FLUX.1 schnell. */
+  model?: string;
+  /** Added to every prompt. */
+  style?: string;
+  /** 1 to 8, default 4. */
+  steps?: number;
+  fetchFn?: typeof fetch;
+  /** For budget estimates beyond the free allowance. Default 0. */
+  usdPerImage?: number;
+  /** Pictures per month. Default 300. */
+  monthlyLimit?: number;
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Cloudflare Workers AI (FLUX) image generation over HTTP, with a daily free allowance. Pictures come out square; templates crop them to 9:16. They need the AI label. */
+export class CloudflareImages implements ImageProvider {
+  constructor(options?: CloudflareOptions);
+  readonly id: string;
+  readonly cacheKey: string;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(n: number): number;
+  generate(prompt: string, outBase: string, options?: { aspect?: Aspect }): Promise<ImageResult>;
+}
 export interface OpenverseOptions {
   /** Licences you accept. Default: CC0, public domain and CC BY (credit required). */
   licenses?: ('cc0' | 'pdm' | 'by' | 'by-sa')[];
@@ -355,6 +516,8 @@ export interface ImageSources {
 export interface StudioOptions {
   /** Image generator and search for `background`. */
   images?: ImageSources;
+  /** Makes clips for createClip (paid, slow). */
+  clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
@@ -362,6 +525,8 @@ export interface StudioOptions {
 }
 export interface Studio {
   createVideo(options: CreateVideoOptions): Promise<CreatedVideo>;
+  /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
+  createClip(options: ClipSpec): Promise<ClipResult>;
   budget?: Budget;
 }
 /** The same video maker with settings for every video: work folder and spending limits. */

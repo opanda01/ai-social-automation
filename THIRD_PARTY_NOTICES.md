@@ -12,4 +12,6 @@ The MIT license covers the code in this repository only. Check these before comm
 | pg, pg-boss, React, Zod | MIT | |
 | yaml | ISC | |
 
+`mouthCurve` follows the approach of `mouth_curve` from motionforge (MIT, © 2026 motionforge contributors); the code here is a fresh implementation.
+
 External services (Instagram, Telegram, Anthropic, cloud storage) have their own terms and may cost money.
