@@ -305,6 +305,34 @@ export class GeminiImages implements ImageProvider {
   estimateUsd(n: number): number;
   generate(prompt: string, outBase: string, options?: { aspect?: Aspect }): Promise<ImageResult>;
 }
+export interface CloudflareOptions {
+  /** Default: CLOUDFLARE_API_TOKEN (needs the Workers AI permission). */
+  apiToken?: string;
+  /** Default: CLOUDFLARE_ACCOUNT_ID. */
+  accountId?: string;
+  /** Default: FLUX.1 schnell. */
+  model?: string;
+  /** Added to every prompt. */
+  style?: string;
+  /** 1 to 8, default 4. */
+  steps?: number;
+  fetchFn?: typeof fetch;
+  /** For budget estimates beyond the free allowance. Default 0. */
+  usdPerImage?: number;
+  /** Pictures per month. Default 300. */
+  monthlyLimit?: number;
+  publishable?: boolean;
+  timeoutMs?: number;
+}
+/** Cloudflare Workers AI (FLUX) image generation over HTTP, with a daily free allowance. Pictures come out square; templates crop them to 9:16. They need the AI label. */
+export class CloudflareImages implements ImageProvider {
+  constructor(options?: CloudflareOptions);
+  readonly id: string;
+  readonly cacheKey: string;
+  readonly monthlyUnitLimit: number;
+  estimateUsd(n: number): number;
+  generate(prompt: string, outBase: string, options?: { aspect?: Aspect }): Promise<ImageResult>;
+}
 export interface OpenverseOptions {
   /** Licences you accept. Default: CC0, public domain and CC BY (credit required). */
   licenses?: ('cc0' | 'pdm' | 'by' | 'by-sa')[];

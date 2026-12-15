@@ -157,3 +157,4 @@ v.aiGenerated;  // true when a model drew it: the platform's AI label applies
 - **Long phrases.** A search that finds nothing is retried with the first 3, 2 and 1 words.
 - **Not included.** Google's Programmable Search image API is closed to new customers and ends on 2027-01-01, so it is not offered.
 - **Gemini models.** The default model name (`gemini-2.5-flash-image`) and price are settings (`model`, `usdPerImage`); check them against Google's pages for your key.
+- **Cheaper pictures.** `new CloudflareImages()` (Workers AI, FLUX; needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`) has a daily free allowance. It draws square pictures; the templates crop them to 9:16.

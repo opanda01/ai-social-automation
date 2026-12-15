@@ -242,3 +242,12 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - Şablonlar: senaryoya isteğe bağlı `backdrop` (beş formatta da `Backdrop` bileşeni, sayfa rengiyle karartma); gerçek fotoğrafla dört formatta kare kare doğrulandı.
 - SDK: `background: { prompt | query | file }`, önbellek, bütçe (`images` birimi), `credits`, `aiGenerated`. Canlı Openverse ile paketlenmiş kütüphanede video üretildi.
 - Açık: Gemini model adı/fiyatı gerçek anahtarla doğrulanmadı; Pexels gerçek anahtarla denenmedi.
+
+## Eski repodan alınanlar (15 Aralık 2026 güncellemesi)
+Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle büyüdü. Kütüphaneye uyanlar (desen okundu, temiz yazıldı):
+- [x] **Cloudflare Workers AI (FLUX) görsel sağlayıcısı** → `CloudflareImages` (günlük ücretsiz kota, kare çıktı).
+- [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
+- [ ] İki sesli tek istek (Gemini çok konuşmacı + sessizlikten bölme): `bestOfN`/yönlendirici ile çakışmayan ayrı bir sağlayıcı arayüzü ister; Aşama 6 ile birlikte.
+- [ ] Okunuş sözlüğü: eski sözlük Almanca niş içeriği (alınmaz); genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklenecek.
+- [ ] Ağız hareketi (motionforge `mouth_curve`, MIT) ve fal.ai klip sağlayıcısı: `VideoClipProvider` ile ileride.
+Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).
