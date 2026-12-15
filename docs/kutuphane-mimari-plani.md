@@ -248,7 +248,7 @@ Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle 
 - [x] **Cloudflare Workers AI (FLUX) görsel sağlayıcısı** → `CloudflareImages` (günlük ücretsiz kota, kare çıktı).
 - [x] **Gemini konuşma sağlayıcısı** → `GeminiTtsProvider` (tek ses; `voiceRouter` ile karakter başına; PCM → WAV elle, ffmpeg gerekmez). Model adı ayar.
 - [x] Rakamların Türkçe okunuşu (zaten alınmıştı, `toSpoken`).
-- [ ] İki sesli tek istek (Gemini çok konuşmacı + sessizlikten bölme): `bestOfN`/yönlendirici ile çakışmayan ayrı bir sağlayıcı arayüzü ister; Aşama 6 ile birlikte.
+- [x] İki sesli tek istek: `GeminiDuoProvider` + isteğe bağlı `synthesizeBatch` kancası (`voiceScript` önce tek istek, sonra satırları sessizlikten böler, hızlandırmayı `atempo` ile kendisi yapar). Birim testleri sahte `fetch` ve sahte tanıyıcıyla; **gerçek anahtar ve tam video henüz denenmedi.**
 - [x] Okunuş sözlüğü: eski sözlük (Almanca niş içeriği) alınmadı; genel `pronunciations: { Girocard: 'jirokart' }` seçeneği eklendi.
 - [ ] Ağız hareketi (motionforge `mouth_curve`, MIT) ve fal.ai klip sağlayıcısı: `VideoClipProvider` ile ileride.
 Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).

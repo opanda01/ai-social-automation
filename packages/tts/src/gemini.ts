@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pcmToWav } from './gemini-wav.js';
 import { CACHE } from './paths.js';
 import type { SynthContext, SynthResult, TtsProvider } from './providers.js';
 
@@ -13,6 +14,7 @@ import type { SynthContext, SynthResult, TtsProvider } from './providers.js';
  */
 export const GEMINI_TTS_DEFAULT_MODEL = 'gemini-2.5-flash-preview-tts';
 export const GEMINI_TTS_DEFAULT_VOICE = 'Charon';
+export { pcmToWav };
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const VOICE_NAME = /^[A-Za-z][A-Za-z0-9_-]{1,31}$/;
 
@@ -34,28 +36,28 @@ export interface GeminiTtsOptions {
   timeoutMs?: number;
 }
 
-/** Wraps raw PCM (16-bit mono) in a WAV header. */
-export function pcmToWav(pcm: Buffer, sampleRate = 24000): Buffer {
-  const h = Buffer.alloc(44);
-  h.write('RIFF', 0, 'ascii');
-  h.writeUInt32LE(36 + pcm.length, 4);
-  h.write('WAVEfmt ', 8, 'ascii');
-  h.writeUInt32LE(16, 16);
-  h.writeUInt16LE(1, 20); // PCM
-  h.writeUInt16LE(1, 22); // mono
-  h.writeUInt32LE(sampleRate, 24);
-  h.writeUInt32LE(sampleRate * 2, 28);
-  h.writeUInt16LE(2, 32);
-  h.writeUInt16LE(16, 34);
-  h.write('data', 36, 'ascii');
-  h.writeUInt32LE(pcm.length, 40);
-  return Buffer.concat([h, pcm]);
-}
-
 interface Reply {
   candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] }; finishReason?: string }[];
   promptFeedback?: { blockReason?: string };
   error?: { status?: string; message?: string };
+}
+
+/** One Gemini speech request. Returns a WAV. Errors never contain the key. */
+export async function geminiSpeechWav(o: { fetchFn: typeof fetch; key: string; model: string; text: string; speechConfig: unknown; timeoutMs: number }): Promise<Buffer> {
+  const res = await o.fetchFn(`${BASE}/${encodeURIComponent(o.model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': o.key },
+    body: JSON.stringify({ contents: [{ parts: [{ text: o.text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: o.speechConfig } }),
+    signal: AbortSignal.timeout(o.timeoutMs),
+  });
+  const body = (await res.json().catch(() => ({}))) as Reply;
+  if (!res.ok) throw new Error(`Gemini speech error (${res.status}${body.error?.status ? ` ${body.error.status}` : ''}): ${(body.error?.message ?? 'no details').split(o.key).join('***')}`.slice(0, 400));
+  if (body.promptFeedback?.blockReason) throw new Error(`Gemini refused the text (${body.promptFeedback.blockReason}). Rephrase it.`);
+  const part = body.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+  if (!part?.data) throw new Error(`Gemini returned no audio${body.candidates?.[0]?.finishReason ? ` (${body.candidates[0].finishReason})` : ''}.`);
+  const raw = Buffer.from(part.data, 'base64');
+  if (raw.toString('ascii', 0, 4) === 'RIFF') return raw;
+  return pcmToWav(raw, Number(/rate=(\d+)/.exec(part.mimeType ?? '')?.[1] ?? 24000));
 }
 
 export class GeminiTtsProvider implements TtsProvider {
@@ -99,27 +101,14 @@ export class GeminiTtsProvider implements TtsProvider {
       copyFileSync(cached, outWav);
       return { cached: true };
     }
-    const res = await this.fetchFn(`${BASE}/${encodeURIComponent(this.model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': this.key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: this.style ? `${this.style} ${text}` : text }] }],
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceId } } } },
-      }),
-      signal: AbortSignal.timeout(this.timeout),
+    const wav = await geminiSpeechWav({
+      fetchFn: this.fetchFn,
+      key: this.key,
+      model: this.model,
+      text: this.style ? `${this.style} ${text}` : text,
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceId } } },
+      timeoutMs: this.timeout,
     });
-    const body = (await res.json().catch(() => ({}))) as Reply;
-    if (!res.ok) throw new Error(`Gemini speech error (${res.status}${body.error?.status ? ` ${body.error.status}` : ''}): ${(body.error?.message ?? 'no details').split(this.key).join('***')}`.slice(0, 400));
-    if (body.promptFeedback?.blockReason) throw new Error(`Gemini refused the text (${body.promptFeedback.blockReason}). Rephrase it.`);
-    const part = body.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-    if (!part?.data) throw new Error(`Gemini returned no audio${body.candidates?.[0]?.finishReason ? ` (${body.candidates[0].finishReason})` : ''}.`);
-    const raw = Buffer.from(part.data, 'base64');
-    let wav: Buffer;
-    if (raw.toString('ascii', 0, 4) === 'RIFF') wav = raw;
-    else {
-      const rate = Number(/rate=(\d+)/.exec(part.mimeType ?? '')?.[1] ?? 24000);
-      wav = pcmToWav(raw, rate);
-    }
     writeFileSync(outWav, wav);
     mkdirSync(this.cacheDir, { recursive: true });
     writeFileSync(cached, wav);

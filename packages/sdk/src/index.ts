@@ -15,7 +15,7 @@ import { OpenverseImages, type ImageProvider, type ImageResult, type ImageSearch
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 import { resolveBackground, type BackgroundSpec } from './background.js';
 
-export { registerProvider as registerVoice, ChatterboxProvider, GeminiTtsProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GeminiTtsOptions, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
+export { registerProvider as registerVoice, ChatterboxProvider, GeminiDuoProvider, GeminiTtsProvider, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GeminiDuoOptions, type GeminiTtsOptions, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
 export { CloudflareImages, GeminiImages, FolderImages, OpenverseImages, PexelsImages, type Aspect, type CloudflareOptions, type FolderOptions, type GeminiOptions, type ImageProvider, type ImageResult, type ImageSearch, type OpenverseOptions, type PexelsOptions } from '@ro/images';
 export type { BackgroundSpec } from './background.js';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
@@ -119,6 +119,15 @@ function counting(base: TtsProvider): { provider: TtsProvider; used: Map<TtsProv
     license: base.license,
     publishable: base.publishable,
     ...(base.prepare ? { prepare: base.prepare.bind(base) } : {}),
+    ...(base.synthesizeBatch
+      ? {
+          synthesizeBatch: async (lines, work) => {
+            const r = await base.synthesizeBatch!(lines, work);
+            if (!r?.cached) used.set(base, (used.get(base) ?? 0) + lines.reduce((n, l) => n + [...l.text].length, 0) * (base.calls ?? 1));
+            return r;
+          },
+        }
+      : {}),
     synthesize: async (text, outWav, speed, ctx = {}) => {
       const r = await base.synthesize(text, outWav, speed, ctx);
       if (!r?.cached) {
