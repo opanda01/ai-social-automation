@@ -13,15 +13,15 @@
     "render:test-yayin": "remotion render src/index.ts TestYayin ../../renders/test-yayin.mp4"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.548",
+    "@remotion/cli": "4.0.550",
     "@ro/pipeline": "*",
-    "@remotion/google-fonts": "4.0.548",
-    "remotion": "4.0.548",
+    "@remotion/google-fonts": "4.0.550",
+    "remotion": "4.0.550",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@types/react": "~19.3.3"
+    "@types/react": "~19.3.4"
   }
 }
