@@ -26,7 +26,7 @@ export type { BackgroundSpec } from './background.js';
 export { Budget, BudgetExceededError, FileLedger, MemoryLedger, UnitLimitError, monthKey, type BudgetOptions, type UsageEvent, type UsageLedger, type UsageTotal } from './budget.js';
 export type { Script };
 
-const PUZZLES = { countdown: 'geri-sayim', liar: 'kim-yalan-soyluyor' } as const;
+const PUZZLES = { countdown: 'geri-sayim', liar: 'kim-yalan-soyluyor', cubes: 'kup-sayma' } as const;
 
 /** Present only in the published package: the templates, compiled once at build time. */
 const PACKAGED_BUNDLE = join(import.meta.dirname, 'remotion');

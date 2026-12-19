@@ -36,6 +36,20 @@ import { KlipMontaj, montageTimeline } from './formats/klip-montaj/KlipMontaj';
 import montageSample from '../samples/klip-montaj-01.json';
 
 // Preview clips are not shipped: put three mp4 files at public/klip/ornek/01.mp4 ... 03.mp4, or use studio.createMontage in the library.
+import { buildCubesScript } from '@ro/pipeline/formats/kup-sayma';
+import { KupSayma, cubesTimeline } from './formats/kup-sayma/KupSayma';
+
+import { AnlatiDraft, anlatiToScript } from '@ro/pipeline/formats/anlati';
+import { Anlati, narrationTimeline } from './formats/anlati/Anlati';
+import narrationSample from '../samples/anlati-01.json';
+
+import { CiftAnlatiDraft, ciftAnlatiToScript } from '@ro/pipeline/formats/cift-anlati';
+import { CiftAnlati, pairTimeline } from './formats/cift-anlati/CiftAnlati';
+import pairSample from '../samples/cift-anlati-01.json';
+
+const PAIR_ORNEK = ciftAnlatiToScript(CiftAnlatiDraft.parse(pairSample.draft), 'en');
+const NARRATION_ORNEK = anlatiToScript(AnlatiDraft.parse(narrationSample.draft));
+const CUBES_ORNEK = buildCubesScript([[4, 3, 2, 1], [3, 3, 1, 1], [2, 1, 1, 0], [1, 1, 0, 0]], 'en');
 const MONTAGE_ORNEK = montageToScript(MontageDraft.parse(montageSample.draft), [1, 2, 3].map((i) => ({ src: `klip/ornek/0${i}.mp4`, durationSec: 8 })));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
@@ -211,6 +225,48 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: montageTimeline(p).total, props: p };
+      }}
+    />
+    {/* "How many cubes?" (3D): input is a Script made by code (puzzle: 'cubes') */}
+    <Composition
+      id="KupSayma"
+      component={KupSayma}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={cubesTimeline(CUBES_ORNEK).total}
+      defaultProps={CUBES_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: cubesTimeline(p).total, props: p };
+      }}
+    />
+    {/* Narration: one drawn scene per sentence; input is a Script (voiced or not) */}
+    <Composition
+      id="Anlati"
+      component={Anlati}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={narrationTimeline(NARRATION_ORNEK).total}
+      defaultProps={NARRATION_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: narrationTimeline(p).total, props: p };
+      }}
+    />
+    {/* Couple dialog: two drawn characters, one line per scene */}
+    <Composition
+      id="CiftAnlati"
+      component={CiftAnlati}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={pairTimeline(PAIR_ORNEK).total}
+      defaultProps={PAIR_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: pairTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />

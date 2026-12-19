@@ -1,8 +1,8 @@
-// One-command demo, no API key or database: npm run demo [-- story|myth|countdown|liar|chat|steps|expectation|quiz]
+// One-command demo, no API key or database: npm run demo [-- story|myth|countdown|liar|chat|steps|expectation|quiz|cubes|narration|pair]
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { FORMATS } from './demo-formats.mjs';
 
-const FORMATS = { story: 'PsyStory', myth: 'PsyMyth', countdown: 'GeriSayim', liar: 'KimYalan', chat: 'Mesajlasma', steps: 'AdimAdim', expectation: 'BeklentiGercek', quiz: 'Yarisma' };
 const name = process.argv[2] ?? 'story';
 if (!Object.hasOwn(FORMATS, name)) {
   console.error(`Unknown format "${name}". Choose one of: ${Object.keys(FORMATS).join(', ')}`);

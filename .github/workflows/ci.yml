@@ -55,6 +55,9 @@ jobs:
       - name: Testler
         run: npm test
 
+      - name: Every format's sample draws (one still each)
+        run: npm run check:samples
+
       - name: Library smoke test (pack, install in an empty project, make a video)
         run: npm run smoke:library
 

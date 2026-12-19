@@ -25,10 +25,12 @@ export interface KarakterProps {
   blink?: number;
   /** Baş eğimi (derece). */
   tilt?: number;
+  /** Konuşurken ağız açıklığı 0-1; verilirse ifadenin ağzı yerine açılıp kapanan ağız çizilir. */
+  agiz?: number;
   style?: React.CSSProperties;
 }
 
-export const Karakter: React.FC<KarakterProps> = ({ kim, ifade, blink = 0, tilt = 0, style }) => {
+export const Karakter: React.FC<KarakterProps> = ({ kim, ifade, blink = 0, tilt = 0, agiz, style }) => {
   const c = LOOK[kim];
   return (
     <svg viewBox="0 0 400 480" style={style}>
@@ -78,7 +80,7 @@ export const Karakter: React.FC<KarakterProps> = ({ kim, ifade, blink = 0, tilt 
         ) : (
           <path d="M104 178 C94 100 150 62 206 64 C266 62 314 104 298 178 C290 148 272 132 248 128 C230 112 200 108 178 120 C150 122 118 140 104 178 Z" fill={c.hair} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
         )}
-        <Yuz ifade={ifade} blink={blink} />
+        <Yuz ifade={ifade} blink={blink} agiz={agiz} />
       </g>
     </svg>
   );
@@ -89,12 +91,12 @@ export const Karakter: React.FC<KarakterProps> = ({ kim, ifade, blink = 0, tilt 
 const L = { x: 160, y: 210 };
 const R = { x: 240, y: 210 };
 
-const Yuz: React.FC<{ ifade: Ifade; blink: number }> = ({ ifade, blink }) => (
+const Yuz: React.FC<{ ifade: Ifade; blink: number; agiz?: number }> = ({ ifade, blink, agiz }) => (
   <g stroke={INK} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" fill="none">
     <Kaslar ifade={ifade} />
     <Gozler ifade={ifade} blink={blink} />
     <Allik ifade={ifade} />
-    <Agiz ifade={ifade} />
+    {agiz === undefined ? <Agiz ifade={ifade} /> : <KonusanAgiz ifade={ifade} open={agiz} />}
   </g>
 );
 
@@ -155,6 +157,13 @@ const Allik: React.FC<{ ifade: Ifade }> = ({ ifade }) => {
       <ellipse cx={262} cy={252} rx={20} ry={11} />
     </g>
   );
+};
+
+/** Konuşan ağız: kapalıyken ifadenin kendi ağzı; açıldıkça iç koyu bir oval büyür (sinirli/şaşkın biraz daha geniş). */
+const KonusanAgiz: React.FC<{ ifade: Ifade; open: number }> = ({ ifade, open }) => {
+  if (open < 0.08) return <Agiz ifade={ifade} />;
+  const rx = ifade === 'saskin' ? 14 : ifade === 'sinirli' ? 20 : 17;
+  return <ellipse cx={200} cy={274} rx={rx} ry={4 + open * 15} fill={INK} />;
 };
 
 const Agiz: React.FC<{ ifade: Ifade }> = ({ ifade }) => {

@@ -1,14 +1,21 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
 import { chatterboxDoctor, chatterboxPython, ffmpeg, setupChatterbox, WHISPER_DIR, type Check } from '@ro/tts';
+import { readFileSync } from 'node:fs';
+import { initProject } from './init.js';
+import { recordingPlan } from './recording.js';
 import { useHome } from './index.js';
 
 const HELP = `social-inter-box
 
+  social-inter-box init [folder]                   set up a new project: example script, key list, ignore rules
+      --language tr|en                             language of the example (default en)
   social-inter-box doctor                          check this computer
   social-inter-box voice setup chatterbox          set up your own cloned voice (local, free, needs a GPU for speed)
       --reference voice.wav                        10-20 s of your own clean speech
       --cpu                                        install the CPU build even if a GPU exists
+  social-inter-box voice lines script.json         list the lines to record for your own voice, and the file names
+      --voice-id me                                recordings folder name (default: default)
   Options for all commands:  --home <folder>       work folder (default ./.social-inter-box)
 `;
 
@@ -52,11 +59,28 @@ export async function main(args: string[]): Promise<number> {
     console.log(HELP);
     return 0;
   }
+  if (cmd[0] === 'init') {
+    const dir = cmd[1] ?? '.';
+    const r = initProject(dir, { language: flag(args, '--language') === 'tr' ? 'tr' : 'en' });
+    for (const f of r.created) console.log(`  created ${f}`);
+    for (const f of r.skipped) console.log(`  kept    ${f} (already there)`);
+    console.log(`\nNext:\n  ${dir === '.' ? '' : `cd ${dir}\n  `}npm install social-inter-box\n  node make-video.mjs\nCheck this computer any time with: npx social-inter-box doctor`);
+    return 0;
+  }
   useHome(home);
   if (cmd[0] === 'doctor') return doctor();
   if (cmd[0] === 'voice' && cmd[1] === 'setup' && cmd[2] === 'chatterbox') {
     await setupChatterbox({ log: (m) => console.log(m), reference: flag(args, '--reference'), cpu: args.includes('--cpu') });
     show('Check', await chatterboxDoctor());
+    return 0;
+  }
+  if (cmd[0] === 'voice' && cmd[1] === 'lines') {
+    if (!cmd[2]) throw new Error('Give the script file: social-inter-box voice lines script.json');
+    const plan = recordingPlan(JSON.parse(readFileSync(cmd[2], 'utf8')), { voiceId: flag(args, '--voice-id') });
+    const todo = plan.lines.filter((l) => !l.done);
+    console.log(`Folder: ${plan.dir}\nRecord each line as a PCM WAV file with the name shown (10-20 s, quiet room, same distance from the microphone).\n`);
+    for (const l of plan.lines) console.log(`  ${l.done ? '✓' : '○'} ${l.file}  ${l.text}`);
+    console.log(todo.length ? `\n${todo.length} of ${plan.lines.length} still to record (also saved in to-record.txt).` : '\nEverything is recorded.');
     return 0;
   }
   console.error(`Unknown command: ${cmd.join(' ')}\n${HELP}`);
