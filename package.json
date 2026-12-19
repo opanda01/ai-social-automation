@@ -42,7 +42,8 @@
     "account": "npm run hesap --",
     "new-format": "node scripts/new-format.mjs",
     "build:sdk": "node scripts/build-sdk.mjs",
-    "smoke:library": "node scripts/smoke-library.mjs"
+    "smoke:library": "node scripts/smoke-library.mjs",
+    "check:samples": "node scripts/check-samples.mjs"
   },
   "devDependencies": {
     "@types/node": "^25.9.12",

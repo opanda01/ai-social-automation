@@ -57,6 +57,21 @@ if (!v.publishable || v.issues.length) throw new Error('unexpected: ' + JSON.str
   run(process.execPath, ['make.mjs'], app);
   const size = statSync(join(app, 'video.mp4')).size;
   if (size < 100_000) throw new Error(`video too small: ${size} bytes`);
+  // 2b) `init` writes a project whose own example script works, and the 3D puzzle renders from the packed templates
+  const cli = join(app, 'node_modules', 'social-inter-box', 'dist', 'cli.js');
+  run(process.execPath, [cli, 'init', '.'], app);
+  run(process.execPath, ['make-video.mjs'], app);
+  if (statSync(join(app, 'video.mp4')).size < 100_000) throw new Error('the init example made no video');
+  writeFileSync(
+    join(app, 'cubes.mjs'),
+    `import { createVideo } from 'social-inter-box';
+const v = await createVideo({ puzzle: 'cubes', language: 'en', seed: 4, out: 'cubes.mp4' });
+if (!v.publishable || v.issues.length) throw new Error('unexpected: ' + JSON.stringify(v.issues));
+`,
+  );
+  run(process.execPath, ['cubes.mjs'], app);
+  if (statSync(join(app, 'cubes.mp4')).size < 100_000) throw new Error('the cubes video is too small');
+  console.log('init + cubes ok');
   // 3) a background picture: a fake image generator (a tiny PNG made on the spot), budget-counted and cached
   writeFileSync(
     join(app, 'bg.mjs'),
