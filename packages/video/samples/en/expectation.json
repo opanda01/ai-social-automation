@@ -1,0 +1,94 @@
+{
+  "lang": "en",
+  "formatId": "beklenti-gercek",
+  "title": "Learning to cook",
+  "hookType": "contrast",
+  "hookText": "Learning to cook.",
+  "singleIdea": "Learning to cook is more of an adventure than the recipe promises.",
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "bg-hook",
+      "startSec": 0,
+      "durationSec": 1.2,
+      "voiceover": "Learning to cook.",
+      "aiGenerated": false,
+      "onScreenText": "LEARNING TO COOK",
+      "props": {}
+    },
+    {
+      "id": "pair1",
+      "component": "bg-pair",
+      "startSec": 1.2,
+      "durationSec": 5.2,
+      "voiceover": "Expectation: a restaurant dinner. Reality: the pasta is a single sticky lump.",
+      "aiGenerated": false,
+      "props": {
+        "heading": "The pasta",
+        "expectation": {
+          "emoji": "🍝",
+          "text": "A restaurant dinner"
+        },
+        "reality": {
+          "emoji": "🥴",
+          "text": "One sticky lump"
+        }
+      }
+    },
+    {
+      "id": "pair2",
+      "component": "bg-pair",
+      "startSec": 6.4,
+      "durationSec": 5.5,
+      "voiceover": "Expectation: I follow the recipe exactly. Reality: I skipped three steps and guessed the rest.",
+      "aiGenerated": false,
+      "props": {
+        "heading": "The recipe",
+        "expectation": {
+          "emoji": "📖",
+          "text": "Follow it exactly"
+        },
+        "reality": {
+          "emoji": "🙈",
+          "text": "Skipped three steps"
+        }
+      }
+    },
+    {
+      "id": "pair3",
+      "component": "bg-pair",
+      "startSec": 11.9,
+      "durationSec": 5.2,
+      "voiceover": "Expectation: a calm, clean kitchen. Reality: every pan I own is in the sink.",
+      "aiGenerated": false,
+      "props": {
+        "heading": "The kitchen",
+        "expectation": {
+          "emoji": "✨",
+          "text": "Calm and clean"
+        },
+        "reality": {
+          "emoji": "🍳",
+          "text": "Every pan in the sink"
+        }
+      }
+    },
+    {
+      "id": "punch",
+      "component": "bg-punch",
+      "startSec": 17.1,
+      "durationSec": 4,
+      "voiceover": "Still, I ate all of it, and it was good.",
+      "aiGenerated": false,
+      "onScreenText": "STILL ATE IT ALL",
+      "props": {}
+    }
+  ],
+  "closing": "Still, I ate all of it, and it was good.",
+  "claims": [],
+  "caption": "Which one sounds like you?\nVoice made with AI.",
+  "hashtags": [
+    "#cooking",
+    "#relatable"
+  ]
+}

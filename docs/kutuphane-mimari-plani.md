@@ -217,6 +217,7 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - [x] `ROOT`/`VIDEO_PUBLIC`: kütüphane yolunda kalan tek kullanım `own-voice` kayıt klasörüydü; `configurePaths` sonrası `<home>/recordings` oluyor (testle sabitlendi). Kalan `ROOT` kullanımları yalnızca otomasyon uygulaması ve komut satırı araçlarında.
 - [x] `registerFormat(id, { composition, music })`: var olan şablona yeni id ve müzik (şablonlar önceden derlendiği için yeni görünüm eklemez; yeni görünüm Aşama 6'da pakete girer). Yerleşik id'ler değiştirilemez.
 - [x] **Aşama 6, `adim-adim` (Step by step):** niş içeriği ayıklanıp genel yazıldı (İngilizce alan adları, TR/EN etiketler, 14 genel çizim, `drawing` seçeneği), kurallar `adimIssues`, örnek `samples/adim-adim-01.json`, `npm run demo -- steps`. Kare kare render ile doğrulandı; arka plan resmiyle (backdrop) denenmedi.
+- [x] **Aşama 6, `beklenti-gercek` (Expectation vs reality):** genel yazıldı (İngilizce alan adları `heading/expectation/reality`, TR/EN etiketler), kurallar `beklentiIssues`, örnek `samples/beklenti-gercek-01.json`, `npm run demo -- expectation`. Kare kare doğrulandı. Emoji kullandığı için Linux'ta emoji fontu gerekir (belgede yazılı).
 - [ ] `registerLLM` SDK'dan dışa açılmadı: kütüphanede senaryo üreten bir işlev yok, kullanılacağı yer olmadan açık API olmasın (paketlerde var: `@ro/llm`).
 - [x] `createStudio({ voice, voiceId, pronunciations })` varsayılanı; videodaki kendi `voice` değeri (veya `'none'`) önceliklidir.
 

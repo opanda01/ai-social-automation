@@ -1,0 +1,17 @@
+{
+  "draft": {
+    "title": "Learning to cook",
+    "hookType": "contrast",
+    "singleIdea": "Learning to cook is more of an adventure than the recipe promises.",
+    "scenes": [
+      { "component": "bg-hook", "id": "hook", "voiceover": "Learning to cook.", "onScreenText": "LEARNING TO COOK" },
+      { "component": "bg-pair", "id": "pair1", "voiceover": "Expectation: a restaurant dinner. Reality: the pasta is a single sticky lump.", "heading": "The pasta", "expectation": { "emoji": "🍝", "text": "A restaurant dinner" }, "reality": { "emoji": "🥴", "text": "One sticky lump" } },
+      { "component": "bg-pair", "id": "pair2", "voiceover": "Expectation: I follow the recipe exactly. Reality: I skipped three steps and guessed the rest.", "heading": "The recipe", "expectation": { "emoji": "📖", "text": "Follow it exactly" }, "reality": { "emoji": "🙈", "text": "Skipped three steps" } },
+      { "component": "bg-pair", "id": "pair3", "voiceover": "Expectation: a calm, clean kitchen. Reality: every pan I own is in the sink.", "heading": "The kitchen", "expectation": { "emoji": "✨", "text": "Calm and clean" }, "reality": { "emoji": "🍳", "text": "Every pan in the sink" } },
+      { "component": "bg-punch", "id": "punch", "voiceover": "Still, I ate all of it, and it was good.", "onScreenText": "STILL ATE IT ALL" }
+    ],
+    "closing": "Still, I ate all of it, and it was good.",
+    "caption": "Which one sounds like you?\nVoice made with AI.",
+    "hashtags": ["#cooking", "#relatable"]
+  }
+}

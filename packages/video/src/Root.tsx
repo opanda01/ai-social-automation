@@ -21,6 +21,11 @@ import { AdimAdim, stepsTimeline } from './formats/adim-adim/AdimAdim';
 import stepsSample from '../samples/adim-adim-01.json';
 
 const STEPS_ORNEK = adimToScript(AdimDraft.parse(stepsSample.draft));
+import { BeklentiDraft, beklentiToScript } from '@ro/pipeline/formats/beklenti-gercek';
+import { BeklentiGercek, beklentiTimeline } from './formats/beklenti-gercek/BeklentiGercek';
+import expectationSample from '../samples/beklenti-gercek-01.json';
+
+const EXPECTATION_ORNEK = beklentiToScript(BeklentiDraft.parse(expectationSample.draft));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -153,6 +158,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: stepsTimeline(p).total, props: p };
+      }}
+    />
+    {/* Expectation vs reality: input is a Script (voiced or not) */}
+    <Composition
+      id="BeklentiGercek"
+      component={BeklentiGercek}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={beklentiTimeline(EXPECTATION_ORNEK).total}
+      defaultProps={EXPECTATION_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: beklentiTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />
