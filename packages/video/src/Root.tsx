@@ -26,6 +26,11 @@ import { BeklentiGercek, beklentiTimeline } from './formats/beklenti-gercek/Bekl
 import expectationSample from '../samples/beklenti-gercek-01.json';
 
 const EXPECTATION_ORNEK = beklentiToScript(BeklentiDraft.parse(expectationSample.draft));
+import { DAMGA_ID, YarismaDraft, yarismaToScript } from '@ro/pipeline/formats/yarisma';
+import { Yarisma, quizTimeline } from './formats/yarisma/Yarisma';
+import quizSample from '../samples/yarisma-01.json';
+
+const QUIZ_ORNEK = yarismaToScript(YarismaDraft.parse(quizSample.draft), DAMGA_ID);
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -172,6 +177,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: beklentiTimeline(p).total, props: p };
+      }}
+    />
+    {/* Quiz (stamp round and true/false): input is a Script (voiced or not) */}
+    <Composition
+      id="Yarisma"
+      component={Yarisma}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={quizTimeline(QUIZ_ORNEK).total}
+      defaultProps={QUIZ_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: quizTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />

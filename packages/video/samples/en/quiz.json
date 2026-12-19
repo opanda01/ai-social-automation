@@ -1,0 +1,167 @@
+{
+  "lang": "en",
+  "formatId": "damga-turu",
+  "title": "Science quiz",
+  "hookType": "challenge",
+  "hookText": "Three quick science questions.",
+  "singleIdea": "Which planet is closest to the Sun? Mercury · Which is the largest ocean on Earth? Pacific · What do plants take in to make food? Carbon dioxide",
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "quiz-hook",
+      "startSec": 0,
+      "durationSec": 2,
+      "minDurationSec": 2,
+      "voiceover": "Three quick science questions.",
+      "onScreenText": "Science quiz",
+      "props": {
+        "topic": "Science quiz",
+        "questions": [
+          {
+            "question": "Which planet is closest to the Sun?",
+            "options": [
+              "Venus",
+              "Mercury",
+              "Mars"
+            ],
+            "correct": 1,
+            "explanation": "Mercury orbits closest to the Sun.",
+            "sourceName": "NASA",
+            "sourceUrl": "https://science.nasa.gov/"
+          },
+          {
+            "question": "Which is the largest ocean on Earth?",
+            "options": [
+              "Pacific",
+              "Atlantic",
+              "Indian"
+            ],
+            "correct": 0,
+            "explanation": "The Pacific is larger than all land combined.",
+            "sourceName": "NOAA",
+            "sourceUrl": "https://oceanservice.noaa.gov/"
+          },
+          {
+            "question": "What do plants take in to make food?",
+            "options": [
+              "Oxygen",
+              "Nitrogen",
+              "Carbon dioxide"
+            ],
+            "correct": 2,
+            "explanation": "Plants take in carbon dioxide and release oxygen.",
+            "sourceName": "Britannica",
+            "sourceUrl": "https://www.britannica.com/science/photosynthesis"
+          }
+        ]
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q1-count",
+      "component": "quiz-count",
+      "startSec": 2,
+      "durationSec": 3,
+      "minDurationSec": 3,
+      "voiceover": "Which planet is closest to the Sun?",
+      "props": {
+        "round": 0
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q1-answer",
+      "component": "quiz-answer",
+      "startSec": 5,
+      "durationSec": 3.2,
+      "minDurationSec": 3.2,
+      "voiceover": "Mercury orbits closest to the Sun.",
+      "props": {
+        "round": 0
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q2-count",
+      "component": "quiz-count",
+      "startSec": 8.2,
+      "durationSec": 5,
+      "minDurationSec": 5,
+      "voiceover": "Which is the largest ocean on Earth?",
+      "props": {
+        "round": 1
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q2-answer",
+      "component": "quiz-answer",
+      "startSec": 13.2,
+      "durationSec": 3.2,
+      "minDurationSec": 3.2,
+      "voiceover": "The Pacific is larger than all land combined.",
+      "props": {
+        "round": 1
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q3-count",
+      "component": "quiz-count",
+      "startSec": 16.4,
+      "durationSec": 6,
+      "minDurationSec": 6,
+      "voiceover": "What do plants take in to make food?",
+      "props": {
+        "round": 2
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "q3-answer",
+      "component": "quiz-answer",
+      "startSec": 22.4,
+      "durationSec": 3.2,
+      "minDurationSec": 3.2,
+      "voiceover": "Plants take in carbon dioxide and release oxygen.",
+      "props": {
+        "round": 2
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "close",
+      "component": "quiz-close",
+      "startSec": 25.6,
+      "durationSec": 2.8,
+      "minDurationSec": 2.8,
+      "voiceover": "How many stamps?",
+      "onScreenText": "How many stamps?",
+      "props": {},
+      "aiGenerated": false
+    }
+  ],
+  "closing": "How many stamps?",
+  "claims": [
+    {
+      "text": "Which planet is closest to the Sun? → Mercury",
+      "sourceUrl": "https://science.nasa.gov/",
+      "sourceTitle": "NASA"
+    },
+    {
+      "text": "Which is the largest ocean on Earth? → Pacific",
+      "sourceUrl": "https://oceanservice.noaa.gov/",
+      "sourceTitle": "NOAA"
+    },
+    {
+      "text": "What do plants take in to make food? → Carbon dioxide",
+      "sourceUrl": "https://www.britannica.com/science/photosynthesis",
+      "sourceTitle": "Britannica"
+    }
+  ],
+  "caption": "How many did you get?\nVoice made with AI.\n\nSources: NASA, NOAA, Britannica.",
+  "hashtags": [
+    "#quiz",
+    "#science"
+  ]
+}
