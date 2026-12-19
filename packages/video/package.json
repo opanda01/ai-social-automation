@@ -14,18 +14,18 @@
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
-    "@remotion/cli": "4.0.548",
-    "@remotion/google-fonts": "4.0.548",
-    "@remotion/three": "4.0.548",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/three": "4.0.550",
     "@ro/pipeline": "*",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
-    "remotion": "4.0.548",
+    "remotion": "4.0.550",
     "three": "0.187.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@types/react": "~19.3.3",
+    "@types/react": "~19.3.4",
     "@types/three": "^0.187.0"
   }
 }
