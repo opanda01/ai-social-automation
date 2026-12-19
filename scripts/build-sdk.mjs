@@ -63,12 +63,16 @@ for (const dir of readdirSync(join(root, 'packages'))) {
   try { pj = read(`packages/${dir}/package.json`); } catch { continue; }
   for (const [n, v] of Object.entries({ ...pj.dependencies })) if (!n.startsWith('@ro/') && !wanted.has(n)) wanted.set(n, v);
 }
+// Loaded only when a feature needs it (dynamic import): users who do not use it never install it
+const OPTIONAL = new Set(['@anthropic-ai/sdk']);
 const dependencies = {};
+const peerDependencies = {};
 for (const n of [...externals].sort()) {
   const v = wanted.get(n);
   if (!v) throw new Error(`The bundle imports "${n}" but no workspace package declares it`);
-  dependencies[n] = v;
+  (OPTIONAL.has(n) ? peerDependencies : dependencies)[n] = v;
 }
+const peerDependenciesMeta = Object.fromEntries(Object.keys(peerDependencies).map((n) => [n, { optional: true }]));
 writeFileSync(
   join(out, 'package.json'),
   `${JSON.stringify(
@@ -86,6 +90,7 @@ writeFileSync(
       engines: { node: '>=22' },
       repository: { type: 'git', url: 'git+https://github.com/opanda01/ai-social-automation.git' },
       dependencies,
+      ...(Object.keys(peerDependencies).length ? { peerDependencies, peerDependenciesMeta } : {}),
     },
     null,
     2,

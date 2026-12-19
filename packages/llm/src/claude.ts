@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { toClaudeSchema } from './schema.js';
 import { LLMRefusalError, LLMSchemaError, type LLMProvider, type LLMRequest, type LLMResult, type Tier } from './provider.js';
@@ -9,12 +9,25 @@ const MODELS: Record<Tier, { id: string; inUsdPerM: number; outUsdPerM: number }
 };
 
 export class ClaudeProvider implements LLMProvider {
-  private client = new Anthropic(); // ANTHROPIC_API_KEY ortamdan okunur
+  private client: Anthropic | undefined;
+
+  /** Loaded on first use: the package is optional, so users of other providers never need it. ANTHROPIC_API_KEY comes from the environment. */
+  private async load(): Promise<Anthropic> {
+    if (this.client) return this.client;
+    let mod: typeof import('@anthropic-ai/sdk');
+    try {
+      mod = await import('@anthropic-ai/sdk');
+    } catch {
+      throw new Error('The Claude provider needs the package "@anthropic-ai/sdk". Install it with: npm install @anthropic-ai/sdk');
+    }
+    return (this.client = new mod.default());
+  }
 
   async generate<T>(req: LLMRequest<T>): Promise<LLMResult<T>> {
     const model = MODELS[req.tier];
 
-    const response = await this.client.beta.messages.create({
+    const client = await this.load();
+    const response = await client.beta.messages.create({
       model: model.id,
       max_tokens: req.maxTokens ?? 16000,
       system: req.system,
