@@ -29,6 +29,24 @@ console.log(video.path, video.publishable);
 | `seed`, `theme` | repeatable puzzle, color theme |
 | `voice`, `voiceId` | voice provider; silent by default |
 
+## A video from your own clips
+
+```js
+import { createMontage } from '@ro/sdk';   // or studio.createMontage(...)
+
+await createMontage({
+  clips: ['a.mp4', 'b.mp4', 'c.mp4'],            // 3-4 files (mp4, mov, webm), in order
+  hook: 'One day, on this terrace.',             // up to 6 words, over the first clip
+  texts: ['From the same table,', 'to the same view.'],  // short texts over the middle clips
+  closing: 'Who would you bring?',
+  out: 'montage.mp4',
+});
+```
+No speech: the clips keep their own sound, our music plays under it, and clips join with half-second crossfades. At most 10 s of each clip is used with 3 clips, 8 s with 4, so the video stays under 32 s.
+Wide (16:9) clips are shown in the middle over a blurred copy of themselves. Say `aiGenerated: true` when an AI model made the clips: the result then carries the AI flag.
+Clips are copied once into `<home>` (the template can only play files from its own folder). Nothing is bought, so the budget does not count a montage.
+Works well with `studio.createClip` (a picture becomes a short clip) for the clips.
+
 ## Settings for every video
 
 ```js

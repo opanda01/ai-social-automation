@@ -28,6 +28,10 @@
       "types": "./src/formats/yarisma.ts",
       "default": "./dist/formats/yarisma.js"
     },
+    "./formats/klip-montaj": {
+      "types": "./src/formats/klip-montaj.ts",
+      "default": "./dist/formats/klip-montaj.js"
+    },
     "./formats/mesajlasma": {
       "types": "./src/formats/mesajlasma.ts",
       "default": "./dist/formats/mesajlasma.js"

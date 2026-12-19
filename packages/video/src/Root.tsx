@@ -31,6 +31,12 @@ import { Yarisma, quizTimeline } from './formats/yarisma/Yarisma';
 import quizSample from '../samples/yarisma-01.json';
 
 const QUIZ_ORNEK = yarismaToScript(YarismaDraft.parse(quizSample.draft), DAMGA_ID);
+import { MontageDraft, montageToScript } from '@ro/pipeline/formats/klip-montaj';
+import { KlipMontaj, montageTimeline } from './formats/klip-montaj/KlipMontaj';
+import montageSample from '../samples/klip-montaj-01.json';
+
+// Preview clips are not shipped: put three mp4 files at public/klip/ornek/01.mp4 ... 03.mp4, or use studio.createMontage in the library.
+const MONTAGE_ORNEK = montageToScript(MontageDraft.parse(montageSample.draft), [1, 2, 3].map((i) => ({ src: `klip/ornek/0${i}.mp4`, durationSec: 8 })));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -191,6 +197,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: quizTimeline(p).total, props: p };
+      }}
+    />
+    {/* Clip montage: the clips are files in public/ (the library copies yours there) */}
+    <Composition
+      id="KlipMontaj"
+      component={KlipMontaj}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={montageTimeline(MONTAGE_ORNEK).total}
+      defaultProps={MONTAGE_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: montageTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />

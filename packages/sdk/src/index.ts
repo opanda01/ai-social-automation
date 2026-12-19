@@ -16,6 +16,8 @@ import { OpenverseImages, type ClipResult, type ImageProvider, type ImageResult,
 import { Budget, FileLedger, type BudgetOptions } from './budget.js';
 import { resolveBackground, type BackgroundSpec } from './background.js';
 import { makeClip, type ClipSpec } from './clip.js';
+import { buildMontageScript, type MontageSpec } from './montage.js';
+export { parseClipInfo, type ClipInfo, type MontageSpec } from './montage.js';
 export type { ClipSpec } from './clip.js';
 
 export { registerProvider as registerVoice, ChatterboxProvider, GeminiDuoProvider, GeminiTtsProvider, mouthCurve, GoogleProvider, bestOfN, chatterboxDoctor, setupChatterbox, voiceRouter, whisperJudge, type ChatterboxOptions, type Check, type GeminiDuoOptions, type MouthOptions, type GeminiTtsOptions, type GoogleOptions, type Judge, type SetupOptions, type SynthContext, type SynthResult, type TtsProvider } from '@ro/tts';
@@ -198,6 +200,17 @@ async function makeVideo(o: CreateVideoOptions, budget?: Budget, images: ImageSo
   return { path: out, script, publishable: script.voice!.publishable && !issues.length && (background?.publishable ?? true), issues, ...(background ? { background } : {}), credits, aiGenerated };
 }
 
+async function makeMontage(o: MontageSpec & { out: string; home?: string; onProgress?: (progress: number) => void }, home?: string): Promise<CreatedVideo> {
+  prepareRuntime(o.home ?? home);
+  const script = await buildMontageScript(o, VIDEO_PUBLIC);
+  return makeVideo({ script, out: o.out, home: o.home ?? home, ...(o.onProgress ? { onProgress: o.onProgress } : {}) });
+}
+
+/** A video from 3-4 clips of your own: hook, short texts, closing card, crossfades, our music under the clips' own sound. */
+export function createMontage(o: MontageSpec & { out: string; home?: string; onProgress?: (progress: number) => void }): Promise<CreatedVideo> {
+  return makeMontage(o);
+}
+
 /** One video from the options (no spending limits; use createStudio for those). */
 export function createVideo(o: CreateVideoOptions): Promise<CreatedVideo> {
   return makeVideo(o);
@@ -229,6 +242,8 @@ export interface Studio {
   createVideo(o: CreateVideoOptions): Promise<CreatedVideo>;
   /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
   createClip(o: ClipSpec): Promise<ClipResult>;
+  /** A video from 3-4 clips of your own (no speech): hook, short texts, closing card, crossfades. Not counted by the budget (nothing is bought). */
+  createMontage(o: MontageSpec & { out: string; home?: string; onProgress?: (progress: number) => void }): Promise<CreatedVideo>;
   /** Present when `budget` was given: ask `budget.ledger.total(...)` what was spent. */
   budget?: Budget;
 }
@@ -253,6 +268,7 @@ export function createStudio(opts: StudioOptions = {}): Studio {
         budget,
         opts.images,
       ),
+    createMontage: (o) => makeMontage(o, opts.home),
     createClip: (o) => {
       prepareRuntime(opts.home);
       return makeClip(o, { cacheDir: join(CACHE, 'clips'), budget: budget ?? new Budget({ ledger: new FileLedger(() => join(CACHE, 'usage.json')) }), ...(opts.clips ? { provider: opts.clips } : {}) });
