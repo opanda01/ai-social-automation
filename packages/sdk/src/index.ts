@@ -216,6 +216,11 @@ export interface StudioOptions {
   clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
+  /** Voice for every video that does not name its own (`voice: 'none'` in a video makes that one silent). */
+  voice?: string;
+  voiceId?: string;
+  /** Words to say differently in every video; a video's own `pronunciations` replaces this list. */
+  pronunciations?: Record<string, string>;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
   budget?: BudgetOptions;
 }
@@ -235,7 +240,19 @@ export interface Studio {
 export function createStudio(opts: StudioOptions = {}): Studio {
   const budget = opts.budget ? new Budget({ ...opts.budget, ledger: opts.budget.ledger ?? new FileLedger(() => join(CACHE, 'usage.json')) }) : undefined;
   return {
-    createVideo: (o) => makeVideo({ ...o, home: o.home ?? opts.home }, budget, opts.images),
+    createVideo: (o) =>
+      makeVideo(
+        {
+          ...o,
+          home: o.home ?? opts.home,
+          voice: o.voice ?? opts.voice,
+          // a voice id belongs to its voice: the studio's id is used only with the studio's voice
+          voiceId: o.voiceId ?? (o.voice === undefined ? opts.voiceId : undefined),
+          pronunciations: o.pronunciations ?? opts.pronunciations,
+        },
+        budget,
+        opts.images,
+      ),
     createClip: (o) => {
       prepareRuntime(opts.home);
       return makeClip(o, { cacheDir: join(CACHE, 'clips'), budget: budget ?? new Budget({ ledger: new FileLedger(() => join(CACHE, 'usage.json')) }), ...(opts.clips ? { provider: opts.clips } : {}) });

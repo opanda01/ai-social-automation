@@ -534,6 +534,11 @@ export interface StudioOptions {
   clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
+  /** Voice for every video that does not name its own (`voice: 'none'` in a video makes that one silent). */
+  voice?: string;
+  voiceId?: string;
+  /** Words to say differently in every video; a video's own `pronunciations` replaces this list. */
+  pronunciations?: Record<string, string>;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
   budget?: BudgetOptions;
 }

@@ -35,6 +35,15 @@ test('a unit limit stops a voice that has a free quota', async () => {
   await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'quota-test', out: 'never.mp4' }), UnitLimitError);
 });
 
+test("the studio's default voice is used unless a video names its own", async () => {
+  registerVoice('default-voice-test', () => ({ id: 'default-voice-test', voiceId: 'x', license: 'test', publishable: true, synthesize: async () => {} }));
+  const studio = createStudio({ voice: 'default-voice-test', budget: { unitLimits: { 'default-voice-test': 1 }, ledger: new MemoryLedger() } });
+  // no voice in the call: the studio's voice runs, so its limit stops it
+  await assert.rejects(studio.createVideo({ puzzle: 'liar', out: 'never.mp4' }), UnitLimitError);
+  // another voice named in the call wins (an unknown name proves the default was not used)
+  await assert.rejects(studio.createVideo({ puzzle: 'liar', voice: 'not-registered', out: 'never.mp4' }), /not-registered|Unknown|unknown/);
+});
+
 const quiet = (id: string, extra: Partial<TtsProvider> = {}): TtsProvider => ({ id, voiceId: 'x', license: 'test', publishable: true, synthesize: async () => {}, ...extra });
 
 test("a provider's own monthly limit applies even without a studio", async () => {

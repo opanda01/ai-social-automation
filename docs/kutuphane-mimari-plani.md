@@ -217,7 +217,7 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - [ ] `ROOT`/`VIDEO_PUBLIC` bağımlılıklarının kalanı (`own-voice` kayıt klasörü vb.).
 - [x] `registerFormat(id, { composition, music })`: var olan şablona yeni id ve müzik (şablonlar önceden derlendiği için yeni görünüm eklemez; yeni görünüm Aşama 6'da pakete girer). Yerleşik id'ler değiştirilemez.
 - [ ] `registerLLM` SDK'dan dışa açılmadı: kütüphanede senaryo üreten bir işlev yok, kullanılacağı yer olmadan açık API olmasın (paketlerde var: `@ro/llm`).
-- [ ] `createStudio({ voice })` varsayılanı.
+- [x] `createStudio({ voice, voiceId, pronunciations })` varsayılanı; videodaki kendi `voice` değeri (veya `'none'`) önceliklidir.
 
 ## Aşama 2 ilerlemesi (ses)
 - [x] `synthesize(text, out, speed, ctx)`: bağlam (konuşmacı, dil) ve isteğe bağlı sağlayıcı alanları `route`, `calls`, `monthlyUnitLimit`, `SynthResult.cached`.
