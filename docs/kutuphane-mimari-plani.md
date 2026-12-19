@@ -213,8 +213,11 @@ Test ilkesi bugünküyle aynı: her adım `npm run typecheck` + `npm test`, dı�
 - [x] `UsageLedger` (bellek, dosya), `Budget` (aylık USD tavanı, sağlayıcı başına birim sınırı, %80 uyarısı, saat dilimi) ve testleri.
 - [x] `createStudio({ home, budget })`: ücretli ses önce sorulur, başarılı olunca yazılır. Ses sağlayıcısı isteğe bağlı `estimateUsd(chars)` bildirir.
 - [x] Paketlenmiş sürümde doğrulandı (duman testi karakter sayısının yazıldığını denetliyor).
-- [ ] `ROOT`/`VIDEO_PUBLIC` bağımlılıklarının kalanı (`own-voice` kayıt klasörü vb.) ve `@anthropic-ai/sdk`'nın isteğe bağlı yapılması.
-- [ ] `registerLLM`, `registerFormat`; `registerVoice` ile birlikte `createStudio({ voice })` varsayılanı.
+- [x] `@anthropic-ai/sdk` isteğe bağlı: Claude sağlayıcısı onu ilk kullanımda yükler; yayın paketinde `peerDependenciesMeta.optional`; paketlenmiş duman testi onsuz geçiyor.
+- [x] `ROOT`/`VIDEO_PUBLIC`: kütüphane yolunda kalan tek kullanım `own-voice` kayıt klasörüydü; `configurePaths` sonrası `<home>/recordings` oluyor (testle sabitlendi). Kalan `ROOT` kullanımları yalnızca otomasyon uygulaması ve komut satırı araçlarında.
+- [x] `registerFormat(id, { composition, music })`: var olan şablona yeni id ve müzik (şablonlar önceden derlendiği için yeni görünüm eklemez; yeni görünüm Aşama 6'da pakete girer). Yerleşik id'ler değiştirilemez.
+- [ ] `registerLLM` SDK'dan dışa açılmadı: kütüphanede senaryo üreten bir işlev yok, kullanılacağı yer olmadan açık API olmasın (paketlerde var: `@ro/llm`).
+- [x] `createStudio({ voice, voiceId, pronunciations })` varsayılanı; videodaki kendi `voice` değeri (veya `'none'`) önceliklidir.
 
 ## Aşama 2 ilerlemesi (ses)
 - [x] `synthesize(text, out, speed, ctx)`: bağlam (konuşmacı, dil) ve isteğe bağlı sağlayıcı alanları `route`, `calls`, `monthlyUnitLimit`, `SynthResult.cached`.

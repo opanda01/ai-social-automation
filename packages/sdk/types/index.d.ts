@@ -255,6 +255,20 @@ export function bestOfN(provider: TtsProvider, options?: { n?: number; judge?: J
 /** Different characters, different voices. The scene's speaker picks the provider. */
 export function voiceRouter(options: { default: TtsProvider; speakers?: Record<string, TtsProvider> }): TtsProvider;
 
+/** An existing template (composition) with your own format id and music. */
+export interface FormatDefinition {
+  /** Template id, e.g. 'Mesajlasma'. */
+  composition: string;
+  /** Background music, relative to the template's public folder, e.g. 'sfx/cift-dongu.wav'. */
+  music: string;
+  code?: boolean;
+}
+/**
+ * Adds a format id that renders with an existing template. Templates are compiled ahead of time, so this cannot add a new look.
+ * Built-in ids cannot be replaced; registering your own id again replaces it.
+ */
+export function registerFormat(id: string, def: FormatDefinition): void;
+
 /** A validated video script. Format-specific fields are in `scenes` and `props`. */
 export interface Script {
   formatId: string;
@@ -520,6 +534,11 @@ export interface StudioOptions {
   clips?: VideoClipProvider;
   /** Work folder (see CreateVideoOptions.home). */
   home?: string;
+  /** Voice for every video that does not name its own (`voice: 'none'` in a video makes that one silent). */
+  voice?: string;
+  voiceId?: string;
+  /** Words to say differently in every video; a video's own `pronunciations` replaces this list. */
+  pronunciations?: Record<string, string>;
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
   budget?: BudgetOptions;
 }

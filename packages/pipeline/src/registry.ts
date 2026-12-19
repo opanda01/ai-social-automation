@@ -20,6 +20,20 @@ export const FORMATS: Readonly<Record<string, FormatDefinition>> = {
   mesajlasma: { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wav' },
 };
 
+/**
+ * Adds a format id that renders with an existing composition (same look, your own id and music).
+ * Templates are compiled ahead of time, so this cannot add a new look: that needs a new composition in packages/video.
+ * Replacing a built-in id is refused; registering the same id again replaces your earlier one.
+ */
+export function registerFormat(id: string, def: FormatDefinition): void {
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) throw new Error('The format id must be lowercase words joined by dashes, e.g. quote-card');
+  if (Object.hasOwn(FORMATS, id) && !custom.has(id)) throw new Error(`Format "${id}" is built in and cannot be replaced`);
+  if (!def.composition || !def.music) throw new Error('A format needs a composition and a music file');
+  custom.add(id);
+  (FORMATS as Record<string, FormatDefinition>)[id] = { ...def };
+}
+const custom = new Set<string>();
+
 export function formatDefinition(id: string): FormatDefinition {
   const def = Object.hasOwn(FORMATS, id) ? FORMATS[id] : undefined;
   if (!def) throw new Error(`Format "${id}" is not registered (packages/pipeline/src/registry.ts)`);

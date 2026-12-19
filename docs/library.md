@@ -29,6 +29,25 @@ console.log(video.path, video.publishable);
 | `seed`, `theme` | repeatable puzzle, color theme |
 | `voice`, `voiceId` | voice provider; silent by default |
 
+## Settings for every video
+
+```js
+const studio = createStudio({ voice: 'google', pronunciations: { Girocard: 'jirokart' }, budget: { monthlyUsd: 5 } });
+await studio.createVideo({ puzzle: 'liar', out: 'a.mp4' });                  // uses the voice above
+await studio.createVideo({ puzzle: 'liar', voice: 'none', out: 'b.mp4' });   // this one is silent
+```
+
+## Your own format id
+
+```js
+import { registerFormat } from '@ro/sdk';
+
+registerFormat('my-chat', { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wav' }); // existing template, your id and music
+```
+Templates are compiled ahead of time, so this reuses a built-in look; it cannot add a new one. Built-in ids cannot be replaced.
+
+Your own recordings (`voice: 'own-voice'`) are read from `<home>/recordings/<voiceId>/`.
+
 ## Your own TTS
 
 ```js
