@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { OwnVoiceProvider, recordingName } from './own-voice.js';
+import { ROOT, configurePaths } from './paths.js';
 import { providerFor, registerProvider } from './providers.js';
 
 test('own voice: lists all missing lines at once, then uses the recordings', async () => {
@@ -29,4 +30,15 @@ test('providers can be registered; unknown names are rejected', () => {
   assert.throws(() => providerFor('toString', null), /Unknown TTS provider/);
   registerProvider('test-voice', (voiceId) => ({ id: 'test-voice', voiceId: voiceId ?? 'a', license: '-', publishable: false, synthesize: async () => {} }));
   assert.equal(providerFor('test-voice', 'b').voiceId, 'b');
+});
+
+test('own voice: recordings live under the work folder the library was pointed at', () => {
+  const before = { root: ROOT, cache: join(ROOT, '.cache'), videoPublic: join(ROOT, 'packages', 'video', 'public') };
+  const home = join(tmpdir(), 'ro-home-test');
+  try {
+    configurePaths({ ...before, root: home });
+    assert.equal(new OwnVoiceProvider('me').dir, join(home, 'recordings', 'me'));
+  } finally {
+    configurePaths(before);
+  }
 });

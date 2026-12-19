@@ -46,6 +46,8 @@ registerFormat('my-chat', { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wa
 ```
 Templates are compiled ahead of time, so this reuses a built-in look; it cannot add a new one. Built-in ids cannot be replaced.
 
+Your own recordings (`voice: 'own-voice'`) are read from `<home>/recordings/<voiceId>/`.
+
 ## Your own TTS
 
 ```js
