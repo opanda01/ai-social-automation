@@ -36,6 +36,10 @@ import { KlipMontaj, montageTimeline } from './formats/klip-montaj/KlipMontaj';
 import montageSample from '../samples/klip-montaj-01.json';
 
 // Preview clips are not shipped: put three mp4 files at public/klip/ornek/01.mp4 ... 03.mp4, or use studio.createMontage in the library.
+import { buildCubesScript } from '@ro/pipeline/formats/kup-sayma';
+import { KupSayma, cubesTimeline } from './formats/kup-sayma/KupSayma';
+
+const CUBES_ORNEK = buildCubesScript([[4, 3, 2, 1], [3, 3, 1, 1], [2, 1, 1, 0], [1, 1, 0, 0]], 'en');
 const MONTAGE_ORNEK = montageToScript(MontageDraft.parse(montageSample.draft), [1, 2, 3].map((i) => ({ src: `klip/ornek/0${i}.mp4`, durationSec: 8 })));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
@@ -211,6 +215,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: montageTimeline(p).total, props: p };
+      }}
+    />
+    {/* "How many cubes?" (3D): input is a Script made by code (puzzle: 'cubes') */}
+    <Composition
+      id="KupSayma"
+      component={KupSayma}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={cubesTimeline(CUBES_ORNEK).total}
+      defaultProps={CUBES_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: cubesTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />

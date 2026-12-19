@@ -32,6 +32,10 @@
       "types": "./src/formats/klip-montaj.ts",
       "default": "./dist/formats/klip-montaj.js"
     },
+    "./formats/kup-sayma": {
+      "types": "./src/formats/kup-sayma.ts",
+      "default": "./dist/formats/kup-sayma.js"
+    },
     "./formats/mesajlasma": {
       "types": "./src/formats/mesajlasma.ts",
       "default": "./dist/formats/mesajlasma.js"

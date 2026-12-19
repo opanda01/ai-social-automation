@@ -1,0 +1,90 @@
+{
+  "formatId": "kup-sayma",
+  "lang": "en",
+  "title": "HOW MANY CUBES?",
+  "hookType": "challenge",
+  "hookText": "HOW MANY CUBES?",
+  "singleIdea": "24 cubes",
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "cubes-hook",
+      "startSec": 0,
+      "durationSec": 2.5,
+      "voiceover": "",
+      "props": {
+        "heights": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          [
+            3,
+            3,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "think",
+      "component": "cubes-think",
+      "startSec": 2.5,
+      "durationSec": 5.5,
+      "voiceover": "",
+      "props": {},
+      "aiGenerated": false
+    },
+    {
+      "id": "reveal",
+      "component": "cubes-reveal",
+      "startSec": 8,
+      "durationSec": 3,
+      "voiceover": "",
+      "props": {},
+      "aiGenerated": false
+    },
+    {
+      "id": "count",
+      "component": "cubes-count",
+      "startSec": 11,
+      "durationSec": 6,
+      "voiceover": "",
+      "props": {},
+      "aiGenerated": false
+    },
+    {
+      "id": "answer",
+      "component": "cubes-answer",
+      "startSec": 17,
+      "durationSec": 4,
+      "voiceover": "",
+      "props": {},
+      "aiGenerated": false
+    }
+  ],
+  "closing": "HOW MANY CUBES?",
+  "claims": [],
+  "caption": "Count the hidden ones too! Put your answer in the comments.\n\nMade by code; it has exactly one answer.",
+  "hashtags": [
+    "#puzzle",
+    "#cubes",
+    "#brainteaser"
+  ]
+}

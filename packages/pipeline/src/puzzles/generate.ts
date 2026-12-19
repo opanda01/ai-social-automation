@@ -1,6 +1,7 @@
 import type { Script } from '../script.js';
 import { buildGeriSayimScript } from '../formats/geri-sayim.js';
 import { buildKimYalanScript } from '../formats/kim-yalan.js';
+import { buildCubesScript, generateHeights, heightsHash } from '../formats/kup-sayma.js';
 import { generateLiar } from './liar.js';
 import { generateSequence, rng, type PuzzleLang } from './sequence-gen.js';
 import { generateFruit, generateMatch } from './visual-gen.js';
@@ -25,6 +26,11 @@ export function generatePuzzleScript(formatId: string, seed: number, seen: Reado
       // 3 ve 4 kişilik bulmacalar dönüşümlü (tohuma göre)
       const p = generateLiar(r, seed % 2 ? 4 : 3, seen, lang);
       return { script: buildKimYalanScript(p, r, lang), hashes: [p.hash] };
+    }
+    case 'kup-sayma': {
+      let heights = generateHeights(r);
+      for (let tries = 0; tries < 20 && seen.has(heightsHash(heights)); tries++) heights = generateHeights(r);
+      return { script: buildCubesScript(heights, lang), hashes: [heightsHash(heights)] };
     }
     default:
       throw new Error(`"${formatId}" kodla üretilen bir format değil`);
