@@ -46,6 +46,8 @@ export const SceneSchema = z.object({
   durationSec: z.number().positive(),
   /** Seslendirme metni. */
   voiceover: z.string(),
+  /** The scene never gets shorter than this when voiced (a countdown must keep its length). Default: none. */
+  minDurationSec: z.number().positive().optional(),
   /** Ekranda yazan kısa metin (altyazıdan ayrı, en çok ~7 kelime). */
   onScreenText: z.string().max(60).optional(),
   /** Sahneye özel veri (grafik değerleri, diyalog satırları vb.). */

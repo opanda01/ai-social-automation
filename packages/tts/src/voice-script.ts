@@ -20,6 +20,11 @@ const HOOK_MAX = 2.5;
 /** Tempo en fazla bu kadar artırılır; daha uzunsa metin kısaltılmalı (format kontrolü yakalar). */
 const MAX_TEMPO = 1.25;
 
+/** Length of a voiced scene: the voice plus a breath (at most 2.5 s for the hook), never less than the scene's own minimum. */
+export function sceneDuration(audioSec: number, isHook: boolean, minSec = 0): number {
+  return round(Math.max(minSec, Math.min(audioSec + (isHook ? HOOK_GAP : GAP), isHook ? HOOK_MAX : Infinity)));
+}
+
 /** Who speaks a scene: chat and quiz formats name the character in props. */
 export function speakerOf(sc: { props: Record<string, unknown> }): { speaker?: string } {
   const who = sc.props.who ?? sc.props.from;
@@ -151,7 +156,7 @@ export async function voiceScript(o: VoiceOptions): Promise<{ script: Script; sc
       const aligned = alignWords(display, heard, dur);
       const matched = aligned.filter((w) => w.matched).length;
       const startSec = round(cursor);
-      const durationSec = round(Math.min(dur + (isHook ? HOOK_GAP : GAP), isHook ? HOOK_MAX : Infinity));
+      const durationSec = sceneDuration(dur, isHook, sc.minDurationSec);
 
       scenes.push({
         ...sc,
