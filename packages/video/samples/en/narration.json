@@ -1,0 +1,219 @@
+{
+  "lang": "en",
+  "formatId": "anlati",
+  "title": "The notebook",
+  "hookType": "pov",
+  "hookText": "I kept a notebook.",
+  "singleIdea": "One line a day, written every night, becomes a whole story.",
+  "scenes": [
+    {
+      "id": "s1",
+      "component": "tell-scene",
+      "startSec": 0,
+      "durationSec": 1.6,
+      "voiceover": "I kept a notebook.",
+      "onScreenText": "One line a day",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "masa",
+              "y": 620
+            },
+            {
+              "t": "defter",
+              "x": 480,
+              "y": 560
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s2",
+      "component": "tell-scene",
+      "startSec": 1.6,
+      "durationSec": 4.5,
+      "voiceover": "Every night, by the same small lamp, I wrote one single line.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "masa",
+              "y": 620
+            },
+            {
+              "t": "kandil",
+              "x": 330,
+              "y": 520
+            },
+            {
+              "t": "defter",
+              "x": 560,
+              "y": 560
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s3",
+      "component": "tell-scene",
+      "startSec": 6.1,
+      "durationSec": 3.8,
+      "voiceover": "Some lines were happy. Some were only about the weather.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "gunes",
+              "x": 300,
+              "y": 180
+            },
+            {
+              "t": "bulut",
+              "x": 620,
+              "y": 200
+            },
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "agac",
+              "x": 480,
+              "y": 520
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s4",
+      "component": "tell-scene",
+      "startSec": 9.9,
+      "durationSec": 3.5,
+      "voiceover": "Months went by, and I never once looked back.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "takvim",
+              "x": 480,
+              "y": 420
+            },
+            {
+              "t": "kumsaati",
+              "x": 760,
+              "y": 560
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s5",
+      "component": "tell-scene",
+      "startSec": 13.4,
+      "durationSec": 4.1,
+      "voiceover": "Then, one quiet evening, I opened it from the first page.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "masa",
+              "y": 620
+            },
+            {
+              "t": "kitap",
+              "x": 480,
+              "y": 540
+            },
+            {
+              "t": "kandil",
+              "x": 250,
+              "y": 520
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s6",
+      "component": "tell-scene",
+      "startSec": 17.5,
+      "durationSec": 3.8,
+      "voiceover": "Every small line was a day I had almost forgotten.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "kalp",
+              "x": 480,
+              "y": 430
+            }
+          ],
+          "kamera": {
+            "x": 480,
+            "y": 430,
+            "zoom": 1.5
+          }
+        }
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "s7",
+      "component": "tell-scene",
+      "startSec": 21.3,
+      "durationSec": 4.1,
+      "voiceover": "It was not a notebook anymore. It was my whole story.",
+      "props": {
+        "sahne": {
+          "ogeler": [
+            {
+              "t": "zemin"
+            },
+            {
+              "t": "kitap",
+              "x": 480,
+              "y": 500
+            },
+            {
+              "t": "gunes",
+              "x": 480,
+              "y": 170
+            }
+          ]
+        }
+      },
+      "aiGenerated": false
+    }
+  ],
+  "closing": "It was not a notebook anymore. It was my whole story.",
+  "claims": [],
+  "caption": "One line a day. Try it for a month.\nVoice made with AI.",
+  "hashtags": [
+    "#story",
+    "#journal"
+  ]
+}

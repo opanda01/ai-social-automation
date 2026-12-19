@@ -36,6 +36,10 @@
       "types": "./src/formats/kup-sayma.ts",
       "default": "./dist/formats/kup-sayma.js"
     },
+    "./formats/anlati": {
+      "types": "./src/formats/anlati.ts",
+      "default": "./dist/formats/anlati.js"
+    },
     "./formats/mesajlasma": {
       "types": "./src/formats/mesajlasma.ts",
       "default": "./dist/formats/mesajlasma.js"
