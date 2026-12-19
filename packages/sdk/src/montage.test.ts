@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { crc32, deflateSync } from 'node:zlib';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { ffmpeg } from '@ro/tts';
+import { ffmpeg, ffmpegEnv } from '@ro/tts';
 import { buildMontageScript, parseClipInfo, prepareClips } from './montage.js';
 
 const SAMPLE_OUTPUT = `Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'a.mp4':
@@ -43,7 +43,7 @@ function makeClip(file: string, seconds: number, size: string) {
   const [w, h] = size.split('x').map(Number) as [number, number];
   const png = `${file}.png`;
   writeFileSync(png, solidPng(w, h));
-  execFileSync(ffmpeg(), ['-y', '-v', 'error', '-loop', '1', '-framerate', '24', '-i', png, '-t', String(seconds), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file]);
+  execFileSync(ffmpeg(), ['-y', '-v', 'error', '-loop', '1', '-framerate', '24', '-i', png, '-t', String(seconds), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file], { env: ffmpegEnv() });
 }
 
 test('clips are probed, copied once into the work folder and described in the script', async () => {

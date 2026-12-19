@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { MontageDraft, montageIssues, montageToScript, type Clip } from '@ro/pipeline/formats/klip-montaj';
 import type { Script } from '@ro/pipeline/script';
-import { ffmpeg } from '@ro/tts';
+import { ffmpeg, ffmpegEnv } from '@ro/tts';
 
 /** The texts and clips of a clip montage (3-4 clips, no speech). */
 export interface MontageSpec {
@@ -40,7 +40,7 @@ export function parseClipInfo(ffmpegOutput: string): ClipInfo | undefined {
 function probeClip(file: string): Promise<ClipInfo> {
   return new Promise((done, fail) => {
     // ffmpeg without an output file exits with an error, but prints the file's details first: that is what is read
-    execFile(ffmpeg(), ['-hide_banner', '-i', file], { maxBuffer: 1 << 20 }, (_err, _out, stderr) => {
+    execFile(ffmpeg(), ['-hide_banner', '-i', file], { maxBuffer: 1 << 20, env: ffmpegEnv() }, (_err, _out, stderr) => {
       const info = parseClipInfo(stderr);
       info ? done(info) : fail(new Error(`Could not read the clip: ${file}`));
     });
