@@ -1,0 +1,19 @@
+{
+  "draft": {
+    "title": "The dishes",
+    "hookType": "pov",
+    "singleIdea": "Saying how you feel beats winning the argument about the dishes.",
+    "lines": [
+      { "id": "l1", "who": "ece", "text": "You promised to do the dishes.", "expression": "sinirli", "reproach": true },
+      { "id": "l2", "who": "mert", "text": "I said I would do them later, not never.", "expression": "utanmis" },
+      { "id": "l3", "who": "ece", "text": "Later was this morning. Now it is the sixth plate that grew a beard.", "expression": "goz-devirme" },
+      { "id": "l4", "who": "mert", "text": "Okay, that one is fair. I was tired and I hid from it.", "expression": "saskin" },
+      { "id": "l5", "who": "ece", "text": "I was not angry about the plates. I felt alone in this house.", "expression": "mutlu" },
+      { "id": "l6", "who": "mert", "text": "Oh. Then say that first, and I will wash all of them tonight.", "expression": "mutlu" },
+      { "id": "l7", "who": "ece", "text": "Deal. I will dry them and we can talk, together.", "expression": "gulme" }
+    ],
+    "closing": "Say the feeling first.",
+    "caption": "Say the feeling before the fight. Voices made with AI.",
+    "hashtags": ["#couples", "#talk"]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "formatId": "cift-anlati",
+  "lang": "en",
+  "title": "The dishes",
+  "hookType": "pov",
+  "hookText": "You promised to do the dishes.",
+  "singleIdea": "Saying how you feel beats winning the argument about the dishes.",
+  "scenes": [
+    {
+      "id": "l1",
+      "component": "pair-line",
+      "startSec": 0,
+      "durationSec": 2.3,
+      "voiceover": "You promised to do the dishes.",
+      "props": {
+        "who": "ece",
+        "expression": "sinirli",
+        "reproach": true
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l2",
+      "component": "pair-line",
+      "startSec": 2.3,
+      "durationSec": 3.5,
+      "voiceover": "I said I would do them later, not never.",
+      "props": {
+        "who": "mert",
+        "expression": "utanmis",
+        "reproach": false
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l3",
+      "component": "pair-line",
+      "startSec": 5.8,
+      "durationSec": 5.2,
+      "voiceover": "Later was this morning. Now it is the sixth plate that grew a beard.",
+      "props": {
+        "who": "ece",
+        "expression": "goz-devirme",
+        "reproach": false
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l4",
+      "component": "pair-line",
+      "startSec": 11,
+      "durationSec": 4.8,
+      "voiceover": "Okay, that one is fair. I was tired and I hid from it.",
+      "props": {
+        "who": "mert",
+        "expression": "saskin",
+        "reproach": false
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l5",
+      "component": "pair-line",
+      "startSec": 15.8,
+      "durationSec": 4.8,
+      "voiceover": "I was not angry about the plates. I felt alone in this house.",
+      "props": {
+        "who": "ece",
+        "expression": "mutlu",
+        "reproach": false
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l6",
+      "component": "pair-line",
+      "startSec": 20.6,
+      "durationSec": 4.8,
+      "voiceover": "Oh. Then say that first, and I will wash all of them tonight.",
+      "props": {
+        "who": "mert",
+        "expression": "mutlu",
+        "reproach": false
+      },
+      "aiGenerated": false
+    },
+    {
+      "id": "l7",
+      "component": "pair-line",
+      "startSec": 25.4,
+      "durationSec": 3.8,
+      "voiceover": "Deal. I will dry them and we can talk, together.",
+      "props": {
+        "who": "ece",
+        "expression": "gulme",
+        "reproach": false
+      },
+      "aiGenerated": false
+    }
+  ],
+  "closing": "Say the feeling first.",
+  "claims": [],
+  "caption": "Say the feeling before the fight. Voices made with AI.",
+  "hashtags": [
+    "#couples",
+    "#talk"
+  ]
+}

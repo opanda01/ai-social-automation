@@ -40,6 +40,10 @@
       "types": "./src/formats/anlati.ts",
       "default": "./dist/formats/anlati.js"
     },
+    "./formats/cift-anlati": {
+      "types": "./src/formats/cift-anlati.ts",
+      "default": "./dist/formats/cift-anlati.js"
+    },
     "./formats/mesajlasma": {
       "types": "./src/formats/mesajlasma.ts",
       "default": "./dist/formats/mesajlasma.js"
