@@ -16,6 +16,10 @@
       "types": "./src/formats/hikaye-anlatimi.ts",
       "default": "./dist/formats/hikaye-anlatimi.js"
     },
+    "./formats/adim-adim": {
+      "types": "./src/formats/adim-adim.ts",
+      "default": "./dist/formats/adim-adim.js"
+    },
     "./formats/mesajlasma": {
       "types": "./src/formats/mesajlasma.ts",
       "default": "./dist/formats/mesajlasma.js"

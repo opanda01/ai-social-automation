@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { BudgetExceededError, MemoryLedger, UnitLimitError, buildScript, createStudio, createVideo, registerVoice, voiceRouter, type ImageProvider, type TtsProvider } from './index.js';
 
@@ -6,6 +7,11 @@ test('puzzle scripts: same seed gives the same script, themes are applied', () =
   const a = buildScript({ puzzle: 'liar', seed: 7, theme: 'ocean' });
   assert.deepEqual(a, buildScript({ puzzle: 'liar', seed: 7, theme: 'ocean' }));
   assert.equal(a.formatId, 'kim-yalan-soyluyor');
+});
+
+test('a step-by-step script from the samples is accepted as your own script', () => {
+  const sample = JSON.parse(readFileSync(new URL('../../video/samples/en/steps.json', import.meta.url), 'utf8'));
+  assert.equal(buildScript({ script: sample }).formatId, 'adim-adim');
 });
 
 test('bad options are rejected before rendering', async () => {

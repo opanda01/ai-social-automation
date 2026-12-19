@@ -16,6 +16,11 @@ import { PsyMyth, mythTimeline } from './formats/mit-gercek/PsyMyth';
 import { MitDraft, mitToScript } from '@ro/pipeline/formats/mit-gercek';
 import { ScriptSchema } from '@ro/pipeline/script';
 import { ExplainerScript } from '@ro/pipeline/formats/anlatim';
+import { AdimDraft, adimToScript } from '@ro/pipeline/formats/adim-adim';
+import { AdimAdim, stepsTimeline } from './formats/adim-adim/AdimAdim';
+import stepsSample from '../samples/adim-adim-01.json';
+
+const STEPS_ORNEK = adimToScript(AdimDraft.parse(stepsSample.draft));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -134,6 +139,20 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: mythTimeline(p).total, props: p };
+      }}
+    />
+    {/* Step by step: input is a Script (voiced or not) */}
+    <Composition
+      id="AdimAdim"
+      component={AdimAdim}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={stepsTimeline(STEPS_ORNEK).total}
+      defaultProps={STEPS_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: stepsTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />

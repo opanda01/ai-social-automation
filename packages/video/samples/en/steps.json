@@ -1,0 +1,113 @@
+{
+  "lang": "en",
+  "formatId": "adim-adim",
+  "title": "Set up a password manager",
+  "hookType": "question",
+  "hookText": "Password manager, step by step.",
+  "singleIdea": "A password manager takes four steps, and the most common mistake is a weak master password.",
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "step-hook",
+      "startSec": 0,
+      "durationSec": 1.9,
+      "voiceover": "Password manager, step by step.",
+      "aiGenerated": false,
+      "onScreenText": "PASSWORD MANAGER",
+      "props": {}
+    },
+    {
+      "id": "step1",
+      "component": "step-card",
+      "startSec": 1.9,
+      "durationSec": 5.5,
+      "voiceover": "Step one: pick a manager you trust and install it on your phone and computer.",
+      "aiGenerated": false,
+      "props": {
+        "no": 1,
+        "title": "Pick and install one",
+        "text": "Choose a well reviewed manager and install it everywhere.",
+        "drawing": "document"
+      }
+    },
+    {
+      "id": "step2",
+      "component": "step-card",
+      "startSec": 7.4,
+      "durationSec": 6.9,
+      "voiceover": "Step two: create one long master passphrase. Make it a sentence only you would write, and never reuse it.",
+      "aiGenerated": false,
+      "props": {
+        "no": 2,
+        "title": "Make a long passphrase",
+        "text": "A sentence only you would write; never reuse it.",
+        "warning": "Never reuse it",
+        "drawing": "question"
+      }
+    },
+    {
+      "id": "step3",
+      "component": "step-card",
+      "startSec": 14.3,
+      "durationSec": 5.5,
+      "voiceover": "Step three: turn on two step login, so a stolen password alone is not enough.",
+      "aiGenerated": false,
+      "props": {
+        "no": 3,
+        "title": "Turn on two step login",
+        "text": "A stolen password alone is no longer enough.",
+        "drawing": "no-phone"
+      }
+    },
+    {
+      "id": "step4",
+      "component": "step-card",
+      "startSec": 19.8,
+      "durationSec": 6.6,
+      "voiceover": "Step four: move your accounts in, starting with email and banking, and change weak passwords as you go.",
+      "aiGenerated": false,
+      "props": {
+        "no": 4,
+        "title": "Move your accounts in",
+        "text": "Start with email and banking; replace weak passwords.",
+        "drawing": "mail"
+      }
+    },
+    {
+      "id": "mistake",
+      "component": "step-mistake",
+      "startSec": 26.4,
+      "durationSec": 5.9,
+      "voiceover": "The most common mistake: a short master password. It guards everything, so make it your strongest.",
+      "aiGenerated": false,
+      "props": {
+        "title": "A short master password",
+        "text": "It guards everything, so make it your strongest.",
+        "drawing": "not-on-list"
+      }
+    },
+    {
+      "id": "close",
+      "component": "step-close",
+      "startSec": 32.3,
+      "durationSec": 2.8,
+      "voiceover": "Save this, and set it up tonight.",
+      "aiGenerated": false,
+      "onScreenText": "SAVE IT, SET IT UP",
+      "props": {}
+    }
+  ],
+  "closing": "Save this, and set it up tonight.",
+  "claims": [
+    {
+      "text": "Password managers and two step login are recommended ways to stay secure online",
+      "sourceUrl": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online",
+      "sourceTitle": "NCSC: top tips for staying secure online"
+    }
+  ],
+  "caption": "General information; check the official source before you act.\nVoice made with AI.",
+  "hashtags": [
+    "#security",
+    "#passwords"
+  ]
+}
