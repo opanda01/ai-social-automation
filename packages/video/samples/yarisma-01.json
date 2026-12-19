@@ -1,0 +1,36 @@
+{
+  "draft": {
+    "title": "Science quiz",
+    "topic": "Science quiz",
+    "hook": "Three quick science questions.",
+    "questions": [
+      {
+        "question": "Which planet is closest to the Sun?",
+        "options": ["Venus", "Mercury", "Mars"],
+        "correct": 1,
+        "explanation": "Mercury orbits closest to the Sun.",
+        "sourceName": "NASA",
+        "sourceUrl": "https://science.nasa.gov/"
+      },
+      {
+        "question": "Which is the largest ocean on Earth?",
+        "options": ["Pacific", "Atlantic", "Indian"],
+        "correct": 0,
+        "explanation": "The Pacific is larger than all land combined.",
+        "sourceName": "NOAA",
+        "sourceUrl": "https://oceanservice.noaa.gov/"
+      },
+      {
+        "question": "What do plants take in to make food?",
+        "options": ["Oxygen", "Nitrogen", "Carbon dioxide"],
+        "correct": 2,
+        "explanation": "Plants take in carbon dioxide and release oxygen.",
+        "sourceName": "Britannica",
+        "sourceUrl": "https://www.britannica.com/science/photosynthesis"
+      }
+    ],
+    "closing": "How many stamps?",
+    "caption": "How many did you get?\nVoice made with AI.\n\nSources: NASA, NOAA, Britannica.",
+    "hashtags": ["#quiz", "#science"]
+  }
+}

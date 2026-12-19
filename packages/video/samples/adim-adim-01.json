@@ -1,0 +1,22 @@
+{
+  "draft": {
+    "title": "Set up a password manager",
+    "hookType": "question",
+    "singleIdea": "A password manager takes four steps, and the most common mistake is a weak master password.",
+    "scenes": [
+      { "component": "step-hook", "id": "hook", "voiceover": "Password manager, step by step.", "onScreenText": "PASSWORD MANAGER" },
+      { "component": "step-card", "id": "step1", "voiceover": "Step one: pick a manager you trust and install it on your phone and computer.", "title": "Pick and install one", "text": "Choose a well reviewed manager and install it everywhere.", "drawing": "document" },
+      { "component": "step-card", "id": "step2", "voiceover": "Step two: create one long master passphrase. Make it a sentence only you would write, and never reuse it.", "title": "Make a long passphrase", "text": "A sentence only you would write; never reuse it.", "warning": "Never reuse it", "drawing": "question" },
+      { "component": "step-card", "id": "step3", "voiceover": "Step three: turn on two step login, so a stolen password alone is not enough.", "title": "Turn on two step login", "text": "A stolen password alone is no longer enough.", "drawing": "no-phone" },
+      { "component": "step-card", "id": "step4", "voiceover": "Step four: move your accounts in, starting with email and banking, and change weak passwords as you go.", "title": "Move your accounts in", "text": "Start with email and banking; replace weak passwords.", "drawing": "mail" },
+      { "component": "step-mistake", "id": "mistake", "voiceover": "The most common mistake: a short master password. It guards everything, so make it your strongest.", "title": "A short master password", "text": "It guards everything, so make it your strongest.", "drawing": "not-on-list" },
+      { "component": "step-close", "id": "close", "voiceover": "Save this, and set it up tonight.", "onScreenText": "SAVE IT, SET IT UP" }
+    ],
+    "closing": "Save this, and set it up tonight.",
+    "claims": [
+      { "kind": "official", "text": "Password managers and two step login are recommended ways to stay secure online", "sourceUrl": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online", "sourceTitle": "NCSC: top tips for staying secure online" }
+    ],
+    "caption": "General information; check the official source before you act.\nVoice made with AI.",
+    "hashtags": ["#security", "#passwords"]
+  }
+}

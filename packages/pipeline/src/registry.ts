@@ -18,6 +18,11 @@ export const FORMATS: Readonly<Record<string, FormatDefinition>> = {
   'kim-yalan-soyluyor': { composition: 'KimYalanSesli', music: 'sfx/muzik-dongu.wav', code: true },
   anlatim: { composition: 'Explainer', music: 'sfx/psy-mit-dongu.wav' },
   mesajlasma: { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wav' },
+  'adim-adim': { composition: 'AdimAdim', music: 'sfx/muzik-dongu.wav' },
+  'beklenti-gercek': { composition: 'BeklentiGercek', music: 'sfx/cift-dongu.wav' },
+  'klip-montaj': { composition: 'KlipMontaj', music: 'sfx/muzik-dongu.wav' },
+  'damga-turu': { composition: 'Yarisma', music: 'sfx/muzik-dongu.wav' },
+  'dogru-yanlis': { composition: 'Yarisma', music: 'sfx/muzik-dongu.wav' },
 };
 
 /**

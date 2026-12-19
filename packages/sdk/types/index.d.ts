@@ -542,7 +542,35 @@ export interface StudioOptions {
   /** Spending limits. Usage is kept in <home>/cache/usage.json unless you give a `ledger`. */
   budget?: BudgetOptions;
 }
+/** 3-4 clips of your own and the texts over them. */
+export interface MontageSpec {
+  /** Video files in order (mp4, mov or webm). Copied into the work folder once. */
+  clips: string[];
+  /** Text over the first clip: at most 6 words. */
+  hook: string;
+  /** Short texts over the middle clips, in order. */
+  texts?: string[];
+  /** Text on the last clip. */
+  closing: string;
+  title?: string;
+  caption?: string;
+  hashtags?: string[];
+  /** The clips were made by an AI model (the platform's AI label applies). Default: false. */
+  aiGenerated?: boolean;
+}
+export interface ClipInfo {
+  durationSec: number;
+  width: number;
+  height: number;
+}
+export function parseClipInfo(ffmpegOutput: string): ClipInfo | undefined;
+export type MontageOptions = MontageSpec & { out: string; home?: string; onProgress?: (progress: number) => void };
+/** A video from 3-4 clips of your own: hook, short texts, closing card, crossfades, music under the clips' own sound. */
+export function createMontage(options: MontageOptions): Promise<CreatedVideo>;
+
 export interface Studio {
+  /** A montage of your clips (no speech). */
+  createMontage(options: MontageOptions): Promise<CreatedVideo>;
   createVideo(options: CreateVideoOptions): Promise<CreatedVideo>;
   /** A short clip from a still picture. Needs `clips`; counted by the budget; the same request is never paid twice. */
   createClip(options: ClipSpec): Promise<ClipResult>;

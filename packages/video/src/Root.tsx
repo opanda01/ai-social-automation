@@ -16,6 +16,27 @@ import { PsyMyth, mythTimeline } from './formats/mit-gercek/PsyMyth';
 import { MitDraft, mitToScript } from '@ro/pipeline/formats/mit-gercek';
 import { ScriptSchema } from '@ro/pipeline/script';
 import { ExplainerScript } from '@ro/pipeline/formats/anlatim';
+import { AdimDraft, adimToScript } from '@ro/pipeline/formats/adim-adim';
+import { AdimAdim, stepsTimeline } from './formats/adim-adim/AdimAdim';
+import stepsSample from '../samples/adim-adim-01.json';
+
+const STEPS_ORNEK = adimToScript(AdimDraft.parse(stepsSample.draft));
+import { BeklentiDraft, beklentiToScript } from '@ro/pipeline/formats/beklenti-gercek';
+import { BeklentiGercek, beklentiTimeline } from './formats/beklenti-gercek/BeklentiGercek';
+import expectationSample from '../samples/beklenti-gercek-01.json';
+
+const EXPECTATION_ORNEK = beklentiToScript(BeklentiDraft.parse(expectationSample.draft));
+import { DAMGA_ID, YarismaDraft, yarismaToScript } from '@ro/pipeline/formats/yarisma';
+import { Yarisma, quizTimeline } from './formats/yarisma/Yarisma';
+import quizSample from '../samples/yarisma-01.json';
+
+const QUIZ_ORNEK = yarismaToScript(YarismaDraft.parse(quizSample.draft), DAMGA_ID);
+import { MontageDraft, montageToScript } from '@ro/pipeline/formats/klip-montaj';
+import { KlipMontaj, montageTimeline } from './formats/klip-montaj/KlipMontaj';
+import montageSample from '../samples/klip-montaj-01.json';
+
+// Preview clips are not shipped: put three mp4 files at public/klip/ornek/01.mp4 ... 03.mp4, or use studio.createMontage in the library.
+const MONTAGE_ORNEK = montageToScript(MontageDraft.parse(montageSample.draft), [1, 2, 3].map((i) => ({ src: `klip/ornek/0${i}.mp4`, durationSec: 8 })));
 import mitSample from '../../../niches/senaryolar/psikoloji/mit-yuzde-on-beyin.json';
 
 const MIT_ORNEK = mitToScript(MitDraft.parse(mitSample.taslak));
@@ -134,6 +155,62 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }) => {
         const p = ScriptSchema.parse(props);
         return { durationInFrames: mythTimeline(p).total, props: p };
+      }}
+    />
+    {/* Step by step: input is a Script (voiced or not) */}
+    <Composition
+      id="AdimAdim"
+      component={AdimAdim}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={stepsTimeline(STEPS_ORNEK).total}
+      defaultProps={STEPS_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: stepsTimeline(p).total, props: p };
+      }}
+    />
+    {/* Expectation vs reality: input is a Script (voiced or not) */}
+    <Composition
+      id="BeklentiGercek"
+      component={BeklentiGercek}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={beklentiTimeline(EXPECTATION_ORNEK).total}
+      defaultProps={EXPECTATION_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: beklentiTimeline(p).total, props: p };
+      }}
+    />
+    {/* Quiz (stamp round and true/false): input is a Script (voiced or not) */}
+    <Composition
+      id="Yarisma"
+      component={Yarisma}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={quizTimeline(QUIZ_ORNEK).total}
+      defaultProps={QUIZ_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: quizTimeline(p).total, props: p };
+      }}
+    />
+    {/* Clip montage: the clips are files in public/ (the library copies yours there) */}
+    <Composition
+      id="KlipMontaj"
+      component={KlipMontaj}
+      width={W}
+      height={H}
+      fps={FPS}
+      durationInFrames={montageTimeline(MONTAGE_ORNEK).total}
+      defaultProps={MONTAGE_ORNEK}
+      calculateMetadata={({ props }) => {
+        const p = ScriptSchema.parse(props);
+        return { durationInFrames: montageTimeline(p).total, props: p };
       }}
     />
     <Composition id="KarakterSayfasi" component={KarakterSayfasi} width={2040} height={1110} fps={FPS} durationInFrames={1} />
