@@ -25,10 +25,11 @@ try {
   // 1) types: a consumer's TypeScript compiles against the shipped .d.ts
   writeFileSync(
     join(app, 'use.ts'),
-    `import { ChatterboxProvider, GeminiImages, GoogleProvider, OpenverseImages, bestOfN, createStudio, createVideo, registerVoice, voiceRouter, type ImageProvider, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
+    `import { ChatterboxProvider, GeminiImages, GoogleProvider, OpenverseImages, bestOfN, createStudio, createVideo, registerFormat, registerVoice, voiceRouter, type ImageProvider, type TtsProvider, type CreateVideoOptions } from 'social-inter-box';
 const o: CreateVideoOptions = { puzzle: 'liar', out: 'x.mp4' };
 const p: TtsProvider = { id: 'x', voiceId: 'x', license: 'x', publishable: false, synthesize: async () => {} };
 registerVoice('x', () => p);
+registerFormat('my-chat', { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wav' });
 void createVideo(o);
 const studio = createStudio({ budget: { monthlyUsd: 5, unitLimits: { x: 1000 } } });
 void studio.createVideo(o);

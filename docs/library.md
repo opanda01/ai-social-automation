@@ -29,6 +29,15 @@ console.log(video.path, video.publishable);
 | `seed`, `theme` | repeatable puzzle, color theme |
 | `voice`, `voiceId` | voice provider; silent by default |
 
+## Your own format id
+
+```js
+import { registerFormat } from '@ro/sdk';
+
+registerFormat('my-chat', { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wav' }); // existing template, your id and music
+```
+Templates are compiled ahead of time, so this reuses a built-in look; it cannot add a new one. Built-in ids cannot be replaced.
+
 ## Your own TTS
 
 ```js

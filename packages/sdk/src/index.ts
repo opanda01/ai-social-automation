@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { formatDefinition, generatePuzzleScript } from '@ro/pipeline';
+export { registerFormat, type FormatDefinition } from '@ro/pipeline';
 import { ScriptSchema, type Script } from '@ro/pipeline/script';
 import { ThemeNameSchema } from '@ro/pipeline/themes';
 import { renderScript, usePrebuiltBundle } from '@ro/production/render';
