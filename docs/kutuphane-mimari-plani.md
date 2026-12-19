@@ -263,3 +263,13 @@ Eski repo 9-15 Aralık arasında niş içeriği ve sunucuya taşıma işleriyle 
 - [x] Ağız hareketi: `mouthCurve(wav)` (saf TS, Python gerekmez; yalnız ses şiddeti; motionforge yaklaşımı, MIT, THIRD_PARTY_NOTICES'ta anıldı).
 - [x] fal.ai klip sağlayıcısı: `VideoClipProvider`, `FalClips`, `studio.createClip` (bütçe birimi `clips`, önbellek, kesilen iş devam eder, anahtar yalnız fal.ai'ye gider). **Gerçek anahtarla denenmedi; model adı/fiyatı eski repodan, doğrulanmadı.** Klipleri şablona yerleştirme (klip montaj formatı) Aşama 6'da.
 Alınmayanlar: niş yaml'ları, senaryolar, Anlatı/Cift2D/Rehber formatları (niş görünümü), Instagram trend müzik, Docker/Azure dağıtımı (uygulama tarafı).
+
+## Aşama 7 ilerlemesi
+- [x] `npx social-inter-box init [klasör]`: örnek betik, anahtar listesi (`.env.example`, değer yok), `.gitignore` satırları, `package.json`; var olan dosyaya dokunmaz. Birim testli; derlenmiş CLI ile elle denendi; smoke testte üretilen betik gerçekten video çıkarıyor.
+- [x] `voice lines <senaryo.json> --voice-id me`: kendi sesin için hangi satırların hangi dosya adıyla kaydedileceğini listeler (`to-record.txt` da yazılır; kayıtlı olanlar ✓). Mikrofonla kayıt yapan bir araç **yok**; kasıtlı: WAV'ı kullanıcı kendi aracıyla alır.
+- [x] Tip dosyası (`packages/sdk/types/index.d.ts`): otomatik üretim yerine **elle yazılı kalıyor**, çünkü `@ro/*` tipleri pakete gömülemiyor (bağımsız olmalı). Kopma riski testle kapatıldı: çalışma zamanındaki her dışa aktarım tip dosyasında olmalı, tip dosyasındaki her işlev/sınıf/sabit çalışma zamanında bulunmalı, `@ro/` içe aktarımı yasak. Testin yakaladığı elle denendi.
+- [x] CI: her formatın İngilizce örneği için bir kare çizilir (`npm run check:samples`, 3 işletim sistemi), `demo-formats.mjs` listesi ile örnek dosyalarının eksiksizliği testle sabit; smoke test `init` çıktısını ve 3D `cubes` videosunu paketten dener.
+- [x] npm adı: `social-inter-box` **boş** (19 Aralık 2026'da `npm view` 404). Yayın öncesi yeniden bakılmalı.
+- [ ] `0.1.0` yayını: sürüm `0.0.0` iken derleme `0.1.0-dev.0` üretiyor; yayın için `packages/sdk/package.json` sürümü `0.1.0` yapılır. Yayınlanan `package.json` zaten `private` içermiyor (derleme betiği üretiyor). **Yayını kullanıcı yapar** (`npm publish`, 2FA'lı hesap).
+- [ ] Temiz makinede `setupChatterbox` (Python kurulumu, indirme, GPU) denenmedi: ağır ve makine gerektirir; kullanıcının GPU'lu makinesinde elle yapılacak.
+- [ ] `registerLLM` / `studio.createScript`: senaryo üreten işlev kütüphanede yok, bilerek (bkz. Aşama 1).

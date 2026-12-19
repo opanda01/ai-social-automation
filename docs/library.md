@@ -11,6 +11,9 @@ cd ../your-project
 npm install ../ai-social-automation/packages/sdk
 ```
 
+Or start a new folder with the command line (once the package is on npm: `npx social-inter-box init my-videos`). It writes an example script
+(`make-video.mjs`), a key list (`.env.example`), ignore rules and a `package.json`; it never overwrites a file that is already there.
+
 Your project must use ES modules (`"type": "module"` or `.mjs` files). Requires Node 22+.
 
 ```js
@@ -65,6 +68,14 @@ registerFormat('my-chat', { composition: 'Mesajlasma', music: 'sfx/cift-dongu.wa
 Templates are compiled ahead of time, so this reuses a built-in look; it cannot add a new one. Built-in ids cannot be replaced.
 
 Your own recordings (`voice: 'own-voice'`) are read from `<home>/recordings/<voiceId>/`.
+File names depend on the text, so first ask which lines a script needs:
+
+```bash
+npx social-inter-box voice lines script.json --voice-id me
+#   ○ 1b37ebf638e1.wav  A mighty king bowed to him.      (○ = still to record, ✓ = done)
+```
+Record each line as a PCM WAV file with that name (quiet room, same microphone distance). The list is also saved as `to-record.txt` in the folder.
+In code: `recordingPlan(script, { voiceId })` from `src/recording.ts` returns the same list.
 
 ## Your own TTS
 
