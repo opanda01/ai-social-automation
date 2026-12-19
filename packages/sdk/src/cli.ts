@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 import { existsSync } from 'node:fs';
 import { chatterboxDoctor, chatterboxPython, ffmpeg, setupChatterbox, WHISPER_DIR, type Check } from '@ro/tts';
+import { initProject } from './init.js';
 import { useHome } from './index.js';
 
 const HELP = `social-inter-box
 
+  social-inter-box init [folder]                   set up a new project: example script, key list, ignore rules
+      --language tr|en                             language of the example (default en)
   social-inter-box doctor                          check this computer
   social-inter-box voice setup chatterbox          set up your own cloned voice (local, free, needs a GPU for speed)
       --reference voice.wav                        10-20 s of your own clean speech
@@ -50,6 +53,14 @@ export async function main(args: string[]): Promise<number> {
   const cmd = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] ?? '').startsWith('--'));
   if (!cmd.length || args.includes('--help') || args.includes('-h') || cmd[0] === 'help') {
     console.log(HELP);
+    return 0;
+  }
+  if (cmd[0] === 'init') {
+    const dir = cmd[1] ?? '.';
+    const r = initProject(dir, { language: flag(args, '--language') === 'tr' ? 'tr' : 'en' });
+    for (const f of r.created) console.log(`  created ${f}`);
+    for (const f of r.skipped) console.log(`  kept    ${f} (already there)`);
+    console.log(`\nNext:\n  ${dir === '.' ? '' : `cd ${dir}\n  `}npm install social-inter-box\n  node make-video.mjs\nCheck this computer any time with: npx social-inter-box doctor`);
     return 0;
   }
   useHome(home);
