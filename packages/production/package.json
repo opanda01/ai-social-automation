@@ -29,7 +29,7 @@
     "yayin": "tsx --env-file-if-exists=../../.env src/cli/yayin.ts"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.548",
+    "@remotion/bundler": "4.0.553",
     "@remotion/renderer": "4.0.548",
     "@ro/core": "*",
     "@ro/db": "*",
